@@ -2,36 +2,46 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { PasswordStrength } from "./password-strength";
 import { signUpApi } from "../api/auth-api";
+import { signUpSchema, type SignUpInput } from "../schemas/auth";
 
 export function SignUpForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpInput>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+    mode: "onChange",
+  });
 
+  const password = watch("password", "");
+
+  const onSubmit = async (data: SignUpInput) => {
     try {
-      await signUpApi({ email, password });
+      await signUpApi(data);
       toast.success("Account created successfully!");
-      // Session cookie is set via HTTP-only header, redirect to primary workspace
       router.push("/dashboard");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Network error. Please try again.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <form id="signup-form" className="space-y-4" onSubmit={handleSubmit}>
+    <form id="signup-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <div>
         <label htmlFor="signup-email" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
           Email address
@@ -43,15 +53,23 @@ export function SignUpForm() {
           <input
             type="email"
             id="signup-email"
-            required
             autoComplete="email"
-            value={email}
             disabled={isSubmitting}
-            onChange={(e) => setEmail(e.target.value)}
             placeholder="alex.rivers@example.com"
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-border dark:border-[#2e2823] border-[#e2e8f0] bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60"
+            {...register("email")}
+            aria-invalid={errors.email ? "true" : "false"}
+            className={`w-full pl-9 pr-3 py-2 rounded-lg border bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60 ${
+              errors.email
+                ? "border-destructive dark:border-[#fb7185] border-[#ef4444]"
+                : "border-border dark:border-[#2e2823] border-[#e2e8f0]"
+            }`}
           />
         </div>
+        {errors.email?.message && (
+          <p className="mt-1 text-xs text-destructive dark:text-[#fb7185] text-[#ef4444]">
+            {errors.email.message}
+          </p>
+        )}
       </div>
 
       <div>
@@ -65,13 +83,16 @@ export function SignUpForm() {
           <input
             type={showPassword ? "text" : "password"}
             id="signup-password"
-            required
             autoComplete="new-password"
-            value={password}
             disabled={isSubmitting}
-            onChange={(e) => setPassword(e.target.value)}
             placeholder="Create strong password"
-            className="signup-password-input w-full pl-9 pr-10 py-2 rounded-lg border border-border dark:border-[#2e2823] border-[#e2e8f0] bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60"
+            {...register("password")}
+            aria-invalid={errors.password ? "true" : "false"}
+            className={`signup-password-input w-full pl-9 pr-10 py-2 rounded-lg border bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60 ${
+              errors.password
+                ? "border-destructive dark:border-[#fb7185] border-[#ef4444]"
+                : "border-border dark:border-[#2e2823] border-[#e2e8f0]"
+            }`}
           />
           <button
             type="button"
@@ -83,6 +104,11 @@ export function SignUpForm() {
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+        {errors.password?.message && (
+          <p className="mt-1 text-xs text-destructive dark:text-[#fb7185] text-[#ef4444]">
+            {errors.password.message}
+          </p>
+        )}
 
         <PasswordStrength password={password} />
       </div>

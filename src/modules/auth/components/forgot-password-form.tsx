@@ -1,33 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { forgotPasswordSchema, type ForgotPasswordInput } from "../schemas/auth";
 
 interface ForgotPasswordFormProps {
   onBackToSignIn: () => void;
 }
 
 export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) {
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordInput>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: "",
+    },
+    mode: "onTouched",
+  });
 
+  const onSubmit = async (_data: ForgotPasswordInput) => {
     // Mock asynchronous dispatch of recovery token before SMTP service integration
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    setIsSubmitting(false);
     setIsSent(true);
     toast.success("Recovery link sent to your email!");
   };
 
   return (
     <div>
-      <form id="forgot-form" className="space-y-4" onSubmit={handleSubmit}>
+      <form id="forgot-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <div>
           <label htmlFor="forgot-email" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
             Email address
@@ -39,15 +48,23 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
             <input
               type="email"
               id="forgot-email"
-              required
               autoComplete="email"
-              value={email}
               disabled={isSubmitting}
-              onChange={(e) => setEmail(e.target.value)}
               placeholder="alex.rivers@example.com"
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-border dark:border-[#2e2823] border-[#e2e8f0] bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60"
+              {...register("email")}
+              aria-invalid={errors.email ? "true" : "false"}
+              className={`w-full pl-9 pr-3 py-2 rounded-lg border bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60 ${
+                errors.email
+                  ? "border-destructive dark:border-[#fb7185] border-[#ef4444]"
+                  : "border-border dark:border-[#2e2823] border-[#e2e8f0]"
+              }`}
             />
           </div>
+          {errors.email?.message && (
+            <p className="mt-1 text-xs text-destructive dark:text-[#fb7185] text-[#ef4444]">
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
         <button
