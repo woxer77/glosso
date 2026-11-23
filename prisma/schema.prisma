@@ -1,0 +1,174 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum VocabularyType {
+  word
+  expression
+}
+
+enum MasteryLevel {
+  weak
+  medium
+  strong
+}
+
+enum ThemePreference {
+  dark
+  light
+  system
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  courses        UserCourse[]
+  sentences      Sentence[]
+  vocabulary     VocabularyItem[]
+  lessonProgress UserLessonProgress[]
+  settings       UserSettings?
+
+  @@index([email])
+}
+
+model UserSettings {
+  id                  String          @id @default(cuid())
+  userId              String          @unique
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme               ThemePreference @default(system)
+  customYoutubeApiKey String?
+  customDeeplApiKey   String?
+  customGroqApiKey    String?
+  customGeminiApiKey  String?
+  updatedAt           DateTime        @updatedAt
+}
+
+// Global courses catalog (YouTube playlists cache)
+model Course {
+  id                String        @id @default(cuid())
+  youtubePlaylistId String        @unique
+  title             String
+  description       String        @default("")
+  thumbnailUrl      String        @default("")
+  author            String        @default("")
+  totalLessons      Int           @default(0)
+  etag              String?
+  lastSyncedAt      DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  lessons           Lesson[]
+  userEnrollments   UserCourse[]
+  lessonProgress    UserLessonProgress[]
+
+  @@index([youtubePlaylistId])
+}
+
+// Global lessons catalog
+model Lesson {
+  id             String        @id @default(cuid())
+  courseId       String
+  course         Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  youtubeVideoId String
+  lessonNumber   Int
+  title          String
+  duration       Int           @default(0) // Duration in seconds
+  thumbnailUrl   String        @default("")
+  isUnavailable  Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sentences      Sentence[]
+  userProgress   UserLessonProgress[]
+  lastWatchedIn  UserCourse[]  @relation("LastWatchedLesson")
+
+  @@unique([courseId, lessonNumber])
+  @@index([courseId])
+  @@index([youtubeVideoId])
+}
+
+// User course subscription
+model UserCourse {
+  id                  String        @id @default(cuid())
+  userId              String
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId            String
+  course              Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lastWatchedLessonId String?
+  lastWatchedLesson   Lesson?       @relation("LastWatchedLesson", fields: [lastWatchedLessonId], references: [id], onDelete: SetNull)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([userId])
+}
+
+model Sentence {
+  id        String   @id @default(cuid())
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  timecode  Int      @default(0) // Timecode in seconds
+  createdAt DateTime @default(now())
+
+  @@index([lessonId, createdAt])
+  @@index([userId])
+}
+
+model VocabularyItem {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        VocabularyType
+  text        String
+  translation String
+  ipa         String?
+  cefr        String?          @default("B1")
+  mastery     MasteryLevel     @default(weak)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  examples    ContextExample[]
+
+  @@unique([userId, text, type])
+  @@index([userId, type, mastery])
+}
+
+model ContextExample {
+  id               String         @id @default(cuid())
+  vocabularyItemId String
+  vocabularyItem   VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+  en               String
+  ru               String
+
+  @@index([vocabularyItemId])
+}
+
+// Per-lesson user watch progress and timecode
+model UserLessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  timecode    Int      @default(0) // Timecode in seconds
+  isCompleted Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId, courseId])
+  @@index([userId, updatedAt])
+}
