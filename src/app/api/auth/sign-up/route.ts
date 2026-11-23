@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signUp, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/modules/auth";
+import { signUp, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/modules/auth/server";
 import { formatErrorResponse } from "@/lib/errors";
 
 export async function POST(request: Request) {

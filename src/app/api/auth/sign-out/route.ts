@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/modules/auth";
+import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/modules/auth/server";
 
 export async function POST() {
   const response = NextResponse.json({ success: true }, { status: 200 });

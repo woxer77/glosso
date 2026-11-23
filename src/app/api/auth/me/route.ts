@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getCurrentUser, SESSION_COOKIE_NAME } from "@/modules/auth";
+import { getCurrentUser, SESSION_COOKIE_NAME } from "@/modules/auth/server";
 import { UnauthorizedError, formatErrorResponse } from "@/lib/errors";
 
 export async function GET() {

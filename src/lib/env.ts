@@ -31,6 +31,11 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {
+  // In client runtime (browser), Next.js strips private server environment variables
+  if (typeof window !== "undefined") {
+    return rawEnv as unknown as Env;
+  }
+
   const result = envSchema.safeParse(rawEnv);
 
   if (!result.success) {
