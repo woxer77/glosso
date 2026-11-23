@@ -28,4 +28,14 @@ export interface DashboardSummary {
   totalSavedWords: number;
 }
 
+/**
+ * Course recommendation chip item representation.
+ */
+export interface RecommendationItem {
+  title: string;
+  channel: string;
+  url: string;
+  dotClass: string;
+}
+
 

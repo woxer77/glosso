@@ -1,5 +1,1 @@
-export {
-  getUserCourses,
-  unenrollCourse,
-  getDashboardSummary,
-} from "./services/dashboard-service";
+export { DashboardView } from "./components/dashboard-view";

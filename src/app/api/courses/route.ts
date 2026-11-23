@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { formatErrorResponse, UnauthorizedError, ValidationError } from "@/lib/errors";
 import { getOrImportCourse } from "@/modules/youtube";
-import { getUserCourses } from "@/modules/dashboard";
+import { getUserCourses } from "@/modules/dashboard/server";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
 
 async function extractSessionToken(request: NextRequest): Promise<string | null> {

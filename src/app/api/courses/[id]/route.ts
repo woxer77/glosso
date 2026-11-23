@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { formatErrorResponse, UnauthorizedError } from "@/lib/errors";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
-import { unenrollCourse } from "@/modules/dashboard";
+import { unenrollCourse } from "@/modules/dashboard/server";
 
 async function extractSessionToken(request: NextRequest): Promise<string | null> {
   const cookieValue = request.cookies.get(SESSION_COOKIE_NAME)?.value;
