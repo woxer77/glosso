@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
 import { formatErrorResponse, UnauthorizedError, ValidationError } from "@/lib/errors";
 import { getOrImportCourse } from "@/modules/youtube";
+import { getUserCourses } from "@/modules/dashboard";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
 
 async function extractSessionToken(request: NextRequest): Promise<string | null> {
@@ -63,20 +63,7 @@ export async function GET(request: NextRequest) {
 
     const session = await verifySessionToken(token);
 
-    const userCourses = await prisma.userCourse.findMany({
-      where: { userId: session.userId },
-      include: {
-        course: {
-          include: {
-            lessons: {
-              orderBy: { lessonNumber: "asc" },
-            },
-          },
-        },
-        lastWatchedLesson: true,
-      },
-      orderBy: { updatedAt: "desc" },
-    });
+    const userCourses = await getUserCourses(session.userId);
 
     return NextResponse.json({ courses: userCourses }, { status: 200 });
   } catch (error) {
