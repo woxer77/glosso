@@ -1,0 +1,45 @@
+import type {
+  Course,
+  Lesson,
+  Sentence,
+  UserLessonProgress,
+} from "@prisma/client";
+
+export interface WorkspaceLessonData {
+  course: Course;
+  lesson: Lesson;
+  allLessons: Pick<
+    Lesson,
+    "id" | "lessonNumber" | "title" | "duration" | "thumbnailUrl" | "isUnavailable"
+  >[];
+  sentences: Sentence[];
+  lastTimecode: number;
+}
+
+export interface UserLessonProgressWithDetails extends UserLessonProgress {
+  lesson: Lesson;
+  course: Course;
+}
+
+export interface WorkspaceService {
+  getWorkspaceLesson(
+    userId: string,
+    courseId: string,
+    lessonId: string
+  ): Promise<WorkspaceLessonData>;
+  saveSentence(
+    userId: string,
+    lessonId: string,
+    text: string,
+    timecode: number
+  ): Promise<Sentence>;
+  deleteSentence(userId: string, sentenceId: string): Promise<void>;
+  updateWatchProgress(
+    userId: string,
+    courseId: string,
+    lessonId: string,
+    timecode: number,
+    isCompleted?: boolean
+  ): Promise<void>;
+  getVideoHistory(userId: string): Promise<UserLessonProgress[]>;
+}
