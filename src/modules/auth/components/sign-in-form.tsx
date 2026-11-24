@@ -76,22 +76,12 @@ export function SignInForm({ onForgotPassword }: SignInFormProps) {
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <label
-            htmlFor="signin-password"
-            className="text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a]"
-          >
-            Password
-          </label>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onForgotPassword}
-            className="text-xs font-medium text-[#f59e0b] hover:text-[#d97706] hover:underline transition cursor-pointer"
-          >
-            Forgot password?
-          </button>
-        </div>
+        <label
+          htmlFor="signin-password"
+          className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5"
+        >
+          Password
+        </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-dim dark:text-[#9e9485] text-[#64748b]">
             <Lock className="w-4 h-4" />
@@ -125,6 +115,17 @@ export function SignInForm({ onForgotPassword }: SignInFormProps) {
             {errors.password.message}
           </p>
         )}
+        <div className="flex justify-end mt-2">
+          <button
+            type="button"
+            id="signin-forgot-password-btn"
+            disabled={isSubmitting}
+            onClick={onForgotPassword}
+            className="text-xs text-text-muted hover:text-brand transition-colors cursor-pointer"
+          >
+            Forgot password?
+          </button>
+        </div>
       </div>
 
       <button
