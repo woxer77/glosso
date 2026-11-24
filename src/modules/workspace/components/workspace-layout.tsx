@@ -7,6 +7,7 @@ import { ResizeDivider } from "./resize-divider";
 import { StudioHeader } from "./studio-header";
 import { ExpressionsPlaceholder } from "./expressions-placeholder";
 import { CenterPlaceholder } from "./center-placeholder";
+import { PlayerCenter } from "./player-center";
 import { WordsPlaceholder } from "./words-placeholder";
 import {
   MIN_PANEL_WIDTH,
@@ -143,7 +144,17 @@ export function WorkspaceLayout({
             activeMobileTab === "center" ? "flex flex-1 w-full" : "hidden xl:flex xl:flex-1"
           )}
         >
-          {centerPanel || <CenterPlaceholder lessonTitle={currentLesson?.title} />}
+          {centerPanel ||
+            (currentLesson ? (
+              <PlayerCenter
+                courseId={courseId}
+                lesson={currentLesson}
+                sentences={data?.sentences ?? []}
+                lastTimecode={data?.lastTimecode}
+              />
+            ) : (
+              <CenterPlaceholder />
+            ))}
         </div>
 
         <ResizeDivider
