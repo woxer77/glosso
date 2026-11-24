@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+// Auto-load .env in Node runtime (e.g. standalone tsx scripts, CLI tests) if not already loaded
+if (typeof window === "undefined" && typeof process !== "undefined") {
+  try {
+    if (typeof (process as any).loadEnvFile === "function") {
+      (process as any).loadEnvFile();
+    }
+  } catch {
+    // Ignore if .env is missing or already loaded
+  }
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(3000),
@@ -48,4 +59,31 @@ export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {
   return result.data;
 }
 
-export const env = validateEnv();
+let cachedEnv: Env | null = null;
+
+export const env: Env = new Proxy({} as Env, {
+  get(_target, prop: string | symbol) {
+    if (!cachedEnv) {
+      cachedEnv = validateEnv();
+    }
+    return (cachedEnv as any)[prop];
+  },
+  has(_target, prop: string | symbol) {
+    if (!cachedEnv) {
+      cachedEnv = validateEnv();
+    }
+    return prop in cachedEnv;
+  },
+  ownKeys() {
+    if (!cachedEnv) {
+      cachedEnv = validateEnv();
+    }
+    return Reflect.ownKeys(cachedEnv);
+  },
+  getOwnPropertyDescriptor(_target, prop: string | symbol) {
+    if (!cachedEnv) {
+      cachedEnv = validateEnv();
+    }
+    return Reflect.getOwnPropertyDescriptor(cachedEnv, prop);
+  },
+});
