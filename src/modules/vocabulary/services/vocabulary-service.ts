@@ -6,6 +6,7 @@ import {
   ConflictError,
 } from "@/lib/errors";
 import { enrichWordOrExpression } from "@/modules/ai";
+import { getSettings } from "@/modules/settings/server";
 import type {
   VocabularyItem,
   VocabularyFilter,
@@ -136,10 +137,29 @@ export async function addVocabularyItem(
 
   // Enrich via AI cascade; failures fallback to defaults so card creation is never blocked
   try {
+    let aiOptions:
+      | string
+      | { customGroqApiKey?: string | null; customGeminiApiKey?: string | null }
+      | undefined = input.customApiKey;
+
+    if (!aiOptions && userId) {
+      try {
+        const userSettings = await getSettings(userId);
+        if (userSettings?.customGroqApiKey || userSettings?.customGeminiApiKey) {
+          aiOptions = {
+            customGroqApiKey: userSettings.customGroqApiKey,
+            customGeminiApiKey: userSettings.customGeminiApiKey,
+          };
+        }
+      } catch {
+        // Fallback to env keys
+      }
+    }
+
     const aiResult = await enrichWordOrExpression(
       trimmedText,
       input.type,
-      input.customApiKey
+      aiOptions
     );
 
     if (!enrichedTranslation && aiResult.translation) {

@@ -4,6 +4,7 @@ import { formatErrorResponse, UnauthorizedError, ValidationError } from "@/lib/e
 import { getOrImportCourse } from "@/modules/youtube";
 import { getUserCourses } from "@/modules/dashboard/server";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
+import { getSettings } from "@/modules/settings/server";
 
 async function extractSessionToken(request: NextRequest): Promise<string | null> {
   const cookieValue = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -44,7 +45,10 @@ export async function POST(request: NextRequest) {
       throw new ValidationError("Field 'playlistUrl' or 'url' is required");
     }
 
-    const { course, isCached } = await getOrImportCourse(playlistUrl, session.userId);
+    const settings = await getSettings(session.userId).catch(() => null);
+    const customApiKey = body.customApiKey || settings?.customYoutubeApiKey || undefined;
+
+    const { course, isCached } = await getOrImportCourse(playlistUrl, session.userId, customApiKey);
 
     const status = isCached ? 200 : 201;
     return NextResponse.json({ course, isCached }, { status });

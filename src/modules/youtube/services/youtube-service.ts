@@ -1,6 +1,7 @@
 import axios, { AxiosResponse } from "axios";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
+import { getSettings } from "@/modules/settings/server";
 import { NotFoundError, ValidationError, ExternalServiceError, AppError } from "@/lib/errors";
 import { parsePlaylistUrl, parseIsoDuration } from "../lib/url-parser";
 import type { YouTubePlaylistData, PlaylistUpdateCheckResult } from "../types/youtube";
@@ -278,8 +279,20 @@ export async function getOrImportCourse(
     return { course: existing, isCached: true };
   }
 
+  let activeApiKey = customApiKey?.trim();
+  if (!activeApiKey && userId) {
+    try {
+      const userSettings = await getSettings(userId);
+      if (userSettings?.customYoutubeApiKey?.trim()) {
+        activeApiKey = userSettings.customYoutubeApiKey.trim();
+      }
+    } catch {
+      // Fallback to default
+    }
+  }
+
   // Fetch full details from YouTube API and persist atomically
-  const playlistData = await fetchPlaylistDetails(playlistId, customApiKey);
+  const playlistData = await fetchPlaylistDetails(playlistId, activeApiKey);
 
   const course = await prisma.$transaction(async (tx) => {
     const created = await tx.course.create({
@@ -337,7 +350,8 @@ export async function getOrImportCourse(
 
 export async function syncCourse(
   courseId: string,
-  customApiKey?: string
+  customApiKey?: string,
+  userId?: string
 ): Promise<Course & { lessons: Lesson[] }> {
   const existing = await prisma.course.findUnique({
     where: { id: courseId },
@@ -352,11 +366,23 @@ export async function syncCourse(
     throw new NotFoundError("Course");
   }
 
+  let activeApiKey = customApiKey?.trim();
+  if (!activeApiKey && userId) {
+    try {
+      const userSettings = await getSettings(userId);
+      if (userSettings?.customYoutubeApiKey?.trim()) {
+        activeApiKey = userSettings.customYoutubeApiKey.trim();
+      }
+    } catch {
+      // Fallback to default
+    }
+  }
+
   const { hasChanges, newEtag } = await checkPlaylistUpdate(
     existing.youtubePlaylistId,
     existing.etag,
     existing.totalLessons,
-    customApiKey
+    activeApiKey
   );
 
   if (!hasChanges) {
@@ -371,7 +397,7 @@ export async function syncCourse(
     });
   }
 
-  const playlistData = await fetchPlaylistDetails(existing.youtubePlaylistId, customApiKey);
+  const playlistData = await fetchPlaylistDetails(existing.youtubePlaylistId, activeApiKey);
 
   return prisma.$transaction(async (tx) => {
     await tx.course.update({

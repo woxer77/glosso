@@ -1,13 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { formatErrorResponse, ValidationError } from "@/lib/errors";
 import { translateService } from "@/modules/translate/services/translate-service";
+import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
+import { getSettings } from "@/modules/settings/server";
 
 const translateRequestSchema = z.object({
   text: z.string({ required_error: "Text is required" }).trim().min(1, "Text cannot be empty"),
   targetLang: z.string().trim().optional(),
   customKey: z.string().trim().optional(),
 });
+
+async function extractSessionToken(request: NextRequest): Promise<string | null> {
+  const cookieValue = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (cookieValue) {
+    return cookieValue;
+  }
+
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (token) {
+      return token;
+    }
+  } catch {
+    // cookies() may throw outside Next.js request lifecycle
+  }
+
+  const authHeader = request.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.slice(7);
+  }
+
+  return null;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,7 +45,22 @@ export async function POST(request: NextRequest) {
       throw new ValidationError("Invalid translation request", parsed.error.flatten());
     }
 
-    const { text, targetLang, customKey } = parsed.data;
+    let { text, targetLang, customKey } = parsed.data;
+
+    if (!customKey) {
+      const token = await extractSessionToken(request);
+      if (token) {
+        try {
+          const session = await verifySessionToken(token);
+          const settings = await getSettings(session.userId);
+          if (settings.customDeeplApiKey) {
+            customKey = settings.customDeeplApiKey;
+          }
+        } catch {
+          // ignore invalid or expired session token
+        }
+      }
+    }
 
     const result = await translateService.translateText(text, targetLang, customKey);
 
