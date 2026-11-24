@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import { getSettings } from "@/modules/settings/server";
 import { NotFoundError, ValidationError, ExternalServiceError, AppError } from "@/lib/errors";
-import { parsePlaylistUrl, parseIsoDuration } from "../lib/url-parser";
+import { parseCourseSource, parseIsoDuration } from "../lib/url-parser";
 import type { YouTubePlaylistData, PlaylistUpdateCheckResult } from "../types/youtube";
 import type { Course, Lesson } from "@prisma/client";
 
@@ -39,8 +39,16 @@ interface PlaylistItemsApiResponse {
 }
 
 interface VideosApiResponse {
+  etag?: string;
   items?: Array<{
     id: string;
+    etag?: string;
+    snippet?: {
+      title?: string;
+      description?: string;
+      channelTitle?: string;
+      thumbnails?: Record<string, { url?: string }>;
+    };
     contentDetails?: {
       duration?: string;
     };
@@ -238,19 +246,74 @@ export async function fetchPlaylistDetails(
   }
 }
 
+export async function fetchVideoDetails(
+  videoId: string,
+  customApiKey?: string
+): Promise<YouTubePlaylistData> {
+  const apiKey = customApiKey || env.YOUTUBE_API_KEY;
+
+  try {
+    const response: AxiosResponse<VideosApiResponse> = await axios.get(
+      "https://www.googleapis.com/youtube/v3/videos",
+      {
+        params: {
+          part: "snippet,contentDetails",
+          id: videoId,
+          key: apiKey,
+        },
+      }
+    );
+
+    const videoItem = response.data.items?.[0];
+    if (!videoItem) {
+      throw new NotFoundError("YouTube video");
+    }
+
+    const title = videoItem.snippet?.title || "Untitled Video";
+    const description = videoItem.snippet?.description || "";
+    const author = videoItem.snippet?.channelTitle || "";
+    const thumbnailUrl = getBestThumbnail(videoItem.snippet?.thumbnails);
+    const duration = parseIsoDuration(videoItem.contentDetails?.duration || "");
+
+    return {
+      playlistId: `video:${videoId}`,
+      title,
+      description,
+      thumbnailUrl,
+      author,
+      etag: videoItem.etag || response.data.etag,
+      totalLessons: 1,
+      items: [
+        {
+          videoId,
+          lessonNumber: 1,
+          title,
+          duration,
+          thumbnailUrl,
+        },
+      ],
+    };
+  } catch (error) {
+    handleAxiosError("YouTube Data API", error);
+  }
+}
+
 export async function getOrImportCourse(
   playlistUrlOrId: string,
   userId?: string,
   customApiKey?: string
 ): Promise<{ course: Course & { lessons: Lesson[] }; isCached: boolean }> {
-  const playlistId = parsePlaylistUrl(playlistUrlOrId);
-  if (!playlistId) {
-    throw new ValidationError("Invalid YouTube playlist URL or ID");
+  const source = parseCourseSource(playlistUrlOrId);
+  if (!source) {
+    throw new ValidationError("Invalid YouTube playlist or video URL");
   }
+
+  const lookupPlaylistId =
+    source.type === "playlist" ? source.id : `video:${source.id}`;
 
   // Check if course already exists in local database cache
   const existing = await prisma.course.findUnique({
-    where: { youtubePlaylistId: playlistId },
+    where: { youtubePlaylistId: lookupPlaylistId },
     include: {
       lessons: {
         orderBy: { lessonNumber: "asc" },
@@ -292,7 +355,10 @@ export async function getOrImportCourse(
   }
 
   // Fetch full details from YouTube API and persist atomically
-  const playlistData = await fetchPlaylistDetails(playlistId, activeApiKey);
+  const playlistData =
+    source.type === "playlist"
+      ? await fetchPlaylistDetails(source.id, activeApiKey)
+      : await fetchVideoDetails(source.id, activeApiKey);
 
   const course = await prisma.$transaction(async (tx) => {
     const created = await tx.course.create({
@@ -364,6 +430,18 @@ export async function syncCourse(
 
   if (!existing) {
     throw new NotFoundError("Course");
+  }
+
+  if (existing.youtubePlaylistId.startsWith("video:")) {
+    return prisma.course.update({
+      where: { id: courseId },
+      data: { lastSyncedAt: new Date() },
+      include: {
+        lessons: {
+          orderBy: { lessonNumber: "asc" },
+        },
+      },
+    });
   }
 
   let activeApiKey = customApiKey?.trim();

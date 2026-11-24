@@ -40,7 +40,6 @@ export function PlayerCenter({
   const player = usePlayerStore((s) => s.player);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const isReady = usePlayerStore((s) => s.isReady);
-  const currentTime = usePlayerStore((s) => s.currentTime);
   const setPlayer = usePlayerStore((s) => s.setPlayer);
   const setIsPlaying = usePlayerStore((s) => s.setIsPlaying);
   const setCurrentTime = usePlayerStore((s) => s.setCurrentTime);
@@ -51,6 +50,8 @@ export function PlayerCenter({
   const createSentenceMutation = useCreateSentenceMutation(lesson.id, courseId);
   const deleteSentenceMutation = useDeleteSentenceMutation(lesson.id, courseId);
   const updateProgressMutation = useUpdateProgressMutation(lesson.id, courseId);
+  const updateProgressMutateRef = useRef(updateProgressMutation.mutate);
+  updateProgressMutateRef.current = updateProgressMutation.mutate;
 
   // Sync current time while video is playing
   useEffect(() => {
@@ -70,18 +71,19 @@ export function PlayerCenter({
     return () => clearInterval(interval);
   }, [isPlaying, player, setCurrentTime]);
 
-  // Periodically save user progress
+  // Periodically save user progress without resetting the interval on currentTime updates
   useEffect(() => {
     if (!isPlaying) return;
 
     const interval = setInterval(() => {
-      if (currentTime > 0) {
-        updateProgressMutation.mutate({ timecode: Math.floor(currentTime) });
+      const time = Math.floor(usePlayerStore.getState().currentTime);
+      if (time > 0) {
+        updateProgressMutateRef.current({ timecode: time });
       }
     }, PROGRESS_UPDATE_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [isPlaying, currentTime, updateProgressMutation]);
+  }, [isPlaying]);
 
   const handlePlayerReady = (event: YouTubeEvent) => {
     const p = event.target;

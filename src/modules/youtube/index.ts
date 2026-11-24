@@ -1,6 +1,8 @@
-export { parsePlaylistUrl, parseIsoDuration } from "./lib/url-parser";
+export { parseCourseSource, parsePlaylistUrl, parseIsoDuration } from "./lib/url-parser";
+export type { CourseSourceResult } from "./lib/url-parser";
 export {
   fetchPlaylistDetails,
+  fetchVideoDetails,
   checkPlaylistUpdate,
   getOrImportCourse,
   syncCourse,
