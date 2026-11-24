@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { YoutubeIcon } from "@/ui/icons/youtube-icon";
+import { Input } from "@/components/ui/input";
 import { RECOMMENDATIONS } from "../constants/recommendations";
+import { validateCourseUrl } from "../lib/validation";
 
 interface HeroActionProps {
   onAddCourse: (url: string) => void;
@@ -17,18 +19,44 @@ export function HeroAction({
   inputRef,
 }: HeroActionProps) {
   const [url, setUrl] = useState("");
+  const [error, setError] = useState<string | undefined>();
   const localInputRef = useRef<HTMLInputElement>(null);
   const resolvedRef = inputRef ?? localInputRef;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = url.trim();
-    if (!trimmed || isSubmitting) return;
-    onAddCourse(trimmed);
+    if (isSubmitting) return;
+
+    const validation = validateCourseUrl(url);
+    if (!validation.isValid) {
+      setError(validation.error);
+      return;
+    }
+
+    setError(undefined);
+    onAddCourse(url.trim());
+  }
+
+  function handleUrlChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setUrl(e.target.value);
+    if (error) {
+      setError(undefined);
+    }
+  }
+
+  function handleClear() {
+    setUrl("");
+    if (error) {
+      setError(undefined);
+    }
+    resolvedRef.current?.focus();
   }
 
   function handleSelectRecommendation(recUrl: string) {
     setUrl(recUrl);
+    if (error) {
+      setError(undefined);
+    }
     resolvedRef.current?.focus();
   }
 
@@ -51,44 +79,41 @@ export function HeroAction({
             <form
               id="add-course-form"
               onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row items-stretch gap-2.5"
+              className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5"
             >
-              <div className="relative flex-1 flex items-center min-w-0">
-                <div
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-red-500 shrink-0 flex items-center"
-                  aria-hidden="true"
-                >
-                  <YoutubeIcon className="w-5 h-5" />
-                </div>
-                <input
-                  ref={resolvedRef}
-                  id="course-url-input"
-                  type="text"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="Paste YouTube playlist or video URL here (e.g., https://youtube.com/playlist?list=...)"
-                  className="w-full h-11 pl-11 pr-10 rounded-lg border border-border bg-bg text-text text-xs sm:text-sm placeholder:text-text-dim focus:outline-none focus:border-brand transition-all box-border shadow-inner font-sans"
-                  autoComplete="off"
-                  disabled={isSubmitting}
-                />
-                {url.length > 0 && (
-                  <button
-                    type="button"
-                    id="btn-clear-url"
-                    onClick={() => setUrl("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-dim hover:text-text rounded-md transition-colors cursor-pointer shrink-0"
-                    title="Clear input"
-                    aria-label="Clear input"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+              <Input
+                ref={resolvedRef}
+                id="course-url-input"
+                type="text"
+                value={url}
+                onChange={handleUrlChange}
+                placeholder="Paste YouTube playlist or video URL here (e.g., https://youtube.com/playlist?list=...)"
+                className="h-11"
+                containerClassName="flex-1 min-w-0"
+                autoComplete="off"
+                disabled={isSubmitting}
+                error={error}
+                leftIcon={<YoutubeIcon className="w-5 h-5 text-red-500" />}
+                rightAction={
+                  url.length > 0 ? (
+                    <button
+                      type="button"
+                      id="btn-clear-url"
+                      onClick={handleClear}
+                      className="p-1 text-text-dim hover:text-text rounded-md transition-colors cursor-pointer shrink-0"
+                      title="Clear input"
+                      aria-label="Clear input"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  ) : undefined
+                }
+              />
 
               <button
                 type="submit"
                 id="btn-add-course"
-                disabled={isSubmitting || !url.trim()}
+                disabled={isSubmitting}
                 className="h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover text-brand-fg font-heading font-bold text-xs sm:text-sm flex items-center justify-center shadow-xs transition-all active:scale-[0.99] cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
