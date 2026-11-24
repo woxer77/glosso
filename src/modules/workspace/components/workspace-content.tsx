@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { ExpressionsPanel } from "@/modules/vocabulary";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
 import { WorkspaceLayout } from "./workspace-layout";
 
@@ -47,5 +48,12 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
     );
   }
 
-  return <WorkspaceLayout courseId={courseId} lessonId={lessonId} data={data} />;
+  return (
+    <WorkspaceLayout
+      courseId={courseId}
+      lessonId={lessonId}
+      data={data}
+      leftPanel={<ExpressionsPanel />}
+    />
+  );
 }
