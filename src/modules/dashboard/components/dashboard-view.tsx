@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
+import { HistoryDrawer } from "@/modules/workspace";
 import { DashboardHeader } from "./dashboard-header";
 import { HeroAction } from "./hero-action";
 import { PlaylistsGrid } from "./playlists-grid";
@@ -16,6 +17,7 @@ import type { UserCourseCardData } from "../types/dashboard";
 
 function DashboardContent() {
   const [courseToDelete, setCourseToDelete] = useState<UserCourseCardData | null>(null);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: courses = [], isLoading } = useCoursesQuery();
@@ -40,7 +42,10 @@ function DashboardContent() {
 
   return (
     <>
-      <DashboardHeader onOpenTranslate={() => useTranslateStore.getState().open()} />
+      <DashboardHeader
+        onOpenTranslate={() => useTranslateStore.getState().open()}
+        onOpenHistory={() => setIsHistoryOpen(true)}
+      />
 
       <main className="flex-1 flex flex-col pb-16">
         <HeroAction
@@ -66,6 +71,11 @@ function DashboardContent() {
         onClose={() => setCourseToDelete(null)}
         onConfirm={handleConfirmDelete}
         isDeleting={deleteCourseMutation.isPending}
+      />
+
+      <HistoryDrawer
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
       />
 
       <QuickTranslateModal />

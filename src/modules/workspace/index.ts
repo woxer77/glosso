@@ -9,8 +9,17 @@ export { SentenceItem } from "./components/sentence-item";
 export { TokenizedSentence } from "./components/tokenized-sentence";
 export { WordPopover } from "./components/word-popover";
 export { TypingBar } from "./components/typing-bar";
+export { HistoryDrawer } from "./components/history-drawer";
+export { PlaylistDrawer } from "./components/playlist-drawer";
 export { usePlayerStore } from "./store/player-store";
 export { formatDuration } from "./lib/format";
+
+export type { HistoryDrawerProps } from "./components/history-drawer";
+export type {
+  PlaylistDrawerProps,
+  PlaylistLessonItem,
+  PlaylistFilterType,
+} from "./components/playlist-drawer";
 
 export type {
   TokenizedSentenceProps,

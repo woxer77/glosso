@@ -21,11 +21,13 @@ import { cn } from "@/lib/utils";
 interface DashboardHeaderProps {
   userEmail?: string;
   onOpenTranslate?: () => void;
+  onOpenHistory?: () => void;
 }
 
 export function DashboardHeader({
   userEmail = "alex.rivers@glosso.io",
   onOpenTranslate,
+  onOpenHistory,
 }: DashboardHeaderProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -92,6 +94,7 @@ export function DashboardHeader({
           <button
             type="button"
             id="header-history-btn"
+            onClick={onOpenHistory}
             className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer relative"
             title="Watch History"
             aria-label="Watch History"

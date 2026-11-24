@@ -1,10 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { ExpressionsPanel, WordsPanel } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
+import { HistoryDrawer } from "./history-drawer";
+import { PlaylistDrawer } from "./playlist-drawer";
 import { WorkspaceLayout } from "./workspace-layout";
 
 export interface WorkspaceContentProps {
@@ -14,6 +17,16 @@ export interface WorkspaceContentProps {
 
 export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) {
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
+
+  const playlistLessons = useMemo(() => {
+    if (!data?.allLessons) return [];
+    return data.allLessons.map((lesson) => ({
+      ...lesson,
+      timecode: lesson.id === lessonId ? data.lastTimecode : undefined,
+    }));
+  }, [data?.allLessons, data?.lastTimecode, lessonId]);
 
   if (isLoading) {
     return (
@@ -58,6 +71,20 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         leftPanel={<ExpressionsPanel />}
         rightPanel={<WordsPanel />}
         onOpenTranslate={() => useTranslateStore.getState().open()}
+        onOpenHistory={() => setIsHistoryOpen(true)}
+        onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}
+      />
+      <HistoryDrawer
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+      />
+      <PlaylistDrawer
+        isOpen={isPlaylistOpen}
+        onClose={() => setIsPlaylistOpen(false)}
+        courseId={courseId}
+        courseTitle={data.course.title}
+        currentLessonId={lessonId}
+        lessons={playlistLessons}
       />
       <QuickTranslateModal />
     </>
