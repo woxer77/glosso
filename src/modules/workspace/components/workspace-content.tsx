@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { ExpressionsPanel, WordsPanel } from "@/modules/vocabulary";
+import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
 import { WorkspaceLayout } from "./workspace-layout";
 
@@ -49,12 +50,16 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
   }
 
   return (
-    <WorkspaceLayout
-      courseId={courseId}
-      lessonId={lessonId}
-      data={data}
-      leftPanel={<ExpressionsPanel />}
-      rightPanel={<WordsPanel />}
-    />
+    <>
+      <WorkspaceLayout
+        courseId={courseId}
+        lessonId={lessonId}
+        data={data}
+        leftPanel={<ExpressionsPanel />}
+        rightPanel={<WordsPanel />}
+        onOpenTranslate={() => useTranslateStore.getState().open()}
+      />
+      <QuickTranslateModal />
+    </>
   );
 }

@@ -20,9 +20,13 @@ import { cn } from "@/lib/utils";
 
 interface DashboardHeaderProps {
   userEmail?: string;
+  onOpenTranslate?: () => void;
 }
 
-export function DashboardHeader({ userEmail = "alex.rivers@glosso.io" }: DashboardHeaderProps) {
+export function DashboardHeader({
+  userEmail = "alex.rivers@glosso.io",
+  onOpenTranslate,
+}: DashboardHeaderProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -77,8 +81,9 @@ export function DashboardHeader({ userEmail = "alex.rivers@glosso.io" }: Dashboa
           <button
             type="button"
             id="header-translate-btn"
+            onClick={onOpenTranslate}
             className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
-            title="Quick Translate (Alt+T)"
+            title="Quick Translate (Ctrl+T / Alt+T)"
             aria-label="Quick Translate"
           >
             <Languages className="w-4 h-4" />

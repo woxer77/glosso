@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { DashboardHeader } from "./dashboard-header";
 import { HeroAction } from "./hero-action";
 import { PlaylistsGrid } from "./playlists-grid";
@@ -39,7 +40,7 @@ function DashboardContent() {
 
   return (
     <>
-      <DashboardHeader />
+      <DashboardHeader onOpenTranslate={() => useTranslateStore.getState().open()} />
 
       <main className="flex-1 flex flex-col pb-16">
         <HeroAction
@@ -66,6 +67,8 @@ function DashboardContent() {
         onConfirm={handleConfirmDelete}
         isDeleting={deleteCourseMutation.isPending}
       />
+
+      <QuickTranslateModal />
     </>
   );
 }
