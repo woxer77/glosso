@@ -30,9 +30,6 @@ export function SentencesHistory({
           <span className="font-heading font-bold text-xs sm:text-sm text-text">
             Sentences History
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-subtle border border-border text-text-muted">
-            {sentences.length}
-          </span>
         </div>
       </div>
 
