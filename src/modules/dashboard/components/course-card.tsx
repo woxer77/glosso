@@ -18,7 +18,7 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
 
   return (
     <article
-      className="course-card group flex flex-col rounded-2xl border border-border bg-surface hover:border-brand/40 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-200"
+      className="course-card group flex flex-col rounded-2xl border border-border bg-surface overflow-hidden shadow-sm hover:shadow-xl transition-all duration-200"
       data-course-id={course.courseId}
       data-course-title={course.title}
     >
