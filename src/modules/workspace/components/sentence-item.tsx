@@ -3,12 +3,18 @@
 import { Trash2 } from "lucide-react";
 import type { Sentence } from "@prisma/client";
 import { formatDuration } from "../lib/format";
+import { TokenizedSentence } from "./tokenized-sentence";
 
 interface SentenceItemProps {
   sentence: Sentence;
   index: number;
   onJump: (timecode: number) => void;
   onDelete: (sentenceId: string) => void;
+  onAddVocabulary?: (item: {
+    text: string;
+    type: "word" | "expression";
+    contextSentence: string;
+  }) => void;
   isDeleting?: boolean;
 }
 
@@ -17,6 +23,7 @@ export function SentenceItem({
   index,
   onJump,
   onDelete,
+  onAddVocabulary,
   isDeleting = false,
 }: SentenceItemProps) {
   return (
@@ -28,9 +35,11 @@ export function SentenceItem({
         <span className="sentence-index font-mono text-xs font-bold text-text-dim shrink-0">
           #{index}
         </span>
-        <p className="sentence-content text-xs sm:text-sm text-text font-body truncate flex items-center gap-0.5 min-w-0">
-          {sentence.text}
-        </p>
+        <TokenizedSentence
+          text={sentence.text}
+          sentenceId={sentence.id}
+          onAddVocabulary={onAddVocabulary}
+        />
       </div>
 
       <div className="flex items-center gap-2 shrink-0">

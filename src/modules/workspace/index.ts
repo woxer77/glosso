@@ -6,9 +6,20 @@ export { ResizeDivider } from "./components/resize-divider";
 export { PlayerCenter } from "./components/player-center";
 export { SentencesHistory } from "./components/sentences-history";
 export { SentenceItem } from "./components/sentence-item";
+export { TokenizedSentence } from "./components/tokenized-sentence";
+export { WordPopover } from "./components/word-popover";
 export { TypingBar } from "./components/typing-bar";
 export { usePlayerStore } from "./store/player-store";
 export { formatDuration } from "./lib/format";
+
+export type {
+  TokenizedSentenceProps,
+} from "./components/tokenized-sentence";
+export type {
+  WordPopoverProps,
+  WordPopoverItemData,
+  WordPopoverTargetRect,
+} from "./components/word-popover";
 
 export type {
   QuickSwitcherLesson,

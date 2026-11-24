@@ -8,6 +8,11 @@ interface SentencesHistoryProps {
   sentences: Sentence[];
   onJumpToTime: (timecode: number) => void;
   onDeleteSentence: (sentenceId: string) => void;
+  onAddVocabulary?: (item: {
+    text: string;
+    type: "word" | "expression";
+    contextSentence: string;
+  }) => void;
   deletingSentenceId?: string | null;
 }
 
@@ -15,6 +20,7 @@ export function SentencesHistory({
   sentences,
   onJumpToTime,
   onDeleteSentence,
+  onAddVocabulary,
   deletingSentenceId,
 }: SentencesHistoryProps) {
   return (
@@ -49,6 +55,7 @@ export function SentencesHistory({
               index={sentences.length - idx}
               onJump={onJumpToTime}
               onDelete={onDeleteSentence}
+              onAddVocabulary={onAddVocabulary}
               isDeleting={deletingSentenceId === sentence.id}
             />
           ))
