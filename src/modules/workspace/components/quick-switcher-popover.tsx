@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Play } from "lucide-react";
 import type { QuickSwitcherLesson } from "../types/workspace";
 import { formatDuration } from "../lib/format";
+import { computeLessonWindow } from "../lib/lesson-window";
 
 interface QuickSwitcherPopoverProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface QuickSwitcherPopoverProps {
   currentLessonId: string;
   lessons: QuickSwitcherLesson[];
   onOpenPlaylistDrawer?: () => void;
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 export function QuickSwitcherPopover({
@@ -22,6 +24,7 @@ export function QuickSwitcherPopover({
   currentLessonId,
   lessons,
   onOpenPlaylistDrawer,
+  triggerRef,
 }: QuickSwitcherPopoverProps) {
   const router = useRouter();
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -29,11 +32,22 @@ export function QuickSwitcherPopover({
   const currentLesson = lessons.find((l) => l.id === currentLessonId);
   const currentNumber = currentLesson?.lessonNumber ?? 1;
 
+  const { windowedLessons, total } = computeLessonWindow(lessons, currentLessonId);
+
   useEffect(() => {
     if (!isOpen) return;
 
     function handleMouseDown(e: MouseEvent) {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+      const target = e.target as HTMLElement | null;
+      // Prevent double-toggle when clicking the trigger button
+      if (
+        (triggerRef?.current && triggerRef.current.contains(target)) ||
+        target?.closest("#lesson-switcher-btn")
+      ) {
+        return;
+      }
+
+      if (popoverRef.current && !popoverRef.current.contains(target as Node)) {
         onClose();
       }
     }
@@ -50,7 +64,7 @@ export function QuickSwitcherPopover({
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, triggerRef]);
 
   if (!isOpen) return null;
 
@@ -76,11 +90,13 @@ export function QuickSwitcherPopover({
     >
       <div className="px-3.5 py-2.5 border-b border-border/70 bg-surface-subtle/30 flex items-center justify-between">
         <span className="font-semibold text-xs text-text">Playlist Videos</span>
-        <span className="text-[11px] font-mono text-text-dim">{lessons.length} lessons</span>
+        <span className="text-[11px] font-mono text-text-dim">
+          {total > windowedLessons.length ? `${windowedLessons.length} of ${total} lessons` : `${total} lessons`}
+        </span>
       </div>
 
       <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5" id="lessons-quick-list">
-        {lessons.map((lesson) => {
+        {windowedLessons.map((lesson) => {
           const isCurrent = lesson.id === currentLessonId;
           const isCompleted = lesson.lessonNumber < currentNumber;
 
@@ -142,7 +158,7 @@ export function QuickSwitcherPopover({
           onClick={handleOpenDrawer}
           className="w-full py-1.5 px-3 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
-          <span>View All ({lessons.length})</span>
+          <span>View All ({total})</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

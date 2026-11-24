@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -40,6 +40,7 @@ export function StudioHeader({
   onOpenSettings,
 }: StudioHeaderProps) {
   const router = useRouter();
+  const switcherBtnRef = useRef<HTMLButtonElement>(null);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [inputLessonNumber, setInputLessonNumber] = useState(
     String(currentLesson?.lessonNumber ?? 1)
@@ -121,6 +122,7 @@ export function StudioHeader({
 
         <div className="relative w-[170px] sm:w-[260px] md:w-[320px] shrink-0" id="lesson-switcher-container">
           <button
+            ref={switcherBtnRef}
             type="button"
             id="lesson-switcher-btn"
             onClick={() => setIsSwitcherOpen((prev) => !prev)}
@@ -147,6 +149,7 @@ export function StudioHeader({
             currentLessonId={currentLesson?.id ?? ""}
             lessons={allLessons}
             onOpenPlaylistDrawer={onOpenPlaylistDrawer}
+            triggerRef={switcherBtnRef}
           />
         </div>
 

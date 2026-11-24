@@ -14,6 +14,7 @@ export { PlaylistDrawer } from "./components/playlist-drawer";
 export { HotkeysModal, type HotkeysModalProps } from "./components/hotkeys-modal";
 export { usePlayerStore } from "./store/player-store";
 export { formatDuration } from "./lib/format";
+export { computeLessonWindow, type LessonWindowOptions, type LessonWindowResult } from "./lib/lesson-window";
 
 export type { HistoryDrawerProps } from "./components/history-drawer";
 export type {
