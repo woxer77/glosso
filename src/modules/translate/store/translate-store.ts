@@ -2,13 +2,15 @@ import { create } from "zustand";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { toast } from "sonner";
 
+export type TranslateProvider = "auto" | "deepl" | "mymemory";
+
 export interface TranslateState {
   isOpen: boolean;
   sourceText: string;
   translatedText: string;
   sourceLang: string;
   targetLang: string;
-  selectedProvider: "deepl" | "mymemory";
+  selectedProvider: "auto" | "deepl" | "mymemory";
   usedProvider: "deepl" | "mymemory" | null;
   isLoading: boolean;
   error: string | null;
@@ -19,10 +21,10 @@ export interface TranslateState {
   setSourceText: (text: string) => void;
   setSourceLang: (lang: string) => void;
   setTargetLang: (lang: string) => void;
-  setSelectedProvider: (provider: "deepl" | "mymemory") => void;
+  setSelectedProvider: (provider: "auto" | "deepl" | "mymemory") => void;
   swapLanguages: () => void;
   clearText: () => void;
-  translate: () => Promise<void>;
+  translate: (provider?: "auto" | "deepl" | "mymemory") => Promise<void>;
 }
 
 export const useTranslateStore = create<TranslateState>((set, get) => ({
@@ -75,8 +77,11 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
 
   setTargetLang: (targetLang: string) => set({ targetLang }),
 
-  setSelectedProvider: (selectedProvider: "deepl" | "mymemory") =>
-    set({ selectedProvider }),
+  setSelectedProvider: (selectedProvider: "auto" | "deepl" | "mymemory") =>
+    set({
+      selectedProvider,
+      usedProvider: selectedProvider === "auto" ? null : selectedProvider,
+    }),
 
   swapLanguages: () => {
     const { sourceLang, targetLang, sourceText, translatedText } = get();
@@ -96,27 +101,40 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
       usedProvider: null,
     }),
 
-  translate: async () => {
-    const { sourceText, targetLang, isLoading } = get();
+  translate: async (providerOverride?: "auto" | "deepl" | "mymemory") => {
+    const { sourceText, targetLang, selectedProvider, isLoading } = get();
     const text = sourceText.trim();
     if (!text || isLoading) return;
 
-    set({ isLoading: true, error: null });
+    const providerToUse = providerOverride || selectedProvider;
+
+    set({
+      isLoading: true,
+      error: null,
+      ...(providerOverride
+        ? {
+            selectedProvider: providerOverride,
+            usedProvider: providerOverride === "auto" ? null : providerOverride,
+          }
+        : {}),
+    });
 
     try {
       const response = await apiClient.post("/api/translate", {
         text,
         targetLang,
+        provider: providerToUse,
       });
 
       const payload = response.data?.data || response.data;
       const translated = payload?.translatedText || "";
-      const provider = (payload?.provider as "deepl" | "mymemory") || "deepl";
+      const provider =
+        (payload?.provider as "deepl" | "mymemory") ||
+        (providerToUse === "mymemory" ? "mymemory" : "deepl");
 
       set({
         translatedText: translated,
         usedProvider: provider,
-        selectedProvider: provider,
         isLoading: false,
       });
     } catch (error) {

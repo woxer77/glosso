@@ -10,6 +10,7 @@ const translateRequestSchema = z.object({
   text: z.string({ required_error: "Text is required" }).trim().min(1, "Text cannot be empty"),
   targetLang: z.string().trim().optional(),
   customKey: z.string().trim().optional(),
+  provider: z.enum(["auto", "deepl", "mymemory"]).optional(),
 });
 
 async function extractSessionToken(request: NextRequest): Promise<string | null> {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
       throw new ValidationError("Invalid translation request", parsed.error.flatten());
     }
 
-    let { text, targetLang, customKey } = parsed.data;
+    let { text, targetLang, customKey, provider } = parsed.data;
 
     if (!customKey) {
       const token = await extractSessionToken(request);
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const result = await translateService.translateText(text, targetLang, customKey);
+    const result = await translateService.translateText(text, targetLang, customKey, provider);
 
     return NextResponse.json(
       {

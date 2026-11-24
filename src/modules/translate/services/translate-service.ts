@@ -1,11 +1,14 @@
 import { env } from "@/lib/env";
 import { ExternalServiceError, ValidationError } from "@/lib/errors";
 
+export type TranslationProviderPreference = "auto" | "deepl" | "mymemory";
+
 export interface TranslateService {
   translateText(
     text: string,
     targetLang?: string,
-    customKey?: string
+    customKey?: string,
+    providerPreference?: TranslationProviderPreference
   ): Promise<{
     translatedText: string;
     sourceLang: string;
@@ -61,7 +64,8 @@ export class DefaultTranslateService implements TranslateService {
   async translateText(
     text: string,
     targetLang?: string,
-    customKey?: string
+    customKey?: string,
+    providerPreference: TranslationProviderPreference = "auto"
   ): Promise<{
     translatedText: string;
     sourceLang: string;
@@ -76,7 +80,12 @@ export class DefaultTranslateService implements TranslateService {
     const resolvedTarget = (targetLang?.trim() || (isCyrillic ? "en" : "ru")).toLowerCase();
     const resolvedSource = resolvedTarget === "ru" ? "en" : "ru";
 
-    // 1. Попытка перевода через DeepL API
+    // Direct MyMemory translation if explicitly selected
+    if (providerPreference === "mymemory") {
+      return await this.translateWithMyMemory(trimmedText, resolvedSource, resolvedTarget);
+    }
+
+    // 1. Попытка перевода через DeepL API (при auto или deepl)
     let deeplKey = customKey?.trim();
     if (!deeplKey) {
       try {

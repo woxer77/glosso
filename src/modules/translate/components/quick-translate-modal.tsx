@@ -91,7 +91,15 @@ export function QuickTranslateModal() {
     }
   };
 
-  const activeProvider = usedProvider || selectedProvider;
+  const activeProvider =
+    usedProvider || (selectedProvider === "auto" ? "deepl" : selectedProvider);
+
+  const handleProviderSelect = (provider: "deepl" | "mymemory") => {
+    setSelectedProvider(provider);
+    if (sourceText.trim() && translatedText) {
+      void translate(provider);
+    }
+  };
 
   return (
     <div
@@ -123,7 +131,7 @@ export function QuickTranslateModal() {
               <button
                 type="button"
                 id="provider-btn-deepl"
-                onClick={() => setSelectedProvider("deepl")}
+                onClick={() => handleProviderSelect("deepl")}
                 className={cn(
                   "translate-provider-chip px-2.5 py-1 rounded-md text-[11px] transition-all cursor-pointer",
                   activeProvider === "deepl"
@@ -138,7 +146,7 @@ export function QuickTranslateModal() {
               <button
                 type="button"
                 id="provider-btn-mymemory"
-                onClick={() => setSelectedProvider("mymemory")}
+                onClick={() => handleProviderSelect("mymemory")}
                 className={cn(
                   "translate-provider-chip px-2.5 py-1 rounded-md text-[11px] transition-all cursor-pointer",
                   activeProvider === "mymemory"
