@@ -32,13 +32,26 @@ export async function middleware(request: NextRequest) {
     isMatchingRoute(pathname, prefix)
   );
   const isAuthRoute = isMatchingRoute(pathname, AUTH_PREFIX);
+  const isRootRoute = pathname === "/";
 
-  if (!isProtectedRoute && !isAuthRoute) {
+  if (!isProtectedRoute && !isAuthRoute && !isRootRoute) {
     return NextResponse.next();
   }
 
   const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const isAuthenticated = sessionToken ? await verifyToken(sessionToken) : false;
+
+  if (isRootRoute) {
+    if (isAuthenticated) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+    const response = NextResponse.redirect(new URL("/auth", request.url));
+    if (sessionToken) {
+      // Stale or invalid cookies are evicted to prevent redirect looping
+      response.cookies.delete(SESSION_COOKIE_NAME);
+    }
+    return response;
+  }
 
   if (isProtectedRoute && !isAuthenticated) {
     const redirectUrl = new URL("/auth", request.url);
@@ -61,6 +74,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/dashboard",
     "/dashboard/:path*",
     "/workspace",
