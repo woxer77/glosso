@@ -27,32 +27,39 @@ export async function signUp(input: AuthInput): Promise<{ user: AuthResponseUser
 
   const passwordHash = await hashPassword(password);
 
-  const user = await prisma.$transaction(async (tx) => {
-    const created = await tx.user.create({
-      data: {
-        email,
-        passwordHash,
-      },
-      select: {
-        id: true,
-        email: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+  try {
+    const user = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          email,
+          passwordHash,
+        },
+        select: {
+          id: true,
+          email: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      await tx.userSettings.create({
+        data: {
+          userId: created.id,
+        },
+      });
+
+      return created;
     });
 
-    await tx.userSettings.create({
-      data: {
-        userId: created.id,
-      },
-    });
+    const token = await createSessionToken({ userId: user.id, email: user.email });
 
-    return created;
-  });
-
-  const token = await createSessionToken({ userId: user.id, email: user.email });
-
-  return { user, token };
+    return { user, token };
+  } catch (error: any) {
+    if (error?.code === "P2002" || error?.message?.includes("Unique constraint failed")) {
+      throw new ConflictError("User with this email already exists");
+    }
+    throw error;
+  }
 }
 
 export async function signIn(input: AuthInput): Promise<{ user: AuthResponseUser; token: string }> {
