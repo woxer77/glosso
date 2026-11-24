@@ -25,7 +25,12 @@ export interface ModelCandidate {
   readonly timeoutMs: number;
 }
 
-export interface AIServiceOptions {
+export interface EnrichmentLanguageOptions {
+  sourceLang?: string;
+  targetLang?: string;
+}
+
+export interface AIServiceOptions extends EnrichmentLanguageOptions {
   customGroqApiKey?: string | null;
   customGeminiApiKey?: string | null;
   timeoutMs?: number;

@@ -2,13 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { formatErrorResponse, ValidationError } from "@/lib/errors";
-import { translateService } from "@/modules/translate/services/translate-service";
+import {
+  normalizeBaseLangCode,
+  translateService,
+} from "@/modules/translate/services/translate-service";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
 import { getSettings } from "@/modules/settings/server";
 
 const translateRequestSchema = z.object({
   text: z.string({ required_error: "Text is required" }).trim().min(1, "Text cannot be empty"),
   targetLang: z.string().trim().optional(),
+  sourceLang: z.string().trim().optional(),
   customKey: z.string().trim().optional(),
   provider: z.enum(["auto", "deepl", "mymemory"]).optional(),
 });
@@ -46,24 +50,44 @@ export async function POST(request: NextRequest) {
       throw new ValidationError("Invalid translation request", parsed.error.flatten());
     }
 
-    let { text, targetLang, customKey, provider } = parsed.data;
+    let { text, targetLang, sourceLang, customKey, provider } = parsed.data;
 
-    if (!customKey) {
-      const token = await extractSessionToken(request);
-      if (token) {
-        try {
-          const session = await verifySessionToken(token);
-          const settings = await getSettings(session.userId);
-          if (settings.customDeeplApiKey) {
-            customKey = settings.customDeeplApiKey;
-          }
-        } catch {
-          // ignore invalid or expired session token
+    const token = await extractSessionToken(request);
+    if (token) {
+      try {
+        const session = await verifySessionToken(token);
+        const settings = await getSettings(session.userId);
+        if (!customKey && settings.customDeeplApiKey) {
+          customKey = settings.customDeeplApiKey;
         }
+
+        const nativeBase = normalizeBaseLangCode(settings.nativeLang);
+        const studyBase = normalizeBaseLangCode(settings.targetLang);
+
+        if (!targetLang) {
+          if (nativeBase === "ru" && /[а-яё]/i.test(text)) {
+            targetLang = settings.targetLang;
+            sourceLang = sourceLang || settings.nativeLang;
+          } else {
+            targetLang = settings.nativeLang;
+            sourceLang = sourceLang || settings.targetLang;
+          }
+        } else if (!sourceLang) {
+          const requestedBase = normalizeBaseLangCode(targetLang);
+          sourceLang = requestedBase === studyBase ? settings.nativeLang : settings.targetLang;
+        }
+      } catch {
+        // ignore invalid or expired session token
       }
     }
 
-    const result = await translateService.translateText(text, targetLang, customKey, provider);
+    const result = await translateService.translateText(
+      text,
+      targetLang,
+      customKey,
+      provider,
+      sourceLang
+    );
 
     return NextResponse.json(
       {

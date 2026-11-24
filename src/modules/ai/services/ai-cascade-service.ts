@@ -2,10 +2,11 @@ import axios, { AxiosError } from "axios";
 import { z } from "zod";
 import { env } from "@/lib/env";
 import { ValidationError, ExternalServiceError } from "@/lib/errors";
-import { buildEnrichmentPrompt } from "../lib/prompts";
+import { buildEnrichmentPrompt, resolveLanguagePromptName } from "../lib/prompts";
 import type {
   AIEnrichmentResult,
   AIServiceOptions,
+  EnrichmentLanguageOptions,
   ModelCandidate,
   VocabularyType,
 } from "../types/ai";
@@ -50,8 +51,8 @@ interface GeminiGenerateContentResponse {
 }
 
 const contextExampleSchema = z.object({
-  en: z.string().trim().min(1, "English sentence is required"),
-  ru: z.string().trim().min(1, "Russian translation is required"),
+  en: z.string().trim().min(1, "Source sentence is required"),
+  ru: z.string().trim().min(1, "Translated sentence is required"),
 });
 
 const cefrEnum = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
@@ -99,7 +100,8 @@ async function requestGroq(
   model: string,
   prompt: string,
   apiKey: string,
-  timeoutMs: number
+  timeoutMs: number,
+  sourceLanguageName: string
 ): Promise<string> {
   const response = await axios.post<GroqChatCompletionResponse>(
     "https://api.groq.com/openai/v1/chat/completions",
@@ -108,8 +110,7 @@ async function requestGroq(
       messages: [
         {
           role: "system",
-          content:
-            "You are a linguistic database assistant for English learners. Return strictly valid JSON adhering exactly to the requested schema. Never output markdown code fences or conversational text.",
+          content: `You are a linguistic database assistant for ${sourceLanguageName} learners. Return strictly valid JSON adhering exactly to the requested schema. Never output markdown code fences or conversational text.`,
         },
         { role: "user", content: prompt },
       ],
@@ -189,8 +190,20 @@ function resolveApiKeys(optionsOrKey?: string | AIServiceOptions): {
   return { groqKey, geminiKey };
 }
 
+function resolveLangOptions(
+  optionsOrKey?: string | AIServiceOptions
+): EnrichmentLanguageOptions | undefined {
+  if (optionsOrKey && typeof optionsOrKey === "object") {
+    return {
+      sourceLang: optionsOrKey.sourceLang,
+      targetLang: optionsOrKey.targetLang,
+    };
+  }
+  return undefined;
+}
+
 /**
- * Enriches an English word or expression using a resilient cascade of AI models.
+ * Enriches a word or expression using a resilient cascade of AI models.
  */
 export async function enrichWordOrExpression(
   text: string,
@@ -202,7 +215,9 @@ export async function enrichWordOrExpression(
     throw new ValidationError("Text to enrich cannot be empty");
   }
 
-  const prompt = buildEnrichmentPrompt(trimmedText, type);
+  const langOptions = resolveLangOptions(optionsOrKey);
+  const sourceLanguageName = resolveLanguagePromptName(langOptions?.sourceLang, "English");
+  const prompt = buildEnrichmentPrompt(trimmedText, type, langOptions);
   const { groqKey, geminiKey } = resolveApiKeys(optionsOrKey);
   const errors: string[] = [];
 
@@ -215,7 +230,13 @@ export async function enrichWordOrExpression(
     try {
       let rawContent: string;
       if (candidate.provider === "groq") {
-        rawContent = await requestGroq(candidate.model, prompt, apiKey, candidate.timeoutMs);
+        rawContent = await requestGroq(
+          candidate.model,
+          prompt,
+          apiKey,
+          candidate.timeoutMs,
+          sourceLanguageName
+        );
       } else {
         rawContent = await requestGemini(candidate.model, prompt, apiKey, candidate.timeoutMs);
       }

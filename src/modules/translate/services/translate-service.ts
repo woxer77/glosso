@@ -8,7 +8,8 @@ export interface TranslateService {
     text: string,
     targetLang?: string,
     customKey?: string,
-    providerPreference?: TranslationProviderPreference
+    providerPreference?: TranslationProviderPreference,
+    sourceLang?: string
   ): Promise<{
     translatedText: string;
     sourceLang: string;
@@ -55,7 +56,34 @@ function normalizeDeepLTargetLang(targetLang: string): string {
   if (upper === "EN") {
     return "EN-US";
   }
+  if (upper === "EN-UK") {
+    return "EN-GB";
+  }
   return upper;
+}
+
+export function normalizeBaseLangCode(code: string): string {
+  return code.trim().toLowerCase().split("-")[0] || "en";
+}
+
+export function resolveTranslationLanguagePair(
+  text: string,
+  targetLang?: string,
+  sourceLang?: string
+): { sourceLang: string; targetLang: string } {
+  const isCyrillic = /[а-яё]/i.test(text);
+  const resolvedTarget = (targetLang?.trim() || (isCyrillic ? "en" : "ru")).toLowerCase();
+  const targetBase = normalizeBaseLangCode(resolvedTarget);
+
+  if (sourceLang?.trim()) {
+    const sourceBase = normalizeBaseLangCode(sourceLang);
+    if (sourceBase !== targetBase) {
+      return { sourceLang: sourceBase, targetLang: resolvedTarget };
+    }
+  }
+
+  const resolvedSource = targetBase === "en" ? "ru" : "en";
+  return { sourceLang: resolvedSource, targetLang: resolvedTarget };
 }
 
 export class DefaultTranslateService implements TranslateService {
@@ -65,7 +93,8 @@ export class DefaultTranslateService implements TranslateService {
     text: string,
     targetLang?: string,
     customKey?: string,
-    providerPreference: TranslationProviderPreference = "auto"
+    providerPreference: TranslationProviderPreference = "auto",
+    sourceLang?: string
   ): Promise<{
     translatedText: string;
     sourceLang: string;
@@ -76,9 +105,8 @@ export class DefaultTranslateService implements TranslateService {
       throw new ValidationError("Text is required for translation");
     }
 
-    const isCyrillic = /[а-яё]/i.test(trimmedText);
-    const resolvedTarget = (targetLang?.trim() || (isCyrillic ? "en" : "ru")).toLowerCase();
-    const resolvedSource = resolvedTarget === "ru" ? "en" : "ru";
+    const { sourceLang: resolvedSource, targetLang: resolvedTarget } =
+      resolveTranslationLanguagePair(trimmedText, targetLang, sourceLang);
 
     // Direct MyMemory translation if explicitly selected
     if (providerPreference === "mymemory") {
@@ -181,7 +209,9 @@ export class DefaultTranslateService implements TranslateService {
     sourceLang: string;
     provider: "mymemory";
   }> {
-    const langpair = `${sourceLang.toLowerCase()}|${targetLang.toLowerCase()}`;
+    const normalizedSource = normalizeBaseLangCode(sourceLang);
+    const normalizedTarget = normalizeBaseLangCode(targetLang);
+    const langpair = `${normalizedSource}|${normalizedTarget}`;
     const url = new URL("https://api.mymemory.translated.net/get");
     url.searchParams.set("q", text);
     url.searchParams.set("langpair", langpair);

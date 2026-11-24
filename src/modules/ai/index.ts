@@ -7,6 +7,7 @@ export {
   buildWordPrompt,
   buildExpressionPrompt,
   buildEnrichmentPrompt,
+  resolveLanguagePromptName,
 } from "./lib/prompts";
 export type {
   VocabularyType,
@@ -15,5 +16,6 @@ export type {
   AIEnrichmentResult,
   AIProvider,
   ModelCandidate,
+  EnrichmentLanguageOptions,
   AIServiceOptions,
 } from "./types/ai";

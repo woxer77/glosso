@@ -5,7 +5,7 @@ import {
   ForbiddenError,
   ConflictError,
 } from "@/lib/errors";
-import { enrichWordOrExpression } from "@/modules/ai";
+import { enrichWordOrExpression, type AIServiceOptions } from "@/modules/ai";
 import { getSettings } from "@/modules/settings/server";
 import type {
   VocabularyItem,
@@ -137,22 +137,33 @@ export async function addVocabularyItem(
 
   // Enrich via AI cascade; failures fallback to defaults so card creation is never blocked
   try {
-    let aiOptions:
-      | string
-      | { customGroqApiKey?: string | null; customGeminiApiKey?: string | null }
-      | undefined = input.customApiKey;
+    const aiOptions: AIServiceOptions = {};
+    if (typeof input.customApiKey === "string" && input.customApiKey.trim()) {
+      const trimmedKey = input.customApiKey.trim();
+      if (trimmedKey.startsWith("gsk_")) {
+        aiOptions.customGroqApiKey = trimmedKey;
+      } else {
+        aiOptions.customGeminiApiKey = trimmedKey;
+      }
+    }
 
-    if (!aiOptions && userId) {
+    if (userId) {
       try {
         const userSettings = await getSettings(userId);
-        if (userSettings?.customGroqApiKey || userSettings?.customGeminiApiKey) {
-          aiOptions = {
-            customGroqApiKey: userSettings.customGroqApiKey,
-            customGeminiApiKey: userSettings.customGeminiApiKey,
-          };
+        if (userSettings) {
+          aiOptions.sourceLang = userSettings.targetLang;
+          aiOptions.targetLang = userSettings.nativeLang;
+          if (!input.customApiKey) {
+            if (userSettings.customGroqApiKey) {
+              aiOptions.customGroqApiKey = userSettings.customGroqApiKey;
+            }
+            if (userSettings.customGeminiApiKey) {
+              aiOptions.customGeminiApiKey = userSettings.customGeminiApiKey;
+            }
+          }
         }
       } catch {
-        // Fallback to env keys
+        // Fallback to default language pair and env keys
       }
     }
 
