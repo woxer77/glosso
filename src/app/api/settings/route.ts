@@ -3,10 +3,12 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { formatErrorResponse, UnauthorizedError, ValidationError } from "@/lib/errors";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
-import { settingsService } from "@/modules/settings/services/settings-service";
+import { settingsService } from "@/modules/settings/server";
 
 const patchSettingsSchema = z.object({
   theme: z.enum(["dark", "light", "system"]).optional(),
+  nativeLang: z.string().min(1).optional(),
+  targetLang: z.string().min(1).optional(),
   customYoutubeApiKey: z.string().nullable().optional(),
   customDeeplApiKey: z.string().nullable().optional(),
   customGroqApiKey: z.string().nullable().optional(),

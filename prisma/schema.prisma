@@ -45,6 +45,8 @@ model UserSettings {
   userId              String          @unique
   user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   theme               ThemePreference @default(system)
+  nativeLang          String          @default("ru")
+  targetLang          String          @default("en-US")
   customYoutubeApiKey String?
   customDeeplApiKey   String?
   customGroqApiKey    String?

@@ -1,10 +1,20 @@
 import { prisma } from "@/lib/prisma";
 import { encrypt, decrypt } from "@/lib/encryption";
 import { ValidationError } from "@/lib/errors";
+import {
+  DEFAULT_NATIVE_LANG,
+  DEFAULT_TARGET_LANG,
+  validateNativeLanguage,
+  validateTargetLanguage,
+  type NativeLanguageCode,
+  type TargetLanguageCode,
+} from "../constants/languages";
 
 export interface UserSettings {
   userId: string;
   theme: "dark" | "light" | "system";
+  nativeLang: NativeLanguageCode | string;
+  targetLang: TargetLanguageCode | string;
   customYoutubeApiKey?: string | null;
   customDeeplApiKey?: string | null;
   customGroqApiKey?: string | null;
@@ -25,6 +35,28 @@ function safeDecrypt(val: string | null | undefined): string | null {
   }
 }
 
+function mapRecordToUserSettings(record: {
+  userId: string;
+  theme: string;
+  nativeLang: string;
+  targetLang: string;
+  customYoutubeApiKey: string | null;
+  customDeeplApiKey: string | null;
+  customGroqApiKey: string | null;
+  customGeminiApiKey: string | null;
+}): UserSettings {
+  return {
+    userId: record.userId,
+    theme: record.theme as "dark" | "light" | "system",
+    nativeLang: record.nativeLang,
+    targetLang: record.targetLang,
+    customYoutubeApiKey: safeDecrypt(record.customYoutubeApiKey),
+    customDeeplApiKey: safeDecrypt(record.customDeeplApiKey),
+    customGroqApiKey: safeDecrypt(record.customGroqApiKey),
+    customGeminiApiKey: safeDecrypt(record.customGeminiApiKey),
+  };
+}
+
 export class DefaultSettingsService implements SettingsService {
   async getSettings(userId: string): Promise<UserSettings> {
     if (!userId) {
@@ -40,18 +72,13 @@ export class DefaultSettingsService implements SettingsService {
         data: {
           userId,
           theme: "system",
+          nativeLang: DEFAULT_NATIVE_LANG,
+          targetLang: DEFAULT_TARGET_LANG,
         },
       });
     }
 
-    return {
-      userId: record.userId,
-      theme: record.theme as "dark" | "light" | "system",
-      customYoutubeApiKey: safeDecrypt(record.customYoutubeApiKey),
-      customDeeplApiKey: safeDecrypt(record.customDeeplApiKey),
-      customGroqApiKey: safeDecrypt(record.customGroqApiKey),
-      customGeminiApiKey: safeDecrypt(record.customGeminiApiKey),
-    };
+    return mapRecordToUserSettings(record);
   }
 
   async updateSettings(
@@ -64,6 +91,8 @@ export class DefaultSettingsService implements SettingsService {
 
     const updatePayload: {
       theme?: "dark" | "light" | "system";
+      nativeLang?: string;
+      targetLang?: string;
       customYoutubeApiKey?: string | null;
       customDeeplApiKey?: string | null;
       customGroqApiKey?: string | null;
@@ -72,6 +101,14 @@ export class DefaultSettingsService implements SettingsService {
 
     if (patch.theme !== undefined) {
       updatePayload.theme = patch.theme;
+    }
+
+    if (patch.nativeLang !== undefined) {
+      updatePayload.nativeLang = validateNativeLanguage(patch.nativeLang);
+    }
+
+    if (patch.targetLang !== undefined) {
+      updatePayload.targetLang = validateTargetLanguage(patch.targetLang);
     }
 
     if (patch.customYoutubeApiKey !== undefined) {
@@ -104,6 +141,8 @@ export class DefaultSettingsService implements SettingsService {
       create: {
         userId,
         theme: updatePayload.theme ?? "system",
+        nativeLang: updatePayload.nativeLang ?? DEFAULT_NATIVE_LANG,
+        targetLang: updatePayload.targetLang ?? DEFAULT_TARGET_LANG,
         customYoutubeApiKey: updatePayload.customYoutubeApiKey ?? null,
         customDeeplApiKey: updatePayload.customDeeplApiKey ?? null,
         customGroqApiKey: updatePayload.customGroqApiKey ?? null,
@@ -111,14 +150,7 @@ export class DefaultSettingsService implements SettingsService {
       },
     });
 
-    return {
-      userId: record.userId,
-      theme: record.theme as "dark" | "light" | "system",
-      customYoutubeApiKey: safeDecrypt(record.customYoutubeApiKey),
-      customDeeplApiKey: safeDecrypt(record.customDeeplApiKey),
-      customGroqApiKey: safeDecrypt(record.customGroqApiKey),
-      customGeminiApiKey: safeDecrypt(record.customGeminiApiKey),
-    };
+    return mapRecordToUserSettings(record);
   }
 }
 
