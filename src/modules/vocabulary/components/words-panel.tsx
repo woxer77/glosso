@@ -1,0 +1,277 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Loader2, Search, SearchX, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  useVocabularyQuery,
+  useAddVocabularyMutation,
+  useDeleteVocabularyMutation,
+  useUpdateMasteryMutation,
+} from "../api/vocabulary-api";
+import { WordCard } from "./word-card";
+import { AddWordModal } from "./add-word-modal";
+import type { MasteryLevel } from "../types/vocabulary";
+
+export function WordsPanel() {
+  const [activeFilter, setActiveFilter] = useState<MasteryLevel>("weak");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const { data: items = [], isLoading, error } = useVocabularyQuery({ type: "word" });
+  const addMutation = useAddVocabularyMutation();
+  const deleteMutation = useDeleteVocabularyMutation();
+  const updateMasteryMutation = useUpdateMasteryMutation();
+
+  const counts = useMemo(() => {
+    return {
+      weak: items.filter((item) => item.mastery === "weak").length,
+      medium: items.filter((item) => item.mastery === "medium").length,
+      strong: items.filter((item) => item.mastery === "strong").length,
+    };
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (item.mastery !== activeFilter) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return (
+        item.text.toLowerCase().includes(query) ||
+        item.translation.toLowerCase().includes(query)
+      );
+    });
+  }, [items, activeFilter, searchQuery]);
+
+  const toggleExpand = (id: string, defaultOpen = false) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: prev[id] !== undefined ? !prev[id] : !defaultOpen,
+    }));
+  };
+
+  const handleAddWord = async (data: {
+    text: string;
+    translation?: string;
+    contextSentence?: string;
+    cefr?: string;
+    mastery: MasteryLevel;
+  }) => {
+    await addMutation.mutateAsync({
+      text: data.text,
+      type: "word",
+      translation: data.translation,
+      contextSentence: data.contextSentence,
+      cefr: data.cefr,
+      mastery: data.mastery,
+    });
+    // Align active filter with newly added item stage for immediate visibility
+    setActiveFilter(data.mastery);
+    setIsAddModalOpen(false);
+  };
+
+  const handleUpdateMastery = (id: string, mastery: MasteryLevel) => {
+    updateMasteryMutation.mutate({ id, mastery });
+  };
+
+  return (
+    <aside
+      id="words-panel"
+      className="w-full h-full flex flex-col bg-surface border-l border-border overflow-hidden select-none md:select-auto"
+      aria-label="Vocabulary Dictionary"
+    >
+      <div className="p-3.5 border-b border-border shrink-0 bg-surface">
+        <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="font-heading font-bold text-sm text-text">Words</h2>
+          </div>
+
+          <button
+            type="button"
+            id="add-word-btn"
+            onClick={() => setIsAddModalOpen(true)}
+            className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+            title="Add New Word"
+          >
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div className="p-3 border-b border-border bg-surface shrink-0">
+        <div className="w-full max-w-3xl mx-auto flex flex-col sm:flex-row xl:flex-col items-stretch sm:items-center xl:items-stretch justify-between gap-2.5">
+          <div
+            className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-surface-subtle border border-border text-xs font-medium w-full min-w-0 sm:w-auto xl:w-full"
+            id="word-filter-tabs"
+          >
+            <button
+              type="button"
+              data-filter="weak"
+              onClick={() => setActiveFilter("weak")}
+              className={cn(
+                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                activeFilter === "weak"
+                  ? "bg-status-weak/15 text-status-weak hover:bg-status-weak/25 active"
+                  : "text-text-muted hover:text-text hover:bg-surface-hover"
+              )}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-status-weak shrink-0" />
+              <span className="truncate">Weak</span>
+              <span
+                className={cn(
+                  "text-xs shrink-0",
+                  activeFilter === "weak"
+                    ? "font-semibold"
+                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                )}
+              >
+                ({counts.weak})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-filter="medium"
+              onClick={() => setActiveFilter("medium")}
+              className={cn(
+                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                activeFilter === "medium"
+                  ? "bg-status-medium/15 text-status-medium hover:bg-status-medium/25 active"
+                  : "text-text-muted hover:text-text hover:bg-surface-hover"
+              )}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-status-medium shrink-0" />
+              <span className="truncate">Medium</span>
+              <span
+                className={cn(
+                  "text-xs shrink-0",
+                  activeFilter === "medium"
+                    ? "font-semibold"
+                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                )}
+              >
+                ({counts.medium})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-filter="strong"
+              onClick={() => setActiveFilter("strong")}
+              className={cn(
+                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                activeFilter === "strong"
+                  ? "bg-status-strong/15 text-status-strong hover:bg-status-strong/25 active"
+                  : "text-text-muted hover:text-text hover:bg-surface-hover"
+              )}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-status-strong shrink-0" />
+              <span className="truncate">Strong</span>
+              <span
+                className={cn(
+                  "text-xs shrink-0",
+                  activeFilter === "strong"
+                    ? "font-semibold"
+                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                )}
+              >
+                ({counts.strong})
+              </span>
+            </button>
+          </div>
+
+          <div className="relative w-full sm:flex-1 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
+            <input
+              type="text"
+              id="word-search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search vocabulary..."
+              className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-border bg-bg text-text text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                id="word-search-clear"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-5 xl:p-3 bg-bg"
+        id="words-scroll-container"
+      >
+        <div className="w-full max-w-3xl mx-auto space-y-3.5">
+          {isLoading && (
+            <div className="py-10 flex flex-col items-center justify-center text-text-muted gap-2">
+              <Loader2 className="w-6 h-6 animate-spin text-brand" />
+              <span className="text-xs">Loading vocabulary words...</span>
+            </div>
+          )}
+
+          {error && !isLoading && (
+            <div className="p-3 rounded-xl border border-status-weak/40 bg-status-weak/10 text-status-weak text-xs text-center">
+              Failed to load words dictionary.
+            </div>
+          )}
+
+          {!isLoading && !error && filteredItems.length > 0 && (
+            <div className="space-y-3.5" id="words-list">
+              {filteredItems.map((item, index) => {
+                const isDefaultFirst = index === 0 && expandedIds[item.id] === undefined;
+                const isCardOpen = expandedIds[item.id] ?? isDefaultFirst;
+
+                return (
+                  <WordCard
+                    key={item.id}
+                    item={item}
+                    isExpanded={isCardOpen}
+                    onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
+                    onDelete={(id) => deleteMutation.mutate(id)}
+                    isDeleting={
+                      deleteMutation.isPending && deleteMutation.variables === item.id
+                    }
+                    onUpdateMastery={handleUpdateMastery}
+                    isUpdatingMastery={updateMasteryMutation.isPending}
+                  />
+                );
+              })}
+            </div>
+          )}
+
+          {!isLoading && !error && filteredItems.length === 0 && (
+            <div id="words-empty" className="text-center py-10 px-4">
+              <div className="w-10 h-10 rounded-full bg-surface-subtle mx-auto flex items-center justify-center text-text-dim mb-2">
+                <SearchX className="w-5 h-5" />
+              </div>
+              <p className="text-xs font-semibold text-text">No words found</p>
+              <p className="text-xs text-text-dim mt-0.5">
+                Try searching another term or change filter.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <AddWordModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAdd={handleAddWord}
+        isSubmitting={addMutation.isPending}
+      />
+    </aside>
+  );
+}

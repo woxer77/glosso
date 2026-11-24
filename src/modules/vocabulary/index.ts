@@ -14,9 +14,17 @@ export type {
 export { ExpressionsPanel } from "./components/expressions-panel";
 export { ExpressionCard } from "./components/expression-card";
 export { AddExpressionModal } from "./components/add-expression-modal";
-export { getCefrBadgeClass } from "./lib/cefr";
 export type { ExpressionCardProps } from "./components/expression-card";
 export type { AddExpressionModalProps } from "./components/add-expression-modal";
+
+export { WordsPanel } from "./components/words-panel";
+export { WordCard } from "./components/word-card";
+export { AddWordModal } from "./components/add-word-modal";
+export type { WordCardProps } from "./components/word-card";
+export type { AddWordModalProps } from "./components/add-word-modal";
+
+export { CEFR_LEVELS, getCefrBadgeClass } from "./lib/cefr";
+export type { CefrLevel } from "./lib/cefr";
 
 export {
   fetchVocabularyApi,
