@@ -11,6 +11,7 @@ export { WordPopover } from "./components/word-popover";
 export { TypingBar } from "./components/typing-bar";
 export { HistoryDrawer } from "./components/history-drawer";
 export { PlaylistDrawer } from "./components/playlist-drawer";
+export { HotkeysModal, type HotkeysModalProps } from "./components/hotkeys-modal";
 export { usePlayerStore } from "./store/player-store";
 export { formatDuration } from "./lib/format";
 

@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { ExpressionsPanel, WordsPanel } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
+import { SettingsModal } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
 import { HistoryDrawer } from "./history-drawer";
 import { PlaylistDrawer } from "./playlist-drawer";
 import { WorkspaceLayout } from "./workspace-layout";
+import { HotkeysModal } from "./hotkeys-modal";
 
 export interface WorkspaceContentProps {
   courseId: string;
@@ -19,6 +21,28 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isHotkeysOpen, setIsHotkeysOpen] = useState(false);
+
+  // Global '?' key listener for hotkeys cheatsheet
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (!isInput && e.key === "?") {
+        e.preventDefault();
+        setIsHotkeysOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const playlistLessons = useMemo(() => {
     if (!data?.allLessons) return [];
@@ -73,6 +97,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         onOpenTranslate={() => useTranslateStore.getState().open()}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
       <HistoryDrawer
         isOpen={isHistoryOpen}
@@ -85,6 +110,14 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         courseTitle={data.course.title}
         currentLessonId={lessonId}
         lessons={playlistLessons}
+      />
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
+      <HotkeysModal
+        isOpen={isHotkeysOpen}
+        onClose={() => setIsHotkeysOpen(false)}
       />
       <QuickTranslateModal />
     </>

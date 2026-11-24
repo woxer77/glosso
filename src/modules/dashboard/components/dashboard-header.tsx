@@ -22,12 +22,14 @@ interface DashboardHeaderProps {
   userEmail?: string;
   onOpenTranslate?: () => void;
   onOpenHistory?: () => void;
+  onOpenSettings?: () => void;
 }
 
 export function DashboardHeader({
   userEmail = "alex.rivers@glosso.io",
   onOpenTranslate,
   onOpenHistory,
+  onOpenSettings,
 }: DashboardHeaderProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -144,6 +146,10 @@ export function DashboardHeader({
                 <div className="px-1.5 space-y-0.5">
                   <button
                     type="button"
+                    onClick={() => {
+                      setIsDropdownOpen(false);
+                      onOpenSettings?.();
+                    }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
                   >
                     <Settings className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
