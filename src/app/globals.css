@@ -139,4 +139,7 @@
     color: var(--foreground);
     font-family: var(--font-body);
   }
+  body.is-resizing iframe {
+    pointer-events: none !important;
+  }
 }

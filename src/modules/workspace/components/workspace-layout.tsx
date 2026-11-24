@@ -43,6 +43,7 @@ export function WorkspaceLayout({
 }: WorkspaceLayoutProps) {
   const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
   const [rightWidth, setRightWidth] = useState(DEFAULT_PANEL_WIDTH);
+  const [isResizing, setIsResizing] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState<"center" | "expressions" | "words">("center");
 
   const handleLeftResize = useCallback((delta: number) => {
@@ -135,15 +136,21 @@ export function WorkspaceLayout({
           className="border-r"
           title="Drag to resize Expressions panel width"
           onResize={handleLeftResize}
+          onResizeStart={() => setIsResizing(true)}
+          onResizeEnd={() => setIsResizing(false)}
         />
 
         <div
           id="center-col"
           className={cn(
             "min-w-0 h-full flex flex-col overflow-hidden relative",
+            isResizing && "pointer-events-none select-none",
             activeMobileTab === "center" ? "flex flex-1 w-full" : "hidden xl:flex xl:flex-1"
           )}
         >
+          {isResizing && (
+            <div className="absolute inset-0 z-50 pointer-events-auto cursor-col-resize select-none" />
+          )}
           {centerPanel ||
             (currentLesson ? (
               <PlayerCenter
@@ -163,6 +170,8 @@ export function WorkspaceLayout({
           className="border-l"
           title="Drag to resize Vocabulary panel width"
           onResize={handleRightResize}
+          onResizeStart={() => setIsResizing(true)}
+          onResizeEnd={() => setIsResizing(false)}
         />
 
         <div
