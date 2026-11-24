@@ -1,0 +1,32 @@
+export type VocabularyType = "word" | "expression";
+
+export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export interface ContextExample {
+  en: string;
+  ru: string;
+}
+
+export interface AIEnrichmentResult {
+  word: string;
+  ipa?: string;
+  translation: string;
+  cefr: string;
+  examples: ContextExample[];
+  modelUsed: string;
+}
+
+export type AIProvider = "groq" | "gemini";
+
+export interface ModelCandidate {
+  readonly id: string;
+  readonly provider: AIProvider;
+  readonly model: string;
+  readonly timeoutMs: number;
+}
+
+export interface AIServiceOptions {
+  customGroqApiKey?: string | null;
+  customGeminiApiKey?: string | null;
+  timeoutMs?: number;
+}
