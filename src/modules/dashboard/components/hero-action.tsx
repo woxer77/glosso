@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { YoutubeIcon } from "@/ui/icons/youtube-icon";
 import { RECOMMENDATIONS } from "../constants/recommendations";
@@ -17,6 +17,8 @@ export function HeroAction({
   inputRef,
 }: HeroActionProps) {
   const [url, setUrl] = useState("");
+  const localInputRef = useRef<HTMLInputElement>(null);
+  const resolvedRef = inputRef ?? localInputRef;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,9 +29,7 @@ export function HeroAction({
 
   function handleSelectRecommendation(recUrl: string) {
     setUrl(recUrl);
-    if (!isSubmitting) {
-      onAddCourse(recUrl);
-    }
+    resolvedRef.current?.focus();
   }
 
   return (
@@ -61,7 +61,7 @@ export function HeroAction({
                   <YoutubeIcon className="w-5 h-5" />
                 </div>
                 <input
-                  ref={inputRef}
+                  ref={resolvedRef}
                   id="course-url-input"
                   type="text"
                   value={url}

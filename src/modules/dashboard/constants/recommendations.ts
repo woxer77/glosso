@@ -5,7 +5,7 @@ export const RECOMMENDATIONS: readonly RecommendationItem[] = [
     title: "English to Automatism — Full Course",
     channel: "English Galaxy",
     url: "https://www.youtube.com/playlist?list=PLD6SPjEPomaustGSgYNsn3V62BTQeH85X",
-    dotClass: "bg-text-dim",
+    dotClass: "bg-brand",
   },
   {
     title: "Golden English Playlist — Zero to Advanced",
