@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { useWorkspaceLessonQuery } from "../api/workspace-api";
+import { WorkspaceLayout } from "./workspace-layout";
+
+export interface WorkspaceContentProps {
+  courseId: string;
+  lessonId: string;
+}
+
+export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) {
+  const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
+
+  if (isLoading) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg text-text">
+        <Loader2 className="w-8 h-8 animate-spin text-brand mb-3" />
+        <p className="text-sm font-medium text-text-muted">Loading workspace lesson...</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg text-text p-4">
+        <div className="max-w-md w-full p-6 rounded-2xl border border-border bg-surface text-center space-y-4 shadow-xl">
+          <div className="w-12 h-12 rounded-xl bg-status-weak/15 text-status-weak flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-base font-heading font-bold text-text">Failed to load lesson</h2>
+            <p className="text-xs text-text-muted mt-1">
+              The requested lesson or course could not be loaded. Please return to your dashboard.
+            </p>
+          </div>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-brand-fg text-xs font-semibold hover:opacity-90 transition-opacity"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <WorkspaceLayout courseId={courseId} lessonId={lessonId} data={data} />;
+}

@@ -5,6 +5,16 @@ import type {
   UserLessonProgress,
 } from "@prisma/client";
 
+export interface QuickSwitcherLesson {
+  id: string;
+  lessonNumber: number;
+  title: string;
+  duration: number;
+  isUnavailable?: boolean;
+}
+
+export type StudioLessonItem = QuickSwitcherLesson;
+
 export interface WorkspaceLessonData {
   course: Course;
   lesson: Lesson;

@@ -1,0 +1,170 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { BookOpen, PlayCircle, Quote } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ResizeDivider } from "./resize-divider";
+import { StudioHeader } from "./studio-header";
+import { ExpressionsPlaceholder } from "./expressions-placeholder";
+import { CenterPlaceholder } from "./center-placeholder";
+import { WordsPlaceholder } from "./words-placeholder";
+import {
+  MIN_PANEL_WIDTH,
+  MAX_PANEL_WIDTH,
+  DEFAULT_PANEL_WIDTH,
+} from "../constants/layout";
+import type { WorkspaceLessonData } from "../types/workspace";
+
+interface WorkspaceLayoutProps {
+  courseId: string;
+  lessonId: string;
+  data?: WorkspaceLessonData;
+  leftPanel?: React.ReactNode;
+  centerPanel?: React.ReactNode;
+  rightPanel?: React.ReactNode;
+  onOpenPlaylistDrawer?: () => void;
+  onOpenHistory?: () => void;
+  onOpenTranslate?: () => void;
+  onOpenSettings?: () => void;
+}
+
+export function WorkspaceLayout({
+  courseId,
+  lessonId,
+  data,
+  leftPanel,
+  centerPanel,
+  rightPanel,
+  onOpenPlaylistDrawer,
+  onOpenHistory,
+  onOpenTranslate,
+  onOpenSettings,
+}: WorkspaceLayoutProps) {
+  const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
+  const [rightWidth, setRightWidth] = useState(DEFAULT_PANEL_WIDTH);
+  const [activeMobileTab, setActiveMobileTab] = useState<"center" | "expressions" | "words">("center");
+
+  const handleLeftResize = useCallback((delta: number) => {
+    setLeftWidth((w) => Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, w + delta)));
+  }, []);
+
+  const handleRightResize = useCallback((delta: number) => {
+    setRightWidth((w) => Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, w - delta)));
+  }, []);
+
+  const currentLesson = data?.lesson;
+
+  return (
+    <div className="h-screen overflow-hidden flex flex-col bg-bg text-text relative select-none md:select-auto">
+      <StudioHeader
+        courseId={courseId}
+        courseTitle={data?.course?.title}
+        currentLesson={currentLesson}
+        allLessons={data?.allLessons}
+        onOpenTranslate={onOpenTranslate}
+        onOpenHistory={onOpenHistory}
+        onOpenPlaylistDrawer={onOpenPlaylistDrawer}
+        onOpenSettings={onOpenSettings}
+      />
+
+      <div className="xl:hidden border-b border-border bg-surface px-4 py-2.5 flex items-center justify-center shrink-0 z-30">
+        <nav className="grid grid-cols-3 gap-1.5 w-full max-w-3xl p-1 rounded-xl bg-surface-subtle border border-border text-xs font-semibold" aria-label="Mobile Studio Sections">
+          <button
+            type="button"
+            id="mobile-tab-center"
+            onClick={() => setActiveMobileTab("center")}
+            className={cn(
+              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              activeMobileTab === "center"
+                ? "bg-brand text-brand-fg shadow-xs"
+                : "text-text-muted hover:text-text hover:bg-surface"
+            )}
+          >
+            <PlayCircle className="w-4 h-4" />
+            <span>Studio</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-tab-expressions"
+            onClick={() => setActiveMobileTab("expressions")}
+            className={cn(
+              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              activeMobileTab === "expressions"
+                ? "bg-brand text-brand-fg shadow-xs"
+                : "text-text-muted hover:text-text hover:bg-surface"
+            )}
+          >
+            <Quote className="w-4 h-4" />
+            <span>Expressions</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-tab-words"
+            onClick={() => setActiveMobileTab("words")}
+            className={cn(
+              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              activeMobileTab === "words"
+                ? "bg-brand text-brand-fg shadow-xs"
+                : "text-text-muted hover:text-text hover:bg-surface"
+            )}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Words</span>
+          </button>
+        </nav>
+      </div>
+
+      <main className="flex-1 min-h-0 flex w-full overflow-hidden relative">
+        <div
+          id="expressions-col"
+          style={{ width: `${leftWidth}px` }}
+          className={cn(
+            "h-full min-w-[240px] max-w-[500px] shrink-0 grow-0 overflow-hidden relative",
+            activeMobileTab === "expressions" ? "flex flex-1 w-full xl:w-auto" : "hidden xl:flex"
+          )}
+        >
+          {leftPanel || <ExpressionsPlaceholder />}
+        </div>
+
+        <ResizeDivider
+          id="left-resize-divider"
+          direction="vertical"
+          className="border-r"
+          title="Drag to resize Expressions panel width"
+          onResize={handleLeftResize}
+        />
+
+        <div
+          id="center-col"
+          className={cn(
+            "min-w-0 h-full flex flex-col overflow-hidden relative",
+            activeMobileTab === "center" ? "flex flex-1 w-full" : "hidden xl:flex xl:flex-1"
+          )}
+        >
+          {centerPanel || <CenterPlaceholder lessonTitle={currentLesson?.title} />}
+        </div>
+
+        <ResizeDivider
+          id="right-resize-divider"
+          direction="vertical"
+          className="border-l"
+          title="Drag to resize Vocabulary panel width"
+          onResize={handleRightResize}
+        />
+
+        <div
+          id="words-col"
+          style={{ width: `${rightWidth}px` }}
+          className={cn(
+            "h-full min-w-[240px] max-w-[500px] shrink-0 grow-0 overflow-hidden relative",
+            activeMobileTab === "words" ? "flex flex-1 w-full xl:w-auto" : "hidden xl:flex"
+          )}
+        >
+          {rightPanel || <WordsPlaceholder />}
+        </div>
+      </main>
+    </div>
+  );
+}
