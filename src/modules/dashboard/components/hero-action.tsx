@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { YoutubeIcon } from "@/ui/icons/youtube-icon";
-import { Input } from "@/components/ui/input";
+import { Button, Input } from "@/components/ui";
 import { RECOMMENDATIONS } from "../constants/recommendations";
 import { validateCourseUrl } from "../lib/validation";
 
@@ -110,21 +110,15 @@ export function HeroAction({
                 }
               />
 
-              <button
+              <Button
                 type="submit"
                 id="btn-add-course"
                 disabled={isSubmitting}
-                className="h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover text-brand-fg font-heading font-bold text-xs sm:text-sm flex items-center justify-center shadow-xs transition-all active:scale-[0.99] cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                isLoading={isSubmitting}
+                className="h-11 px-5"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    <span>Adding...</span>
-                  </>
-                ) : (
-                  <span>Add Course</span>
-                )}
-              </button>
+                <span>Add Course</span>
+              </Button>
             </form>
 
             <div className="flex flex-col gap-2 pt-1">

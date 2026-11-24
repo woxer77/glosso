@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AlertTriangle, Loader2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { UserCourseCardData } from "../types/dashboard";
 
 interface DeleteDialogProps {
@@ -87,32 +88,26 @@ export function DeleteDialog({
           </div>
 
           <div className="flex items-center justify-end gap-3 w-full mt-3 pt-3 border-t border-border">
-            <button
+            <Button
               type="button"
               id="btn-cancel-delete"
               onClick={onClose}
               disabled={isDeleting}
-              className="px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+              variant="outline"
             >
               Cancel
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               id="btn-confirm-delete"
               onClick={onConfirm}
               disabled={isDeleting}
-              className="px-4 py-2 rounded-xl bg-status-weak hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              isLoading={isDeleting}
+              variant="destructive"
             >
-              {isDeleting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                  <span>Deleting...</span>
-                </>
-              ) : (
-                <span>Delete Course</span>
-              )}
-            </button>
+              Delete Course
+            </Button>
           </div>
         </div>
       </div>

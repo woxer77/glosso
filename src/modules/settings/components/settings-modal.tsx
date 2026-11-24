@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
@@ -967,24 +968,23 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
         {/* Modal Footer Actions */}
         <div className="px-6 py-4 border-t border-border bg-surface-subtle/30 flex items-center justify-end gap-2.5 shrink-0">
-          <button
+          <Button
             type="button"
             id="cancel-settings-btn"
+            variant="outline"
             onClick={onClose}
-            className="h-10 px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover active:scale-[0.98] text-text text-sm font-semibold transition-all cursor-pointer"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             id="save-settings-btn"
             disabled={isSaving}
+            isLoading={isSaving}
             onClick={handleSaveChanges}
-            className="h-10 px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-brand-fg text-sm font-heading font-bold transition-all shadow-xs cursor-pointer flex items-center gap-2 disabled:opacity-50"
           >
-            {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-            <span>Save Changes</span>
-          </button>
+            Save Changes
+          </Button>
         </div>
       </div>
     </div>

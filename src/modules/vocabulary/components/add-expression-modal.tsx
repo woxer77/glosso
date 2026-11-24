@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MasteryLevel } from "../types/vocabulary";
 
@@ -94,16 +95,17 @@ export function AddExpressionModal({
           >
             Add New Expression
           </h3>
-          <button
+          <Button
             type="button"
             id="close-add-expr-btn"
+            variant="outline"
+            size="icon"
             onClick={onClose}
             disabled={isSubmitting}
-            className="w-9 h-9 rounded-xl border border-border bg-surface hover:bg-surface-hover active:scale-95 text-text-muted hover:text-text flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         <form id="add-expression-form" onSubmit={handleSubmit} className="space-y-4">
@@ -207,23 +209,22 @@ export function AddExpressionModal({
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-3.5 border-t border-border mt-5">
-            <button
+            <Button
               type="button"
               id="cancel-add-expr-btn"
+              variant="outline"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-10 px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover active:scale-[0.98] text-text text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting || !phrase.trim()}
-              className="h-10 px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-brand-fg text-sm font-heading font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+              isLoading={isSubmitting}
             >
-              {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Save Expression</span>
-            </button>
+              Save Expression
+            </Button>
           </div>
         </form>
       </div>

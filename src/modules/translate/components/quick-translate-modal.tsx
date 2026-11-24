@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslateStore } from "../store/translate-store";
 
@@ -159,15 +160,16 @@ export function QuickTranslateModal() {
                 MyMemory
               </button>
             </div>
-            <button
+            <Button
               type="button"
               id="close-quick-translate-btn"
+              variant="outline"
+              size="icon"
               onClick={close}
-              className="w-9 h-9 rounded-xl border border-border bg-surface hover:bg-surface-hover active:scale-95 text-text-muted hover:text-text flex items-center justify-center transition-all cursor-pointer"
               aria-label="Close Translate"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -194,11 +196,13 @@ export function QuickTranslateModal() {
                 </select>
               </div>
 
-              <button
+              <Button
                 type="button"
                 id="btn-swap-languages"
+                variant="ghost"
+                size="icon"
                 onClick={handleSwap}
-                className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70 active:scale-95 flex items-center justify-center cursor-pointer transition-all"
+                className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70"
                 title="Swap languages"
                 aria-label="Swap languages"
               >
@@ -209,7 +213,7 @@ export function QuickTranslateModal() {
                     isSwapping && "rotate-180"
                   )}
                 />
-              </button>
+              </Button>
 
               <div className="flex items-center">
                 <select
@@ -288,12 +292,14 @@ export function QuickTranslateModal() {
                   )}
                 </div>
                 <div className="flex items-center justify-end pt-2">
-                  <button
+                  <Button
                     type="button"
                     id="btn-copy-translation"
+                    variant="ghost"
+                    size="icon"
                     disabled={!translatedText || isLoading}
                     onClick={handleCopy}
-                    className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70 active:scale-95 flex items-center justify-center cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70 disabled:opacity-30"
                     title="Copy translation text"
                     aria-label="Copy translation text"
                   >
@@ -302,7 +308,7 @@ export function QuickTranslateModal() {
                     ) : (
                       <Copy id="copy-icon" className="w-4 h-4" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -310,26 +316,23 @@ export function QuickTranslateModal() {
 
           {/* Footer Action Bar */}
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/40">
-            <button
+            <Button
               type="button"
               id="btn-done-translate"
+              variant="outline"
               onClick={close}
-              className="h-10 px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover active:scale-[0.98] text-text text-sm font-semibold transition-all cursor-pointer"
             >
               Close
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               id="btn-do-translate"
               disabled={!sourceText.trim() || isLoading}
+              isLoading={isLoading}
               onClick={() => void translate()}
-              className="h-10 px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-brand-fg text-sm font-heading font-bold flex items-center justify-center transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              ) : null}
               Translate
-            </button>
+            </Button>
           </div>
         </div>
       </div>

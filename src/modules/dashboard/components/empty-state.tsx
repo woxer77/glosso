@@ -1,6 +1,7 @@
 "use client";
 
 import { Tv } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface EmptyStateProps {
   onLoadRecommended?: () => void;
@@ -26,23 +27,25 @@ export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps)
       </p>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 w-full sm:w-auto">
-        <button
+        <Button
           type="button"
           id="btn-restore-samples"
           onClick={onLoadRecommended}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-xs sm:text-sm flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer"
+          variant="primary"
+          className="w-full sm:w-auto px-5"
         >
           <span>Load Recommended Courses</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           id="btn-focus-url-input"
           onClick={onFocusInput}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-border text-text font-medium text-xs sm:text-sm flex items-center justify-center transition-all cursor-pointer"
+          variant="secondary"
+          className="w-full sm:w-auto px-5"
         >
           <span>Paste URL</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

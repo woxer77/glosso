@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { signInApi } from '../api/auth-api';
 import { signInSchema, type SignInInput } from '../schemas/auth';
 
@@ -128,14 +129,14 @@ export function SignInForm({ onForgotPassword }: SignInFormProps) {
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isSubmitting}
-        className="auth-submit-btn-bold w-full mt-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-[#1c1a17] font-semibold text-xs sm:text-sm shadow-md transition-all duration-150 cursor-pointer active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed hover:brightness-105"
+        isLoading={isSubmitting}
+        className="auth-submit-btn-bold w-full mt-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-[#1c1a17] font-semibold text-xs sm:text-sm shadow-md hover:brightness-105"
       >
-        {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
         <span>Sign In</span>
-      </button>
+      </Button>
     </form>
   );
 }
