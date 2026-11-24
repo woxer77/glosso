@@ -1,0 +1,61 @@
+export type VocabularyType = "word" | "expression";
+export type MasteryLevel = "weak" | "medium" | "strong";
+
+export interface ContextExample {
+  id: string;
+  vocabularyItemId: string;
+  en: string;
+  ru: string;
+}
+
+export interface VocabularyItem {
+  id: string;
+  userId: string;
+  type: VocabularyType;
+  text: string;
+  translation: string;
+  ipa?: string | null;
+  cefr?: string | null;
+  mastery: MasteryLevel;
+  examples: ContextExample[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type VocabularyItemWithExamples = VocabularyItem;
+
+export interface VocabularyFilter {
+  type?: VocabularyType;
+  mastery?: MasteryLevel;
+  search?: string;
+}
+
+export interface AddVocabularyInput {
+  text: string;
+  type: VocabularyType;
+  translation?: string;
+  ipa?: string;
+  cefr?: string;
+  contextSentence?: string;
+  customApiKey?: string;
+}
+
+export interface UpdateVocabularyInput {
+  translation?: string;
+  ipa?: string;
+  cefr?: string;
+  mastery?: MasteryLevel;
+}
+
+export interface UpdateMasteryInput {
+  mastery: MasteryLevel;
+}
+
+export interface VocabularyService {
+  getVocabulary(userId: string, filter?: VocabularyFilter): Promise<VocabularyItem[]>;
+  addVocabularyItem(userId: string, input: AddVocabularyInput): Promise<VocabularyItem>;
+  updateMastery(userId: string, id: string, mastery: MasteryLevel): Promise<VocabularyItem>;
+  updateVocabularyItem(userId: string, id: string, data: UpdateVocabularyInput): Promise<VocabularyItem>;
+  deleteVocabularyItem(userId: string, id: string): Promise<void>;
+  getVocabularyItemById(userId: string, id: string): Promise<VocabularyItem>;
+}

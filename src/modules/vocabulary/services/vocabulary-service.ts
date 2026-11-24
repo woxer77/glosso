@@ -1,0 +1,346 @@
+import { prisma } from "@/lib/prisma";
+import {
+  NotFoundError,
+  ValidationError,
+  ForbiddenError,
+  ConflictError,
+} from "@/lib/errors";
+import { enrichWordOrExpression } from "@/modules/ai";
+import type {
+  VocabularyItem,
+  VocabularyFilter,
+  AddVocabularyInput,
+  UpdateVocabularyInput,
+  MasteryLevel,
+} from "../types/vocabulary";
+
+export async function getVocabulary(
+  userId: string,
+  filter?: VocabularyFilter
+): Promise<VocabularyItem[]> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+
+  const where: {
+    userId: string;
+    type?: "word" | "expression";
+    mastery?: MasteryLevel;
+    OR?: Array<{
+      text?: { contains: string; mode: "insensitive" };
+      translation?: { contains: string; mode: "insensitive" };
+    }>;
+  } = { userId };
+
+  if (filter?.type) {
+    where.type = filter.type;
+  }
+
+  if (filter?.mastery) {
+    where.mastery = filter.mastery;
+  }
+
+  if (filter?.search) {
+    const trimmed = filter.search.trim();
+    if (trimmed) {
+      where.OR = [
+        { text: { contains: trimmed, mode: "insensitive" } },
+        { translation: { contains: trimmed, mode: "insensitive" } },
+      ];
+    }
+  }
+
+  return prisma.vocabularyItem.findMany({
+    where,
+    include: {
+      examples: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}
+
+export async function getVocabularyItemById(
+  userId: string,
+  id: string
+): Promise<VocabularyItem> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+  if (!id || typeof id !== "string") {
+    throw new ValidationError("Vocabulary item ID is required");
+  }
+
+  const item = await prisma.vocabularyItem.findUnique({
+    where: { id },
+    include: {
+      examples: true,
+    },
+  });
+
+  if (!item) {
+    throw new NotFoundError("Vocabulary item");
+  }
+
+  // Prevent cross-tenant data leakage by enforcing tenant ownership
+  if (item.userId !== userId) {
+    throw new ForbiddenError("Access to vocabulary item forbidden");
+  }
+
+  return item;
+}
+
+export async function addVocabularyItem(
+  userId: string,
+  input: AddVocabularyInput
+): Promise<VocabularyItem> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+
+  const trimmedText = input?.text?.trim();
+  if (!trimmedText) {
+    throw new ValidationError("Vocabulary text is required");
+  }
+
+  if (input.type !== "word" && input.type !== "expression") {
+    throw new ValidationError("Invalid vocabulary type");
+  }
+
+  const existing = await prisma.vocabularyItem.findUnique({
+    where: {
+      userId_text_type: {
+        userId,
+        text: trimmedText,
+        type: input.type,
+      },
+    },
+  });
+
+  if (existing) {
+    throw new ConflictError(`Vocabulary item "${trimmedText}" already exists`);
+  }
+
+  let enrichedTranslation = input.translation?.trim();
+  let enrichedIpa: string | null = input.ipa?.trim() ?? null;
+  let enrichedCefr = input.cefr?.trim() || "B1";
+  const examplesToCreate: Array<{ en: string; ru: string }> = [];
+
+  if (input.contextSentence?.trim()) {
+    examplesToCreate.push({
+      en: input.contextSentence.trim(),
+      ru: enrichedTranslation || "",
+    });
+  }
+
+  // Enrich via AI cascade; failures fallback to defaults so card creation is never blocked
+  try {
+    const aiResult = await enrichWordOrExpression(
+      trimmedText,
+      input.type,
+      input.customApiKey
+    );
+
+    if (!enrichedTranslation && aiResult.translation) {
+      enrichedTranslation = aiResult.translation;
+    }
+    if (!enrichedIpa && input.type === "word" && aiResult.ipa) {
+      enrichedIpa = aiResult.ipa;
+    }
+    if (!input.cefr?.trim() && aiResult.cefr) {
+      enrichedCefr = aiResult.cefr;
+    }
+
+    if (Array.isArray(aiResult.examples)) {
+      for (const ex of aiResult.examples) {
+        if (
+          ex.en &&
+          ex.ru &&
+          !examplesToCreate.some(
+            (item) => item.en.toLowerCase() === ex.en.toLowerCase()
+          )
+        ) {
+          examplesToCreate.push({
+            en: ex.en.trim(),
+            ru: ex.ru.trim(),
+          });
+        }
+      }
+    }
+  } catch {
+    // External AI provider outage should not degrade card persistence
+  }
+
+  const finalTranslation = enrichedTranslation || trimmedText;
+
+  if (examplesToCreate.length > 0 && !examplesToCreate[0].ru) {
+    examplesToCreate[0].ru = finalTranslation;
+  }
+
+  try {
+    return await prisma.vocabularyItem.create({
+      data: {
+        userId,
+        type: input.type,
+        text: trimmedText,
+        translation: finalTranslation,
+        // IPA is semantically meaningful only for single words per contracts
+        ipa: input.type === "word" ? enrichedIpa : null,
+        cefr: enrichedCefr,
+        mastery: "weak",
+        examples: {
+          create: examplesToCreate.map((ex) => ({
+            en: ex.en,
+            ru: ex.ru,
+          })),
+        },
+      },
+      include: {
+        examples: true,
+      },
+    });
+  } catch (error) {
+    // Catch database-level unique collision under concurrent duplicate submissions
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code: string }).code === "P2002"
+    ) {
+      throw new ConflictError(`Vocabulary item "${trimmedText}" already exists`);
+    }
+    throw error;
+  }
+}
+
+export async function updateMastery(
+  userId: string,
+  id: string,
+  mastery: MasteryLevel
+): Promise<VocabularyItem> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+  if (!id || typeof id !== "string") {
+    throw new ValidationError("Vocabulary item ID is required");
+  }
+  if (!["weak", "medium", "strong"].includes(mastery)) {
+    throw new ValidationError("Invalid mastery level");
+  }
+
+  const item = await prisma.vocabularyItem.findUnique({
+    where: { id },
+  });
+
+  if (!item) {
+    throw new NotFoundError("Vocabulary item");
+  }
+
+  if (item.userId !== userId) {
+    throw new ForbiddenError("Cannot modify vocabulary item belonging to another user");
+  }
+
+  return prisma.vocabularyItem.update({
+    where: { id },
+    data: { mastery },
+    include: {
+      examples: true,
+    },
+  });
+}
+
+export async function updateVocabularyItem(
+  userId: string,
+  id: string,
+  data: UpdateVocabularyInput
+): Promise<VocabularyItem> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+  if (!id || typeof id !== "string") {
+    throw new ValidationError("Vocabulary item ID is required");
+  }
+
+  const item = await prisma.vocabularyItem.findUnique({
+    where: { id },
+  });
+
+  if (!item) {
+    throw new NotFoundError("Vocabulary item");
+  }
+
+  if (item.userId !== userId) {
+    throw new ForbiddenError("Cannot modify vocabulary item belonging to another user");
+  }
+
+  const updateData: {
+    translation?: string;
+    ipa?: string | null;
+    cefr?: string;
+    mastery?: MasteryLevel;
+  } = {};
+
+  if (data.translation !== undefined) {
+    const trimmed = data.translation.trim();
+    if (!trimmed) {
+      throw new ValidationError("Translation cannot be empty");
+    }
+    updateData.translation = trimmed;
+  }
+
+  if (data.ipa !== undefined) {
+    updateData.ipa = data.ipa ? data.ipa.trim() : null;
+  }
+
+  if (data.cefr !== undefined) {
+    const trimmedCefr = data.cefr.trim();
+    if (trimmedCefr) {
+      updateData.cefr = trimmedCefr;
+    }
+  }
+
+  if (data.mastery !== undefined) {
+    if (!["weak", "medium", "strong"].includes(data.mastery)) {
+      throw new ValidationError("Invalid mastery level");
+    }
+    updateData.mastery = data.mastery;
+  }
+
+  return prisma.vocabularyItem.update({
+    where: { id },
+    data: updateData,
+    include: {
+      examples: true,
+    },
+  });
+}
+
+export async function deleteVocabularyItem(
+  userId: string,
+  id: string
+): Promise<void> {
+  if (!userId || typeof userId !== "string") {
+    throw new ValidationError("User ID is required");
+  }
+  if (!id || typeof id !== "string") {
+    throw new ValidationError("Vocabulary item ID is required");
+  }
+
+  const item = await prisma.vocabularyItem.findUnique({
+    where: { id },
+  });
+
+  if (!item) {
+    throw new NotFoundError("Vocabulary item");
+  }
+
+  if (item.userId !== userId) {
+    throw new ForbiddenError("Cannot delete vocabulary item belonging to another user");
+  }
+
+  // Associated ContextExample records are removed automatically via schema cascade
+  await prisma.vocabularyItem.delete({
+    where: { id },
+  });
+}
