@@ -23,6 +23,13 @@ export { AddWordModal } from "./components/add-word-modal";
 export type { WordCardProps } from "./components/word-card";
 export type { AddWordModalProps } from "./components/add-word-modal";
 
+export { VocabularyDndContext } from "./components/dnd/vocabulary-dnd-context";
+export { DroppableColumn } from "./components/dnd/droppable-column";
+export { DraggableCard } from "./components/dnd/draggable-card";
+export type { VocabularyDndContextProps } from "./components/dnd/vocabulary-dnd-context";
+export type { DroppableColumnProps } from "./components/dnd/droppable-column";
+export type { DraggableCardProps } from "./components/dnd/draggable-card";
+
 export { CEFR_LEVELS, getCefrBadgeClass } from "./lib/cefr";
 export type { CefrLevel } from "./lib/cefr";
 

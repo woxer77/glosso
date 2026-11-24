@@ -103,12 +103,44 @@ export function useUpdateMasteryMutation() {
   return useMutation({
     mutationFn: ({ id, mastery }: { id: string; mastery: MasteryLevel }) =>
       updateMasteryApi(id, mastery),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
-      toast.success("Mastery level updated");
+    onMutate: async ({ id, mastery }) => {
+      // Cancel outgoing queries to prevent overwriting optimistic state
+      await queryClient.cancelQueries({ queryKey: ["vocabulary"] });
+
+      // Snapshot previous cache across all vocabulary queries
+      const previousQueries = queryClient.getQueriesData<VocabularyItem[]>({
+        queryKey: ["vocabulary"],
+      });
+
+      // Optimistically update query caches
+      queryClient.setQueriesData<VocabularyItem[]>(
+        { queryKey: ["vocabulary"] },
+        (old) => {
+          if (!old) return old;
+          return old.map((item) =>
+            item.id === id ? { ...item, mastery } : item
+          );
+        }
+      );
+
+      return { previousQueries };
     },
-    onError: (error) => {
+    onError: (error, variables, context) => {
+      if (context?.previousQueries) {
+        for (const [key, data] of context.previousQueries) {
+          queryClient.setQueryData(key, data);
+        }
+      }
       toast.error(getApiErrorMessage(error, "Failed to update mastery"));
+    },
+    onSuccess: (data) => {
+      const label = data.type === "expression" ? "Expression" : "Word";
+      const masteryDisplay =
+        data.mastery.charAt(0).toUpperCase() + data.mastery.slice(1);
+      toast.success(`${label} "${data.text}" moved to ${masteryDisplay}`);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
     },
   });
 }

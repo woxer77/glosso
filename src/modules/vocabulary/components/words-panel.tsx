@@ -11,6 +11,9 @@ import {
 } from "../api/vocabulary-api";
 import { WordCard } from "./word-card";
 import { AddWordModal } from "./add-word-modal";
+import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
+import { DroppableColumn } from "./dnd/droppable-column";
+import { DraggableCard } from "./dnd/draggable-card";
 import type { MasteryLevel } from "../types/vocabulary";
 
 export function WordsPanel() {
@@ -85,6 +88,11 @@ export function WordsPanel() {
       className="w-full h-full flex flex-col bg-surface border-l border-border overflow-hidden select-none md:select-auto"
       aria-label="Vocabulary Dictionary"
     >
+      <VocabularyDndContext
+        id="words-dnd-context"
+        onUpdateMastery={handleUpdateMastery}
+        items={items}
+      >
       <div className="p-3.5 border-b border-border shrink-0 bg-surface">
         <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -109,80 +117,101 @@ export function WordsPanel() {
             className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-surface-subtle border border-border text-xs font-medium w-full min-w-0 sm:w-auto xl:w-full"
             id="word-filter-tabs"
           >
-            <button
-              type="button"
-              data-filter="weak"
-              onClick={() => setActiveFilter("weak")}
-              className={cn(
-                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
-                activeFilter === "weak"
-                  ? "bg-status-weak/15 text-status-weak hover:bg-status-weak/25 active"
-                  : "text-text-muted hover:text-text hover:bg-surface-hover"
-              )}
+            <DroppableColumn
+              id="word-tab-weak"
+              level="weak"
+              className="w-full"
+              activeClassName="ring-2 ring-status-weak/80 bg-status-weak/20 rounded-md scale-[1.03]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-status-weak shrink-0" />
-              <span className="truncate">Weak</span>
-              <span
+              <button
+                type="button"
+                data-filter="weak"
+                onClick={() => setActiveFilter("weak")}
                 className={cn(
-                  "text-xs shrink-0",
+                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
                   activeFilter === "weak"
-                    ? "font-semibold"
-                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                    ? "bg-status-weak/15 text-status-weak hover:bg-status-weak/25 active"
+                    : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
-                ({counts.weak})
-              </span>
-            </button>
+                <span className="w-1.5 h-1.5 rounded-full bg-status-weak shrink-0" />
+                <span className="truncate">Weak</span>
+                <span
+                  className={cn(
+                    "text-xs shrink-0",
+                    activeFilter === "weak"
+                      ? "font-semibold"
+                      : "text-text-dim group-hover:text-text-muted transition-colors"
+                  )}
+                >
+                  ({counts.weak})
+                </span>
+              </button>
+            </DroppableColumn>
 
-            <button
-              type="button"
-              data-filter="medium"
-              onClick={() => setActiveFilter("medium")}
-              className={cn(
-                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
-                activeFilter === "medium"
-                  ? "bg-status-medium/15 text-status-medium hover:bg-status-medium/25 active"
-                  : "text-text-muted hover:text-text hover:bg-surface-hover"
-              )}
+            <DroppableColumn
+              id="word-tab-medium"
+              level="medium"
+              className="w-full"
+              activeClassName="ring-2 ring-status-medium/80 bg-status-medium/20 rounded-md scale-[1.03]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-status-medium shrink-0" />
-              <span className="truncate">Medium</span>
-              <span
+              <button
+                type="button"
+                data-filter="medium"
+                onClick={() => setActiveFilter("medium")}
                 className={cn(
-                  "text-xs shrink-0",
+                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
                   activeFilter === "medium"
-                    ? "font-semibold"
-                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                    ? "bg-status-medium/15 text-status-medium hover:bg-status-medium/25 active"
+                    : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
-                ({counts.medium})
-              </span>
-            </button>
+                <span className="w-1.5 h-1.5 rounded-full bg-status-medium shrink-0" />
+                <span className="truncate">Medium</span>
+                <span
+                  className={cn(
+                    "text-xs shrink-0",
+                    activeFilter === "medium"
+                      ? "font-semibold"
+                      : "text-text-dim group-hover:text-text-muted transition-colors"
+                  )}
+                >
+                  ({counts.medium})
+                </span>
+              </button>
+            </DroppableColumn>
 
-            <button
-              type="button"
-              data-filter="strong"
-              onClick={() => setActiveFilter("strong")}
-              className={cn(
-                "word-filter-tab group py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
-                activeFilter === "strong"
-                  ? "bg-status-strong/15 text-status-strong hover:bg-status-strong/25 active"
-                  : "text-text-muted hover:text-text hover:bg-surface-hover"
-              )}
+            <DroppableColumn
+              id="word-tab-strong"
+              level="strong"
+              className="w-full"
+              activeClassName="ring-2 ring-status-strong/80 bg-status-strong/20 rounded-md scale-[1.03]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-status-strong shrink-0" />
-              <span className="truncate">Strong</span>
-              <span
+              <button
+                type="button"
+                data-filter="strong"
+                onClick={() => setActiveFilter("strong")}
                 className={cn(
-                  "text-xs shrink-0",
+                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
                   activeFilter === "strong"
-                    ? "font-semibold"
-                    : "text-text-dim group-hover:text-text-muted transition-colors"
+                    ? "bg-status-strong/15 text-status-strong hover:bg-status-strong/25 active"
+                    : "text-text-muted hover:text-text hover:bg-surface-hover"
                 )}
               >
-                ({counts.strong})
-              </span>
-            </button>
+                <span className="w-1.5 h-1.5 rounded-full bg-status-strong shrink-0" />
+                <span className="truncate">Strong</span>
+                <span
+                  className={cn(
+                    "text-xs shrink-0",
+                    activeFilter === "strong"
+                      ? "font-semibold"
+                      : "text-text-dim group-hover:text-text-muted transition-colors"
+                  )}
+                >
+                  ({counts.strong})
+                </span>
+              </button>
+            </DroppableColumn>
           </div>
 
           <div className="relative w-full sm:flex-1 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
@@ -235,18 +264,19 @@ export function WordsPanel() {
                 const isCardOpen = expandedIds[item.id] ?? isDefaultFirst;
 
                 return (
-                  <WordCard
-                    key={item.id}
-                    item={item}
-                    isExpanded={isCardOpen}
-                    onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
-                    onDelete={(id) => deleteMutation.mutate(id)}
-                    isDeleting={
-                      deleteMutation.isPending && deleteMutation.variables === item.id
-                    }
-                    onUpdateMastery={handleUpdateMastery}
-                    isUpdatingMastery={updateMasteryMutation.isPending}
-                  />
+                  <DraggableCard key={item.id} item={item}>
+                    <WordCard
+                      item={item}
+                      isExpanded={isCardOpen}
+                      onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
+                      onDelete={(id) => deleteMutation.mutate(id)}
+                      isDeleting={
+                        deleteMutation.isPending && deleteMutation.variables === item.id
+                      }
+                      onUpdateMastery={handleUpdateMastery}
+                      isUpdatingMastery={updateMasteryMutation.isPending}
+                    />
+                  </DraggableCard>
                 );
               })}
             </div>
@@ -265,6 +295,8 @@ export function WordsPanel() {
           )}
         </div>
       </div>
+
+      </VocabularyDndContext>
 
       <AddWordModal
         isOpen={isAddModalOpen}
