@@ -1,4 +1,6 @@
-import type { PasswordStrengthResult } from "../types/password-strength";
+import type { PasswordStrengthResult, PasswordStrengthStatus } from "../types/password-strength";
+
+export type { PasswordStrengthStatus, PasswordStrengthResult };
 
 export function calculatePasswordStrength(password: string): PasswordStrengthResult {
   if (!password) {
@@ -6,6 +8,7 @@ export function calculatePasswordStrength(password: string): PasswordStrengthRes
       score: 0,
       label: "",
       status: "idle",
+      colorClass: "",
       requirements: { minLength: false, mixedCase: false, number: false, specialChar: false },
     };
   }
@@ -33,7 +36,19 @@ export function calculatePasswordStrength(password: string): PasswordStrengthRes
   }
 
   const status: "weak" | "medium" | "strong" = score <= 2 ? "weak" : score <= 4 ? "medium" : "strong";
-  const label = score <= 2 ? "Слабый" : score <= 4 ? "Средний" : "Отличный";
+  const label: PasswordStrengthStatus = score <= 2 ? "Weak" : score <= 4 ? "Medium" : "Strong";
+  const colorClass =
+    status === "weak"
+      ? "text-status-weak"
+      : status === "medium"
+      ? "text-status-medium"
+      : "text-status-strong";
 
-  return { score, label, status, requirements: { minLength, mixedCase, number, specialChar } };
+  return {
+    score,
+    label,
+    status,
+    colorClass,
+    requirements: { minLength, mixedCase, number, specialChar },
+  };
 }

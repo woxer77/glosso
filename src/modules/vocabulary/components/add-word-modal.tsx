@@ -144,7 +144,7 @@ export function AddWordModal({
               value={translation}
               onChange={(e) => setTranslation(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. Мимолетный, недолговечный"
+              placeholder="e.g. lasting for a very short time, fleeting"
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>

@@ -489,7 +489,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                           onChange={(e) => setNativeLang(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm font-medium focus:outline-none focus:border-brand cursor-pointer appearance-none pr-8"
                         >
-                          <option value="ru">Russian (Русский)</option>
+                          <option value="ru">Russian</option>
                           <option value="en">English (US)</option>
                           <option value="de">German (Deutsch)</option>
                           <option value="es">Spanish (Español)</option>

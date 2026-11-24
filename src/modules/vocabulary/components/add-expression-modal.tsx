@@ -121,7 +121,7 @@ export function AddExpressionModal({
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. piece of cake"
+              placeholder="e.g. take into account"
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -139,7 +139,7 @@ export function AddExpressionModal({
               value={translation}
               onChange={(e) => setTranslation(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. проще простого, пустяковое дело"
+              placeholder="e.g. consider or keep in mind"
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -157,7 +157,7 @@ export function AddExpressionModal({
               value={example}
               onChange={(e) => setExample(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. The exam was a piece of cake for her."
+              placeholder="e.g. We need to take all factors into account."
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
