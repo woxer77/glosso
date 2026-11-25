@@ -21,6 +21,7 @@ interface StudioHeaderProps {
   courseTitle?: string;
   currentLesson?: StudioLessonItem;
   allLessons?: StudioLessonItem[];
+  isLoading?: boolean;
   userEmail?: string;
   onOpenTranslate?: () => void;
   onOpenHistory?: () => void;
@@ -33,6 +34,7 @@ export function StudioHeader({
   courseTitle,
   currentLesson,
   allLessons = [],
+  isLoading = false,
   userEmail,
   onOpenTranslate,
   onOpenHistory,
@@ -77,9 +79,10 @@ export function StudioHeader({
     }
   };
 
+  const isLessonLoading = isLoading || !currentLesson;
   const lessonLabel = currentLesson
     ? `Lesson ${String(currentLesson.lessonNumber).padStart(2, "0")} — ${currentLesson.title}`
-    : "Loading lesson...";
+    : "";
 
   return (
     <header className="h-14 sm:h-16 border-b border-border bg-surface px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-40 relative select-none">
@@ -105,11 +108,14 @@ export function StudioHeader({
         </Link>
       </div>
 
-      <div className="inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-xl mx-auto shrink-0">
+      <div
+        className="inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-xl mx-auto shrink-0"
+        aria-busy={isLessonLoading}
+      >
         <button
           type="button"
           id="prev-lesson-btn"
-          disabled={!prevLesson}
+          disabled={isLessonLoading || !prevLesson}
           onClick={() => prevLesson && router.push(`/workspace/${courseId}/${prevLesson.id}`)}
           className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
           title="Previous Lesson"
@@ -125,57 +131,87 @@ export function StudioHeader({
             ref={switcherBtnRef}
             type="button"
             id="lesson-switcher-btn"
+            disabled={isLessonLoading}
             onClick={() => setIsSwitcherOpen((prev) => !prev)}
-            className="w-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-all cursor-pointer min-w-0 group"
-            aria-expanded={isSwitcherOpen}
+            className="w-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-all cursor-pointer min-w-0 group disabled:pointer-events-none disabled:opacity-80"
+            aria-expanded={!isLessonLoading && isSwitcherOpen}
             aria-haspopup="dialog"
-            title={courseTitle ? `${courseTitle} (click to view lessons)` : "Click to view course lessons"}
+            title={
+              isLessonLoading
+                ? "Loading lesson details"
+                : courseTitle
+                  ? `${courseTitle} (click to view lessons)`
+                  : "Click to view course lessons"
+            }
           >
-            <span id="current-lesson-title" className="font-semibold text-xs sm:text-sm text-text truncate text-center min-w-0">
-              {lessonLabel}
-            </span>
+            {isLessonLoading ? (
+              <span
+                id="studio-header-title-skeleton"
+                className="h-3.5 w-32 sm:w-44 rounded bg-surface-subtle animate-pulse inline-block"
+                aria-label="Loading lesson title"
+              />
+            ) : (
+              <span id="current-lesson-title" className="font-semibold text-xs sm:text-sm text-text truncate text-center min-w-0">
+                {lessonLabel}
+              </span>
+            )}
             <ChevronDown
               id="lesson-switcher-chevron"
               className={`w-3.5 h-3.5 text-text-muted group-hover:text-text transition-transform shrink-0 ${
-                isSwitcherOpen ? "rotate-180" : ""
+                !isLessonLoading && isSwitcherOpen ? "rotate-180" : ""
               }`}
             />
           </button>
 
-          <QuickSwitcherPopover
-            isOpen={isSwitcherOpen}
-            onClose={() => setIsSwitcherOpen(false)}
-            courseId={courseId}
-            currentLessonId={currentLesson?.id ?? ""}
-            lessons={allLessons}
-            onOpenPlaylistDrawer={onOpenPlaylistDrawer}
-            triggerRef={switcherBtnRef}
-          />
+          {!isLessonLoading && (
+            <QuickSwitcherPopover
+              isOpen={isSwitcherOpen}
+              onClose={() => setIsSwitcherOpen(false)}
+              courseId={courseId}
+              currentLessonId={currentLesson?.id ?? ""}
+              lessons={allLessons}
+              onOpenPlaylistDrawer={onOpenPlaylistDrawer}
+              triggerRef={switcherBtnRef}
+            />
+          )}
         </div>
 
         <div className="hidden sm:block w-px h-4 bg-border/80 my-auto shrink-0 mx-0.5" />
 
         <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-transparent shrink-0">
-          <input
-            type="text"
-            id="lesson-number-input"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={3}
-            value={inputLessonNumber}
-            onChange={(e) => setInputLessonNumber(e.target.value.replace(/\D/g, ""))}
-            onKeyDown={handleInputKeyDown}
-            onBlur={() => {
-              const parsed = parseInt(inputLessonNumber, 10);
-              if (!Number.isNaN(parsed)) handleJumpToLesson(parsed);
-            }}
-            className="w-11 sm:w-12 h-6 text-center rounded bg-transparent hover:bg-surface-hover/60 focus:bg-surface-hover/80 text-text text-xs font-bold border border-border/70 hover:border-border focus:border-brand focus:outline-none tracking-wide transition-colors"
-            aria-label="Current Lesson Number"
-            title="Jump to lesson number"
-          />
-          <span className="text-xs text-text-dim font-medium whitespace-nowrap">
-            of {allLessons.length || 1}
-          </span>
+          {isLessonLoading ? (
+            <div
+              id="studio-header-counter-skeleton"
+              className="flex items-center gap-1.5"
+              aria-hidden="true"
+            >
+              <span className="w-11 sm:w-12 h-6 rounded bg-surface-subtle animate-pulse inline-block" />
+              <span className="w-8 h-3.5 rounded bg-surface-subtle animate-pulse inline-block" />
+            </div>
+          ) : (
+            <>
+              <input
+                type="text"
+                id="lesson-number-input"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={3}
+                value={inputLessonNumber}
+                onChange={(e) => setInputLessonNumber(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={handleInputKeyDown}
+                onBlur={() => {
+                  const parsed = parseInt(inputLessonNumber, 10);
+                  if (!Number.isNaN(parsed)) handleJumpToLesson(parsed);
+                }}
+                className="w-11 sm:w-12 h-6 text-center rounded bg-transparent hover:bg-surface-hover/60 focus:bg-surface-hover/80 text-text text-xs font-bold border border-border/70 hover:border-border focus:border-brand focus:outline-none tracking-wide transition-colors"
+                aria-label="Current Lesson Number"
+                title="Jump to lesson number"
+              />
+              <span className="text-xs text-text-dim font-medium whitespace-nowrap">
+                of {allLessons.length || 1}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="w-px h-4 bg-border/80 my-auto shrink-0 mx-0.5" />
@@ -183,7 +219,7 @@ export function StudioHeader({
         <button
           type="button"
           id="next-lesson-btn"
-          disabled={!nextLesson}
+          disabled={isLessonLoading || !nextLesson}
           onClick={() => nextLesson && router.push(`/workspace/${courseId}/${nextLesson.id}`)}
           className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
           title="Next Lesson"

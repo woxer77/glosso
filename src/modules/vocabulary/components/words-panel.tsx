@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, Search, SearchX, X } from "lucide-react";
+import { Search, SearchX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useVocabularyQuery,
@@ -245,9 +245,44 @@ export function WordsPanel() {
       >
         <div className="w-full max-w-3xl mx-auto space-y-3.5">
           {isLoading && (
-            <div className="py-10 flex flex-col items-center justify-center text-text-muted gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-brand" />
-              <span className="text-xs">Loading vocabulary words...</span>
+            <div
+              id="words-loading-skeleton"
+              className="space-y-3.5"
+              aria-busy="true"
+              aria-label="Loading words"
+            >
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-border/80 bg-surface p-3 space-y-2.5 animate-pulse"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <span className="w-4 h-5 rounded bg-surface-subtle shrink-0 inline-block" />
+                      <span
+                        className={cn(
+                          "h-4 rounded bg-surface-subtle inline-block",
+                          idx % 2 === 0 ? "w-28" : "w-36"
+                        )}
+                      />
+                      <span className="w-7 h-5 rounded bg-surface-subtle shrink-0 inline-block" />
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="w-6 h-6 rounded bg-surface-subtle inline-block" />
+                      <span className="w-4 h-4 rounded bg-surface-subtle inline-block" />
+                    </div>
+                  </div>
+                  {idx === 0 && (
+                    <div className="pt-2.5 border-t border-border/40 space-y-2">
+                      <div className="flex gap-1.5">
+                        <span className="h-5 w-16 rounded-md bg-surface-subtle inline-block" />
+                        <span className="h-5 w-20 rounded-md bg-surface-subtle inline-block" />
+                      </div>
+                      <div className="h-10 w-full rounded-lg bg-surface-subtle/70" />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
 

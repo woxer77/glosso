@@ -20,6 +20,7 @@ interface WorkspaceLayoutProps {
   courseId: string;
   lessonId: string;
   data?: WorkspaceLessonData;
+  isLoading?: boolean;
   leftPanel?: React.ReactNode;
   centerPanel?: React.ReactNode;
   rightPanel?: React.ReactNode;
@@ -33,6 +34,7 @@ export function WorkspaceLayout({
   courseId,
   lessonId,
   data,
+  isLoading = false,
   leftPanel,
   centerPanel,
   rightPanel,
@@ -55,6 +57,7 @@ export function WorkspaceLayout({
   }, []);
 
   const currentLesson = data?.lesson;
+  const isLessonLoading = isLoading || !currentLesson;
 
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-bg text-text relative select-none md:select-auto">
@@ -63,6 +66,7 @@ export function WorkspaceLayout({
         courseTitle={data?.course?.title}
         currentLesson={currentLesson}
         allLessons={data?.allLessons}
+        isLoading={isLessonLoading}
         onOpenTranslate={onOpenTranslate}
         onOpenHistory={onOpenHistory}
         onOpenPlaylistDrawer={onOpenPlaylistDrawer}
@@ -152,7 +156,7 @@ export function WorkspaceLayout({
             <div className="absolute inset-0 z-50 pointer-events-auto cursor-col-resize select-none" />
           )}
           {centerPanel ||
-            (currentLesson ? (
+            (!isLessonLoading && currentLesson ? (
               <PlayerCenter
                 courseId={courseId}
                 lesson={currentLesson}
@@ -160,7 +164,7 @@ export function WorkspaceLayout({
                 lastTimecode={data?.lastTimecode}
               />
             ) : (
-              <CenterPlaceholder />
+              <CenterPlaceholder isLoading={isLessonLoading} />
             ))}
         </div>
 

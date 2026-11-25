@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import { ExpressionsPanel, WordsPanel } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal } from "@/modules/settings";
@@ -52,16 +52,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
     }));
   }, [data?.allLessons, data?.lastTimecode, lessonId]);
 
-  if (isLoading) {
-    return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg text-text">
-        <Loader2 className="w-8 h-8 animate-spin text-brand mb-3" />
-        <p className="text-sm font-medium text-text-muted">Loading workspace lesson...</p>
-      </div>
-    );
-  }
-
-  if (error || !data) {
+  if (!isLoading && (error || !data)) {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg text-text p-4">
         <div className="max-w-md w-full p-6 rounded-2xl border border-border bg-surface text-center space-y-4 shadow-xl">
@@ -92,6 +83,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         courseId={courseId}
         lessonId={lessonId}
         data={data}
+        isLoading={isLoading}
         leftPanel={<ExpressionsPanel />}
         rightPanel={<WordsPanel />}
         onOpenTranslate={() => useTranslateStore.getState().open()}
@@ -107,7 +99,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         isOpen={isPlaylistOpen}
         onClose={() => setIsPlaylistOpen(false)}
         courseId={courseId}
-        courseTitle={data.course.title}
+        courseTitle={data?.course?.title}
         currentLessonId={lessonId}
         lessons={playlistLessons}
       />
