@@ -25,8 +25,9 @@ export function computeLessonWindow<T extends { id: string }>(
   options?: LessonWindowOptions
 ): LessonWindowResult<T> {
   const total = lessons.length;
-  const maxItems = options?.maxItems ?? 20;
   const prevTarget = options?.prevTarget ?? 9;
+  const nextTarget = options?.nextTarget ?? 10;
+  const maxItems = options?.maxItems ?? (prevTarget + 1 + nextTarget);
 
   if (total <= maxItems) {
     return {
@@ -39,15 +40,19 @@ export function computeLessonWindow<T extends { id: string }>(
   const currentIndex = lessons.findIndex((l) => l.id === currentLessonId);
   const activeIndex = currentIndex === -1 ? 0 : currentIndex;
 
-  let start = activeIndex - prevTarget;
-  let end = start + maxItems;
+  let start = Math.max(0, activeIndex - prevTarget);
+  let end = Math.min(total, activeIndex + 1 + nextTarget);
 
-  if (start < 0) {
-    start = 0;
-    end = Math.min(total, maxItems);
-  } else if (end > total) {
-    end = total;
-    start = Math.max(0, total - maxItems);
+  if (end - start > maxItems) {
+    end = start + maxItems;
+  } else if (end - start < maxItems) {
+    if (start === 0) {
+      end = Math.min(total, maxItems);
+    } else if (end === total) {
+      start = Math.max(0, total - maxItems);
+    } else {
+      end = Math.min(total, start + maxItems);
+    }
   }
 
   return {

@@ -58,10 +58,7 @@ export async function getWorkspaceLesson(
         userId,
         lessonId: lesson.id,
       },
-      orderBy: [
-        { timecode: "asc" },
-        { createdAt: "asc" },
-      ],
+      orderBy: [{ createdAt: "desc" }],
     }),
     prisma.userLessonProgress.findMany({
       where: {
@@ -210,10 +207,7 @@ export async function getLessonSentences(
       userId,
       lessonId,
     },
-    orderBy: [
-      { timecode: "asc" },
-      { createdAt: "asc" },
-    ],
+    orderBy: [{ createdAt: "desc" }],
   });
 }
 

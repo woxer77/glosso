@@ -27,9 +27,14 @@ import { HotkeysModal } from "./hotkeys-modal";
 export interface WorkspaceContentProps {
   courseId: string;
   lessonId: string;
+  userEmail?: string;
 }
 
-export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) {
+export function WorkspaceContent({
+  courseId,
+  lessonId,
+  userEmail,
+}: WorkspaceContentProps) {
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
   const { data: userSettings } = useQuery({
@@ -171,6 +176,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
       <WorkspaceLayout
         courseId={courseId}
         lessonId={lessonId}
+        userEmail={userEmail}
         data={data}
         isLoading={isLoading}
         leftPanel={

@@ -59,5 +59,5 @@ export interface WorkspaceService {
     timecode: number,
     isCompleted?: boolean
   ): Promise<void>;
-  getVideoHistory(userId: string): Promise<UserLessonProgress[]>;
+  getVideoHistory(userId: string): Promise<UserLessonProgressWithDetails[]>;
 }

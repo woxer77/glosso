@@ -1,6 +1,9 @@
+import { getSessionUserEmail } from "@/modules/auth/server";
 import { DashboardView } from "@/modules/dashboard";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const userEmail = await getSessionUserEmail();
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text relative overflow-x-hidden selection:bg-brand selection:text-brand-fg">
       <div
@@ -22,7 +25,7 @@ export default function DashboardPage() {
         </svg>
       </div>
 
-      <DashboardView />
+      <DashboardView userEmail={userEmail} />
     </div>
   );
 }

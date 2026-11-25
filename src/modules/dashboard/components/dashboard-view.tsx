@@ -38,7 +38,7 @@ export function isCourseAlreadyEnrolled(
   return courses.some((course) => course.youtubePlaylistId === targetPlaylistId);
 }
 
-function DashboardContent() {
+function DashboardContent({ userEmail = "" }: { userEmail?: string }) {
   const [courseToDelete, setCourseToDelete] = useState<UserCourseCardData | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -82,6 +82,7 @@ function DashboardContent() {
   return (
     <>
       <DashboardHeader
+        userEmail={userEmail}
         onOpenTranslate={() => useTranslateStore.getState().open()}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -128,7 +129,7 @@ function DashboardContent() {
   );
 }
 
-export function DashboardView() {
+export function DashboardView({ userEmail = "" }: { userEmail?: string } = {}) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -143,7 +144,7 @@ export function DashboardView() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DashboardContent />
+      <DashboardContent userEmail={userEmail} />
     </QueryClientProvider>
   );
 }

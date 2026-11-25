@@ -25,6 +25,7 @@ import type { WorkspaceLessonData } from "../types/workspace";
 interface WorkspaceLayoutProps {
   courseId: string;
   lessonId: string;
+  userEmail?: string;
   data?: WorkspaceLessonData;
   isLoading?: boolean;
   leftPanel?: React.ReactNode;
@@ -46,6 +47,7 @@ interface WorkspaceLayoutProps {
 export function WorkspaceLayout({
   courseId,
   lessonId,
+  userEmail,
   data,
   isLoading = false,
   leftPanel,
@@ -120,6 +122,7 @@ export function WorkspaceLayout({
         currentLesson={currentLesson}
         allLessons={data?.allLessons}
         isLoading={isLessonLoading}
+        userEmail={userEmail}
         onOpenTranslate={onOpenTranslate}
         onOpenHistory={onOpenHistory}
         onOpenPlaylistDrawer={onOpenPlaylistDrawer}

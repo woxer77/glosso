@@ -13,7 +13,7 @@ interface StudioProfileMenuProps {
 }
 
 export function StudioProfileMenu({
-  userEmail = "alex.rivers@glosso.io",
+  userEmail = "",
   onOpenSettings,
 }: StudioProfileMenuProps) {
   const router = useRouter();
@@ -51,7 +51,7 @@ export function StudioProfileMenu({
     }
   };
 
-  const initial = userEmail ? userEmail[0].toUpperCase() : "A";
+  const initial = userEmail ? userEmail[0].toUpperCase() : "U";
   const isDark = mounted && resolvedTheme === "dark";
 
   return (
@@ -87,7 +87,9 @@ export function StudioProfileMenu({
               {initial}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-text truncate">{userEmail}</p>
+              <p className="text-xs font-semibold text-text truncate">
+                {userEmail || "Signed in user"}
+              </p>
             </div>
           </div>
 
