@@ -11,6 +11,7 @@ import { HeroAction } from "./hero-action";
 import { PlaylistsGrid } from "./playlists-grid";
 import { DeleteDialog } from "./delete-dialog";
 import {
+  getCourseToastMessage,
   useCoursesQuery,
   useAddCourseMutation,
   useDeleteCourseMutation,
@@ -52,19 +53,23 @@ function DashboardContent() {
     inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const handleAddCourse = (url: string) => {
-    if (isCourseAlreadyEnrolled(url, courses)) {
-      toast.info("This course is already in your learning list");
-      return;
+  const handleAddCourse = async (url: string): Promise<boolean> => {
+    const existingPlaylistId = resolveYoutubePlaylistId(url);
+    if (
+      existingPlaylistId &&
+      courses.some((course) => course.youtubePlaylistId === existingPlaylistId)
+    ) {
+      toast.info(getCourseToastMessage("duplicate", existingPlaylistId));
+      return false;
     }
 
-    addCourseMutation.mutate(url, {
-      onSuccess: (data) => {
-        if (data.alreadyEnrolled) {
-          toast.info("This course is already in your learning list");
-        }
-      },
-    });
+    const data = await addCourseMutation.mutateAsync(url);
+    if (data.alreadyEnrolled) {
+      toast.info(getCourseToastMessage("duplicate", data.course.youtubePlaylistId));
+      return false;
+    }
+
+    return true;
   };
 
   const handleConfirmDelete = () => {

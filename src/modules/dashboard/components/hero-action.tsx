@@ -8,7 +8,7 @@ import { RECOMMENDATIONS } from "../constants/recommendations";
 import { validateCourseUrl } from "../lib/validation";
 
 interface HeroActionProps {
-  onAddCourse: (url: string) => void;
+  onAddCourse: (url: string) => Promise<boolean | void> | boolean | void;
   isSubmitting?: boolean;
   inputRef?: React.RefObject<HTMLInputElement | null>;
 }
@@ -23,7 +23,7 @@ export function HeroAction({
   const localInputRef = useRef<HTMLInputElement>(null);
   const resolvedRef = inputRef ?? localInputRef;
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (isSubmitting) return;
 
@@ -34,7 +34,14 @@ export function HeroAction({
     }
 
     setError(undefined);
-    onAddCourse(url.trim());
+    try {
+      const added = await onAddCourse(url.trim());
+      if (added !== false) {
+        setUrl("");
+      }
+    } catch {
+      // Preserve URL in the input on failure so the user can retry or edit
+    }
   }
 
   function handleUrlChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -99,8 +106,9 @@ export function HeroAction({
                     <button
                       type="button"
                       id="btn-clear-url"
+                      disabled={isSubmitting}
                       onClick={handleClear}
-                      className="p-1 text-text-dim hover:text-text rounded-md transition-colors cursor-pointer shrink-0"
+                      className="p-1 text-text-dim hover:text-text rounded-md transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:pointer-events-none"
                       title="Clear input"
                       aria-label="Clear input"
                     >
