@@ -2,50 +2,12 @@
 
 import { useEffect } from "react";
 import { Keyboard, X } from "lucide-react";
+import { WORKSPACE_HOTKEYS } from "../constants/hotkeys";
 
 export interface HotkeysModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-interface ShortcutItem {
-  keys: string[];
-  action: string;
-  description: string;
-}
-
-const SHORTCUTS: ShortcutItem[] = [
-  {
-    keys: ["Space"],
-    action: "Play / Pause",
-    description: "Toggle video playback in the studio player",
-  },
-  {
-    keys: ["Enter"],
-    action: "Submit Translation",
-    description: "Submit typed sentence from typing bar to history",
-  },
-  {
-    keys: ["Esc"],
-    action: "Pause & Close",
-    description: "Pause video playback or close open dialogs and popovers",
-  },
-  {
-    keys: ["Ctrl", "T"],
-    action: "Quick Translate",
-    description: "Open instant translation modal (⌘+T on macOS)",
-  },
-  {
-    keys: ["Alt", "T"],
-    action: "Quick Translate (Alt)",
-    description: "Secondary shortcut to invoke instant translation modal",
-  },
-  {
-    keys: ["?"],
-    action: "Hotkeys Reference",
-    description: "Toggle this keyboard shortcuts cheatsheet",
-  },
-];
 
 export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
   useEffect(() => {
@@ -107,9 +69,9 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
 
         {/* Shortcuts List */}
         <div className="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto">
-          {SHORTCUTS.map((item) => (
+          {WORKSPACE_HOTKEYS.map((item) => (
             <div
-              key={item.action}
+              key={item.id}
               className="p-3 rounded-xl bg-surface-subtle/25 border border-border/70 flex items-center justify-between gap-4"
             >
               <div className="min-w-0">

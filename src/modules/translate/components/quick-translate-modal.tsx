@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslateStore } from "../store/translate-store";
 
+export function isQuickTranslateHotkey(e: {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  code: string;
+}): boolean {
+  return (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === "KeyT";
+}
+
 export function QuickTranslateModal() {
   const {
     isOpen,
@@ -32,13 +42,10 @@ export function QuickTranslateModal() {
   const [isSwapping, setIsSwapping] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Global hotkeys listener: Ctrl+T, Cmd+T, Alt+T, Escape
+  // Global hotkeys listener: strictly Ctrl+Alt+T (Cmd+Alt+T on macOS) and Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isModifierT =
-        (e.ctrlKey || e.metaKey || e.altKey) && (e.key === "t" || e.key === "T");
-
-      if (isModifierT) {
+      if (isQuickTranslateHotkey(e)) {
         e.preventDefault();
         toggle();
         return;

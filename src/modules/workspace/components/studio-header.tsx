@@ -235,7 +235,7 @@ export function StudioHeader({
           id="header-translate-btn"
           onClick={onOpenTranslate}
           className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
-          title="Quick Translate (Ctrl+T)"
+          title="Quick Translate (Ctrl+Alt+T)"
           aria-label="Quick Translate"
         >
           <Languages className="w-4 h-4" />

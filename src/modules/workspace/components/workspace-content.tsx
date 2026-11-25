@@ -7,6 +7,12 @@ import { ExpressionsPanel, WordsPanel, useAddVocabularyMutation } from "@/module
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
+import {
+  VOLUME_HOTKEY_STEP,
+  isCtrlAltKeyHotkey,
+  isCtrlSpaceHotkey,
+} from "../constants/hotkeys";
+import { usePlayerStore } from "../store/player-store";
 import { HistoryDrawer } from "./history-drawer";
 import { PlaylistDrawer } from "./playlist-drawer";
 import { WorkspaceLayout } from "./workspace-layout";
@@ -24,10 +30,58 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHotkeysOpen, setIsHotkeysOpen] = useState(false);
+  const [isAddExpressionOpen, setIsAddExpressionOpen] = useState(false);
+  const [isAddWordOpen, setIsAddWordOpen] = useState(false);
 
-  // Global '?' key listener for hotkeys cheatsheet
+  // Global studio hotkeys work regardless of input focus (except '?' cheatsheet toggle)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isCtrlSpaceHotkey(e)) {
+        e.preventDefault();
+        usePlayerStore.getState().togglePlay();
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "ArrowLeft")) {
+        e.preventDefault();
+        usePlayerStore.getState().rewind();
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "ArrowRight")) {
+        e.preventDefault();
+        usePlayerStore.getState().forward();
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "ArrowUp")) {
+        e.preventDefault();
+        const { volume, setVolume } = usePlayerStore.getState();
+        setVolume(Math.min(100, volume + VOLUME_HOTKEY_STEP));
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "ArrowDown")) {
+        e.preventDefault();
+        const { volume, setVolume } = usePlayerStore.getState();
+        setVolume(Math.max(0, volume - VOLUME_HOTKEY_STEP));
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "KeyQ")) {
+        e.preventDefault();
+        setIsAddWordOpen(false);
+        setIsAddExpressionOpen((prev) => !prev);
+        return;
+      }
+
+      if (isCtrlAltKeyHotkey(e, "KeyE")) {
+        e.preventDefault();
+        setIsAddExpressionOpen(false);
+        setIsAddWordOpen((prev) => !prev);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const isInput =
         target &&
@@ -92,8 +146,18 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         lessonId={lessonId}
         data={data}
         isLoading={isLoading}
-        leftPanel={<ExpressionsPanel />}
-        rightPanel={<WordsPanel />}
+        leftPanel={
+          <ExpressionsPanel
+            isAddModalOpen={isAddExpressionOpen}
+            onAddModalOpenChange={setIsAddExpressionOpen}
+          />
+        }
+        rightPanel={
+          <WordsPanel
+            isAddModalOpen={isAddWordOpen}
+            onAddModalOpenChange={setIsAddWordOpen}
+          />
+        }
         onOpenTranslate={() => useTranslateStore.getState().open()}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}

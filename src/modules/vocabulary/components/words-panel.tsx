@@ -16,11 +16,27 @@ import { DroppableColumn } from "./dnd/droppable-column";
 import { DraggableCard } from "./dnd/draggable-card";
 import type { MasteryLevel } from "../types/vocabulary";
 
-export function WordsPanel() {
+export interface WordsPanelProps {
+  isAddModalOpen?: boolean;
+  onAddModalOpenChange?: (open: boolean) => void;
+}
+
+export function WordsPanel({
+  isAddModalOpen: controlledAddModalOpen,
+  onAddModalOpenChange,
+}: WordsPanelProps = {}) {
   const [activeFilter, setActiveFilter] = useState<MasteryLevel>("weak");
   const [searchQuery, setSearchQuery] = useState("");
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const isAddModalOpen = controlledAddModalOpen ?? internalAddModalOpen;
+  const setIsAddModalOpen = (open: boolean) => {
+    if (controlledAddModalOpen === undefined) {
+      setInternalAddModalOpen(open);
+    }
+    onAddModalOpenChange?.(open);
+  };
 
   const { data: items = [], isLoading, error } = useVocabularyQuery({ type: "word" });
   const addMutation = useAddVocabularyMutation();
@@ -104,7 +120,7 @@ export function WordsPanel() {
             id="add-word-btn"
             onClick={() => setIsAddModalOpen(true)}
             className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
-            title="Add New Word"
+            title="Add New Word (Ctrl+Alt+E)"
           >
             Add
           </button>
