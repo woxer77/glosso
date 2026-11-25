@@ -261,14 +261,18 @@ function PlaylistLessonRow({
 
 function VirtualizedPlaylistList({
   lessons,
+  currentLessonId,
   filterKey,
   onOpenLesson,
 }: {
   lessons: DecoratedPlaylistLesson[];
+  currentLessonId?: string;
   filterKey: string;
   onOpenLesson: (lessonId: string) => void;
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const prevFilterKeyRef = useRef(filterKey);
+  const hasScrolledOnMountRef = useRef(false);
 
   const rowVirtualizer = useVirtualizer({
     count: lessons.length,
@@ -279,8 +283,20 @@ function VirtualizedPlaylistList({
     getItemKey: (index) => lessons[index]?.id ?? index,
   });
 
+  // Scroll to active lesson when the drawer opens and mounts the virtualized list
+  useEffect(() => {
+    if (hasScrolledOnMountRef.current || !currentLessonId) return;
+    const activeIndex = lessons.findIndex((lesson) => lesson.id === currentLessonId);
+    if (activeIndex >= 0) {
+      hasScrolledOnMountRef.current = true;
+      rowVirtualizer.scrollToIndex(activeIndex, { align: "center" });
+    }
+  }, [currentLessonId, lessons, rowVirtualizer]);
+
   // Reset scroll offset when search query or status tab changes to avoid landing past filtered results
   useEffect(() => {
+    if (prevFilterKeyRef.current === filterKey) return;
+    prevFilterKeyRef.current = filterKey;
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
@@ -515,6 +531,7 @@ export function PlaylistDrawer({
         {isOpen ? (
           <VirtualizedPlaylistList
             lessons={filteredLessons}
+            currentLessonId={currentLessonId}
             filterKey={`${activeFilter}:${searchQuery}`}
             onOpenLesson={handleOpenLesson}
           />

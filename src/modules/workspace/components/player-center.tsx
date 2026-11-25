@@ -128,11 +128,6 @@ export function PlayerCenter({
     setPlayer(p);
     const dur = p.getDuration?.() ?? lesson.duration;
     if (dur > 0) setDuration(dur);
-
-    if (lastTimecode > 0) {
-      p.seekTo(lastTimecode, true);
-      setCurrentTime(lastTimecode);
-    }
   };
 
   const handleResize = useCallback((delta: number) => {
@@ -144,11 +139,16 @@ export function PlayerCenter({
     play();
   };
 
+  const handleJumpToSavedTime = () => {
+    if (lastTimecode > 0) {
+      handleJumpToTime(lastTimecode);
+    }
+  };
+
   const handleSubmitSentence = async (text: string) => {
     const time = Math.floor(usePlayerStore.getState().currentTime);
     try {
       await createSentenceMutation.mutateAsync({ text, timecode: time });
-      toast.success("Sentence saved");
     } catch (error) {
       toast.error("Failed to save sentence");
       throw error;
@@ -241,6 +241,8 @@ export function PlayerCenter({
         onDeleteSentence={handleDeleteSentence}
         onAddVocabulary={onAddVocabulary}
         deletingSentenceId={deletingId}
+        savedTimecode={lastTimecode}
+        onJumpToSavedTime={handleJumpToSavedTime}
       />
 
       <TypingBar

@@ -1,11 +1,13 @@
 "use client";
 
-import { Quote } from "lucide-react";
+import { Play, Quote } from "lucide-react";
 import type { Sentence } from "@prisma/client";
+import { Button } from "@/components/ui/button";
 import { isOptimisticSentenceId } from "../api/workspace-api";
+import { formatDuration } from "../lib/format";
 import { SentenceItem } from "./sentence-item";
 
-interface SentencesHistoryProps {
+export interface SentencesHistoryProps {
   sentences: Sentence[];
   onJumpToTime: (timecode: number) => void;
   onDeleteSentence: (sentenceId: string) => void;
@@ -15,6 +17,8 @@ interface SentencesHistoryProps {
     contextSentence: string;
   }) => void;
   deletingSentenceId?: string | null;
+  savedTimecode?: number;
+  onJumpToSavedTime?: () => void;
 }
 
 export function SentencesHistory({
@@ -23,6 +27,8 @@ export function SentencesHistory({
   onDeleteSentence,
   onAddVocabulary,
   deletingSentenceId,
+  savedTimecode = 0,
+  onJumpToSavedTime,
 }: SentencesHistoryProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-bg overflow-hidden relative">
@@ -32,6 +38,20 @@ export function SentencesHistory({
             Sentences History
           </span>
         </div>
+
+        {savedTimecode > 0 && (
+          <Button
+            id="resume-timecode-btn"
+            variant="outline"
+            size="sm"
+            onClick={() => onJumpToSavedTime?.()}
+            leftIcon={<Play className="w-3 h-3 fill-current text-brand" />}
+            className="h-7 px-2.5 text-[11px] font-mono border-border hover:border-brand/50 hover:text-brand"
+            title={`Resume lesson from ${formatDuration(savedTimecode)}`}
+          >
+            Resume {formatDuration(savedTimecode)}
+          </Button>
+        )}
       </div>
 
       <div id="sentences-list" className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5">
