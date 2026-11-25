@@ -2,6 +2,7 @@
 
 import { Quote } from "lucide-react";
 import type { Sentence } from "@prisma/client";
+import { isOptimisticSentenceId } from "../api/workspace-api";
 import { SentenceItem } from "./sentence-item";
 
 interface SentencesHistoryProps {
@@ -54,6 +55,7 @@ export function SentencesHistory({
               onDelete={onDeleteSentence}
               onAddVocabulary={onAddVocabulary}
               isDeleting={deletingSentenceId === sentence.id}
+              isPending={isOptimisticSentenceId(sentence.id)}
             />
           ))
         )}

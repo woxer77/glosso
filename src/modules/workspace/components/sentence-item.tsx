@@ -2,6 +2,8 @@
 
 import { Trash2 } from "lucide-react";
 import type { Sentence } from "@prisma/client";
+import { cn } from "@/lib/utils";
+import { isOptimisticSentenceId } from "../api/workspace-api";
 import { formatDuration } from "../lib/format";
 import { TokenizedSentence } from "./tokenized-sentence";
 
@@ -16,6 +18,7 @@ interface SentenceItemProps {
     contextSentence: string;
   }) => void;
   isDeleting?: boolean;
+  isPending?: boolean;
 }
 
 export function SentenceItem({
@@ -25,11 +28,19 @@ export function SentenceItem({
   onDelete,
   onAddVocabulary,
   isDeleting = false,
+  isPending = false,
 }: SentenceItemProps) {
+  const pending = isPending || isOptimisticSentenceId(sentence.id);
+  const deleteDisabled = isDeleting || pending;
+
   return (
     <div
-      className="sentence-card px-3.5 py-2.5 rounded-xl border border-border bg-surface hover:border-brand/40 transition-all shadow-xs flex items-center justify-between gap-3 group"
+      className={cn(
+        "sentence-card px-3.5 py-2.5 rounded-xl border border-border bg-surface hover:border-brand/40 transition-all shadow-xs flex items-center justify-between gap-3 group",
+        pending && "opacity-75"
+      )}
       data-id={sentence.id}
+      data-pending={pending ? "true" : undefined}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <span className="sentence-index font-mono text-xs font-bold text-text-dim shrink-0">
@@ -55,10 +66,10 @@ export function SentenceItem({
         <button
           type="button"
           onClick={() => onDelete(sentence.id)}
-          disabled={isDeleting}
-          className="delete-sentence-btn w-7 h-7 rounded-lg text-text-dim hover:text-status-weak hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-          title="Delete sentence"
-          aria-label="Delete sentence"
+          disabled={deleteDisabled}
+          className="delete-sentence-btn w-7 h-7 rounded-lg text-text-dim hover:text-status-weak hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+          title={pending ? "Saving sentence..." : "Delete sentence"}
+          aria-label={pending ? "Saving sentence" : "Delete sentence"}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

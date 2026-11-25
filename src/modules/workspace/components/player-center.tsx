@@ -9,6 +9,7 @@ import { SentencesHistory } from "./sentences-history";
 import { TypingBar } from "./typing-bar";
 import { usePlayerStore } from "../store/player-store";
 import {
+  isOptimisticSentenceId,
   useCreateSentenceMutation,
   useDeleteSentenceMutation,
   useUpdateProgressMutation,
@@ -111,12 +112,14 @@ export function PlayerCenter({
     try {
       await createSentenceMutation.mutateAsync({ text, timecode: time });
       toast.success("Sentence saved");
-    } catch {
+    } catch (error) {
       toast.error("Failed to save sentence");
+      throw error;
     }
   };
 
   const handleDeleteSentence = async (sentenceId: string) => {
+    if (isOptimisticSentenceId(sentenceId)) return;
     setDeletingId(sentenceId);
     try {
       await deleteSentenceMutation.mutateAsync(sentenceId);

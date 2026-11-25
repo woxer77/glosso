@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { usePlayerStore } from "../store/player-store";
 
 interface TypingBarProps {
@@ -9,7 +9,7 @@ interface TypingBarProps {
   isSubmitting?: boolean;
 }
 
-export function TypingBar({ onSubmitSentence, isSubmitting = false }: TypingBarProps) {
+export function TypingBar({ onSubmitSentence }: TypingBarProps) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -47,14 +47,17 @@ export function TypingBar({ onSubmitSentence, isSubmitting = false }: TypingBarP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = text.trim();
-    if (!trimmed || isSubmitting) return;
+    if (!trimmed) return;
+
+    setText("");
+    inputRef.current?.focus();
 
     try {
       await onSubmitSentence(trimmed);
-      setText("");
-      inputRef.current?.focus();
     } catch {
-      // Error handling is handled upstream in the mutation
+      // Restore submitted text if the user hasn't typed a replacement yet
+      setText((current) => (current.trim() ? current : trimmed));
+      inputRef.current?.focus();
     }
   };
 
@@ -109,11 +112,11 @@ export function TypingBar({ onSubmitSentence, isSubmitting = false }: TypingBarP
             ref={inputRef}
             type="text"
             id="sentence-input"
+            name="sentence"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Type the sentence you just heard in the video..."
             autoComplete="off"
-            disabled={isSubmitting}
             className="w-full h-full px-3.5 rounded-lg border border-border bg-bg text-text text-xs sm:text-sm placeholder:text-text-dim focus:outline-none focus:border-brand transition-all shadow-inner box-border"
           />
         </div>
@@ -121,10 +124,9 @@ export function TypingBar({ onSubmitSentence, isSubmitting = false }: TypingBarP
         <button
           type="submit"
           id="save-sentence-btn"
-          disabled={!text.trim() || isSubmitting}
-          className="h-full px-4 rounded-lg bg-brand hover:opacity-90 disabled:opacity-50 text-brand-fg font-medium text-xs flex items-center justify-center transition-all cursor-pointer shrink-0 box-border gap-1.5"
+          disabled={!text.trim()}
+          className="h-full px-4 rounded-lg bg-brand hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none text-brand-fg font-medium text-xs flex items-center justify-center transition-all cursor-pointer shrink-0 box-border gap-1.5"
         >
-          {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           <span>Send</span>
         </button>
       </form>

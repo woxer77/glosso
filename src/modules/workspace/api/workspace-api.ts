@@ -58,22 +58,119 @@ export async function updateWatchProgressApi(
   });
 }
 
+export const OPTIMISTIC_SENTENCE_PREFIX = "optimistic-";
+
+export interface OptimisticSentenceContext {
+  previousData?: WorkspaceLessonData;
+  tempId: string;
+}
+
+export function isOptimisticSentenceId(sentenceId: string): boolean {
+  return sentenceId.startsWith(OPTIMISTIC_SENTENCE_PREFIX);
+}
+
+export function buildOptimisticSentenceId(existingSentences: Sentence[] = []): string {
+  const baseId = `${OPTIMISTIC_SENTENCE_PREFIX}${Date.now()}`;
+  if (!existingSentences.some((s) => s.id === baseId)) {
+    return baseId;
+  }
+  return `${baseId}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function applyOptimisticSentence(
+  old: WorkspaceLessonData | undefined,
+  lessonId: string,
+  text: string,
+  timecode: number,
+  tempId: string
+): WorkspaceLessonData | undefined {
+  if (!old) return old;
+  const optimisticSentence: Sentence = {
+    id: tempId,
+    lessonId,
+    userId: "optimistic",
+    text,
+    timecode,
+    createdAt: new Date(),
+  };
+  return {
+    ...old,
+    sentences: [optimisticSentence, ...old.sentences],
+  };
+}
+
+export function replaceOptimisticSentence(
+  old: WorkspaceLessonData | undefined,
+  newSentence: Sentence,
+  tempId?: string
+): WorkspaceLessonData | undefined {
+  if (!old) return old;
+  const hasTemp = tempId ? old.sentences.some((s) => s.id === tempId) : false;
+  if (hasTemp && tempId) {
+    return {
+      ...old,
+      sentences: old.sentences.map((s) => (s.id === tempId ? newSentence : s)),
+    };
+  }
+  if (old.sentences.some((s) => s.id === newSentence.id)) {
+    return old;
+  }
+  return {
+    ...old,
+    sentences: [newSentence, ...old.sentences],
+  };
+}
+
+export function rollbackOptimisticSentence(
+  queryClient: ReturnType<typeof useQueryClient>,
+  queryKey: readonly unknown[],
+  context?: OptimisticSentenceContext
+) {
+  if (context?.previousData !== undefined) {
+    queryClient.setQueryData<WorkspaceLessonData>(queryKey, context.previousData);
+    return;
+  }
+  if (context?.tempId) {
+    queryClient.setQueryData<WorkspaceLessonData>(queryKey, (old) => {
+      if (!old) return old;
+      return {
+        ...old,
+        sentences: old.sentences.filter((s) => s.id !== context.tempId),
+      };
+    });
+  }
+}
+
 export function useCreateSentenceMutation(lessonId: string, courseId?: string) {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ text, timecode }: { text: string; timecode: number }) =>
+  const queryKey = ["workspace-lesson", lessonId, courseId] as const;
+
+  return useMutation<
+    Sentence,
+    unknown,
+    { text: string; timecode: number },
+    OptimisticSentenceContext
+  >({
+    mutationFn: ({ text, timecode }) =>
       createSentenceApi(lessonId, text, timecode),
-    onSuccess: (newSentence) => {
-      queryClient.setQueryData<WorkspaceLessonData>(
-        ["workspace-lesson", lessonId, courseId],
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            sentences: [newSentence, ...old.sentences],
-          };
-        }
+    onMutate: async ({ text, timecode }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previousData = queryClient.getQueryData<WorkspaceLessonData>(queryKey);
+      const tempId = buildOptimisticSentenceId(previousData?.sentences);
+
+      queryClient.setQueryData<WorkspaceLessonData>(queryKey, (old) =>
+        applyOptimisticSentence(old, lessonId, text, timecode, tempId)
       );
+
+      return { previousData, tempId };
+    },
+    onSuccess: (newSentence, _variables, context) => {
+      queryClient.setQueryData<WorkspaceLessonData>(queryKey, (old) =>
+        replaceOptimisticSentence(old, newSentence, context?.tempId)
+      );
+    },
+    onError: (_error, _variables, context) => {
+      rollbackOptimisticSentence(queryClient, queryKey, context);
     },
   });
 }
