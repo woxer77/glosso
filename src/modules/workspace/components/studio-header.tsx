@@ -147,7 +147,7 @@ export function StudioHeader({
             {isLessonLoading ? (
               <span
                 id="studio-header-title-skeleton"
-                className="h-3.5 w-32 sm:w-44 rounded bg-surface-subtle animate-pulse inline-block"
+                className="h-5 w-40 sm:w-56 rounded bg-surface-subtle animate-pulse inline-block"
                 aria-label="Loading lesson title"
               />
             ) : (

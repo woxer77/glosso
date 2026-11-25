@@ -376,13 +376,13 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                                   </span>
                                 </div>
 
-                                <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5 font-mono">
-                                  <span>
+                                <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5 font-mono min-w-0">
+                                  <span className="whitespace-nowrap shrink-0">
                                     {formatDuration(timecode)} /{" "}
                                     {formatDuration(duration)}
                                   </span>
-                                  <span>•</span>
-                                  <span className="text-text-dim font-sans truncate">
+                                  <span className="shrink-0">•</span>
+                                  <span className="text-text-dim font-sans truncate min-w-0">
                                     {item.course?.title ?? "Course"}
                                   </span>
                                 </div>

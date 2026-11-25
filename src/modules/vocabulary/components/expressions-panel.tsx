@@ -272,18 +272,18 @@ export function ExpressionsPanel({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <span className="w-4 h-5 rounded bg-surface-subtle shrink-0 inline-block" />
+                      <span className="w-5 h-5 rounded bg-surface-subtle shrink-0 inline-block" />
                       <span
                         className={cn(
-                          "h-4 rounded bg-surface-subtle inline-block",
+                          "h-5 rounded bg-surface-subtle inline-block",
                           idx % 2 === 0 ? "w-36" : "w-44"
                         )}
                       />
                       <span className="w-7 h-5 rounded bg-surface-subtle shrink-0 inline-block" />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="w-6 h-6 rounded bg-surface-subtle inline-block" />
-                      <span className="w-4 h-4 rounded bg-surface-subtle inline-block" />
+                      <span className="w-5 h-5 rounded bg-surface-subtle inline-block" />
+                      <span className="w-5 h-5 rounded bg-surface-subtle inline-block" />
                     </div>
                   </div>
                   {idx === 0 && (
