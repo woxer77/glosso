@@ -17,25 +17,55 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import {
+  DEFAULT_NATIVE_LANG,
+  DEFAULT_TARGET_LANG,
+  NATIVE_LANGUAGE_OPTIONS,
+  TARGET_LANGUAGE_OPTIONS,
+  type LanguageOption,
+} from "../constants/languages";
+
+export type SettingsTab = "general" | "languages" | "typography" | "api";
 
 export interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: SettingsTab;
 }
 
-type SettingsTab = "general" | "languages" | "typography" | "api";
 type FontScale = "compact" | "default" | "large";
 type FontPair = "modern" | "editorial" | "grotesk";
 type ThemeOption = "dark" | "light" | "system";
 
 const SEEK_STEPS = [3, 5, 10, 15];
 
-export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
+function resolveEnabledLanguage(
+  code: string | null | undefined,
+  options: readonly LanguageOption[],
+  fallback: string
+): string {
+  if (!code) return fallback;
+  const match = options.find((option) => option.code === code && option.enabled);
+  return match ? match.code : fallback;
+}
+
+function formatLanguageOptionLabel(option: LanguageOption): string {
+  if (option.enabled || option.label.includes("Coming soon")) {
+    return option.label;
+  }
+  return `${option.label} — Coming soon`;
+}
+
+export function SettingsModal({
+  isOpen,
+  onClose,
+  initialTab = "general",
+}: SettingsModalProps) {
   const { theme: currentTheme, setTheme } = useTheme();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -45,8 +75,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const [themePreference, setThemePreference] = useState<ThemeOption>("system");
 
   // Languages tab state
-  const [nativeLang, setNativeLang] = useState<string>("ru");
-  const [targetLang, setTargetLang] = useState<string>("en-US");
+  const [nativeLang, setNativeLang] = useState<string>(DEFAULT_NATIVE_LANG);
+  const [targetLang, setTargetLang] = useState<string>(DEFAULT_TARGET_LANG);
   const [translationEngine, setTranslationEngine] = useState<"deepl" | "mymemory">("deepl");
 
   // Typography tab state
@@ -78,10 +108,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       if (storedIpa !== null) setShowIpa(storedIpa === "true");
 
       const storedNative = localStorage.getItem("glosso_native_lang");
-      if (storedNative) setNativeLang(storedNative);
+      setNativeLang(
+        resolveEnabledLanguage(storedNative, NATIVE_LANGUAGE_OPTIONS, DEFAULT_NATIVE_LANG)
+      );
 
       const storedTarget = localStorage.getItem("glosso_target_lang");
-      if (storedTarget) setTargetLang(storedTarget);
+      setTargetLang(
+        resolveEnabledLanguage(storedTarget, TARGET_LANGUAGE_OPTIONS, DEFAULT_TARGET_LANG)
+      );
 
       const storedEngine = localStorage.getItem("glosso_translation_engine");
       if (storedEngine === "deepl" || storedEngine === "mymemory") {
@@ -106,26 +140,58 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     }
 
     // Fetch server settings from /api/settings
+    let isCancelled = false;
     setIsLoading(true);
     apiClient
       .get<{
         settings?: {
           theme?: ThemeOption;
+          nativeLang?: string;
+          targetLang?: string;
           customYoutubeApiKey?: string | null;
           customDeeplApiKey?: string | null;
           customGroqApiKey?: string | null;
           customGeminiApiKey?: string | null;
         };
         theme?: ThemeOption;
+        nativeLang?: string;
+        targetLang?: string;
         customYoutubeApiKey?: string | null;
         customDeeplApiKey?: string | null;
         customGroqApiKey?: string | null;
         customGeminiApiKey?: string | null;
       }>("/api/settings")
       .then((res) => {
+        if (isCancelled) return;
         const data = res.data.settings || res.data;
         if (data.theme) {
           setThemePreference(data.theme);
+        }
+        if (data.nativeLang) {
+          const resolvedNative = resolveEnabledLanguage(
+            data.nativeLang,
+            NATIVE_LANGUAGE_OPTIONS,
+            DEFAULT_NATIVE_LANG
+          );
+          setNativeLang(resolvedNative);
+          try {
+            localStorage.setItem("glosso_native_lang", resolvedNative);
+          } catch {
+            // Ignore localStorage write errors
+          }
+        }
+        if (data.targetLang) {
+          const resolvedTarget = resolveEnabledLanguage(
+            data.targetLang,
+            TARGET_LANGUAGE_OPTIONS,
+            DEFAULT_TARGET_LANG
+          );
+          setTargetLang(resolvedTarget);
+          try {
+            localStorage.setItem("glosso_target_lang", resolvedTarget);
+          } catch {
+            // Ignore localStorage write errors
+          }
         }
         if (data.customYoutubeApiKey) setYoutubeKey(data.customYoutubeApiKey);
         if (data.customDeeplApiKey) setDeeplKey(data.customDeeplApiKey);
@@ -136,8 +202,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         // Silently tolerate if settings couldn't be loaded (e.g. offline/mock)
       })
       .finally(() => {
-        setIsLoading(false);
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
       });
+
+    return () => {
+      isCancelled = true;
+    };
   }, [isOpen, currentTheme]);
 
   // Handle ESC key to close modal
@@ -182,12 +254,23 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const handleSaveChanges = async () => {
     setIsSaving(true);
+    const validatedNativeLang = resolveEnabledLanguage(
+      nativeLang,
+      NATIVE_LANGUAGE_OPTIONS,
+      DEFAULT_NATIVE_LANG
+    );
+    const validatedTargetLang = resolveEnabledLanguage(
+      targetLang,
+      TARGET_LANGUAGE_OPTIONS,
+      DEFAULT_TARGET_LANG
+    );
+
     try {
       // 1. Save client preferences to localStorage
       localStorage.setItem("glosso_seek_interval", String(seekInterval));
       localStorage.setItem("glosso_show_ipa", String(showIpa));
-      localStorage.setItem("glosso_native_lang", nativeLang);
-      localStorage.setItem("glosso_target_lang", targetLang);
+      localStorage.setItem("glosso_native_lang", validatedNativeLang);
+      localStorage.setItem("glosso_target_lang", validatedTargetLang);
       localStorage.setItem("glosso_translation_engine", translationEngine);
       localStorage.setItem("glosso_font_scale", fontScale);
       localStorage.setItem("glosso_font_pair", fontPair);
@@ -195,9 +278,11 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       // 2. Sync theme preference
       setTheme(themePreference);
 
-      // 3. Persist API keys and theme to /api/settings
+      // 3. Persist settings and API keys to /api/settings
       await apiClient.patch("/api/settings", {
         theme: themePreference,
+        nativeLang: validatedNativeLang,
+        targetLang: validatedTargetLang,
         customYoutubeApiKey: youtubeKey.trim() || null,
         customDeeplApiKey: deeplKey.trim() || null,
         customGroqApiKey: groqKey.trim() || null,
@@ -206,8 +291,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
       toast.success("Settings saved successfully");
       onClose();
-    } catch {
-      toast.error("Failed to save settings. Please try again.");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Failed to save settings. Please try again."));
     } finally {
       setIsSaving(false);
     }
@@ -486,18 +571,28 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       <div className="relative">
                         <select
                           id="settings-native-lang"
+                          name="nativeLang"
                           value={nativeLang}
-                          onChange={(e) => setNativeLang(e.target.value)}
+                          onChange={(e) =>
+                            setNativeLang(
+                              resolveEnabledLanguage(
+                                e.target.value,
+                                NATIVE_LANGUAGE_OPTIONS,
+                                nativeLang
+                              )
+                            )
+                          }
                           className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm font-medium focus:outline-none focus:border-brand cursor-pointer appearance-none pr-8"
                         >
-                          <option value="ru">Russian</option>
-                          <option value="en">English (US)</option>
-                          <option value="de">German (Deutsch)</option>
-                          <option value="es">Spanish (Español)</option>
-                          <option value="fr">French (Français)</option>
-                          <option value="it">Italian (Italiano)</option>
-                          <option value="zh">Chinese (中文)</option>
-                          <option value="ja">Japanese (日本語)</option>
+                          {NATIVE_LANGUAGE_OPTIONS.map((option) => (
+                            <option
+                              key={option.code}
+                              value={option.code}
+                              disabled={!option.enabled}
+                            >
+                              {formatLanguageOptionLabel(option)}
+                            </option>
+                          ))}
                         </select>
                         <ChevronDown className="w-4 h-4 text-text-dim absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
@@ -511,15 +606,28 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       <div className="relative">
                         <select
                           id="settings-target-lang"
+                          name="targetLang"
                           value={targetLang}
-                          onChange={(e) => setTargetLang(e.target.value)}
+                          onChange={(e) =>
+                            setTargetLang(
+                              resolveEnabledLanguage(
+                                e.target.value,
+                                TARGET_LANGUAGE_OPTIONS,
+                                targetLang
+                              )
+                            )
+                          }
                           className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm font-medium focus:outline-none focus:border-brand cursor-pointer appearance-none pr-8"
                         >
-                          <option value="en-US">English (US) — Native Video</option>
-                          <option value="en-UK">English (UK) — BBC & Oxford</option>
-                          <option value="de">German (Deutsch)</option>
-                          <option value="es">Spanish (Español)</option>
-                          <option value="fr">French (Français)</option>
+                          {TARGET_LANGUAGE_OPTIONS.map((option) => (
+                            <option
+                              key={option.code}
+                              value={option.code}
+                              disabled={!option.enabled}
+                            >
+                              {formatLanguageOptionLabel(option)}
+                            </option>
+                          ))}
                         </select>
                         <ChevronDown className="w-4 h-4 text-text-dim absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
