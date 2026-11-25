@@ -143,3 +143,32 @@
     pointer-events: none !important;
   }
 }
+
+.glosso-always-scrollbar {
+  overflow-y: scroll;
+  --scrollbar-thumb: var(--color-text-dim);
+  --scrollbar-track: var(--color-surface-subtle);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .glosso-always-scrollbar {
+    scrollbar-width: auto;
+  }
+
+  .glosso-always-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .glosso-always-scrollbar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+
+  .glosso-always-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}

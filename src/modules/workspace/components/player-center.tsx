@@ -21,6 +21,16 @@ import {
   PROGRESS_UPDATE_INTERVAL_MS,
 } from "../constants/player";
 
+export const LESSON_COMPLETION_THRESHOLD = 0.9;
+
+export function shouldMarkLessonCompleted(
+  currentTime: number,
+  duration: number,
+  alreadyMarked: boolean
+): boolean {
+  return !alreadyMarked && duration > 0 && currentTime / duration > LESSON_COMPLETION_THRESHOLD;
+}
+
 export interface PlayerCenterProps {
   courseId: string;
   lesson: Lesson;
@@ -37,6 +47,11 @@ export function PlayerCenter({
   const containerRef = useRef<HTMLDivElement>(null);
   const [videoHeight, setVideoHeight] = useState(DEFAULT_VIDEO_HEIGHT);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const hasMarkedCompletedRef = useRef(false);
+
+  useEffect(() => {
+    hasMarkedCompletedRef.current = false;
+  }, [lesson.id]);
 
   const player = usePlayerStore((s) => s.player);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
@@ -54,7 +69,20 @@ export function PlayerCenter({
   const updateProgressMutateRef = useRef(updateProgressMutation.mutate);
   updateProgressMutateRef.current = updateProgressMutation.mutate;
 
-  // Sync current time while video is playing
+  const markCompletedIfThresholdReached = useCallback(
+    (time: number, dur: number) => {
+      if (shouldMarkLessonCompleted(time, dur, hasMarkedCompletedRef.current)) {
+        hasMarkedCompletedRef.current = true;
+        updateProgressMutateRef.current({
+          timecode: Math.floor(time),
+          isCompleted: true,
+        });
+      }
+    },
+    []
+  );
+
+  // Sync current time while video is playing and detect >90% completion once per session
   useEffect(() => {
     if (!isPlaying || !player) return;
 
@@ -63,6 +91,9 @@ export function PlayerCenter({
         const time = player.getCurrentTime();
         if (typeof time === "number" && !Number.isNaN(time)) {
           setCurrentTime(time);
+          const storeDuration = usePlayerStore.getState().duration;
+          const effectiveDuration = storeDuration > 0 ? storeDuration : lesson.duration;
+          markCompletedIfThresholdReached(time, effectiveDuration);
         }
       } catch {
         // Player might be unmounted or buffering
@@ -70,7 +101,7 @@ export function PlayerCenter({
     }, 250);
 
     return () => clearInterval(interval);
-  }, [isPlaying, player, setCurrentTime]);
+  }, [isPlaying, player, lesson.duration, setCurrentTime, markCompletedIfThresholdReached]);
 
   // Periodically save user progress without resetting the interval on currentTime updates
   useEffect(() => {
@@ -178,7 +209,12 @@ export function PlayerCenter({
               onReady={handlePlayerReady}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
-              onEnd={() => setIsPlaying(false)}
+              onEnd={() => {
+                const storeDuration = usePlayerStore.getState().duration;
+                const effectiveDuration = storeDuration > 0 ? storeDuration : lesson.duration;
+                markCompletedIfThresholdReached(effectiveDuration, effectiveDuration);
+                setIsPlaying(false);
+              }}
               className="w-full h-full"
               iframeClassName="w-full h-full object-cover"
             />

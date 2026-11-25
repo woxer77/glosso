@@ -40,7 +40,7 @@ export async function getWorkspaceLesson(
 
   const resolvedCourseId = lesson.courseId;
 
-  const [allLessons, sentences, progress] = await Promise.all([
+  const [rawLessons, sentences, courseProgress] = await Promise.all([
     prisma.lesson.findMany({
       where: { courseId: resolvedCourseId },
       select: {
@@ -63,9 +63,15 @@ export async function getWorkspaceLesson(
         { createdAt: "asc" },
       ],
     }),
-    prisma.userLessonProgress.findUnique({
+    prisma.userLessonProgress.findMany({
       where: {
-        userId_lessonId: { userId, lessonId: lesson.id },
+        userId,
+        courseId: resolvedCourseId,
+      },
+      select: {
+        lessonId: true,
+        timecode: true,
+        isCompleted: true,
       },
     }),
   ]);
@@ -81,7 +87,18 @@ export async function getWorkspaceLesson(
     },
   });
 
-  const lastTimecode = progress?.timecode ?? 0;
+  const progressByLessonId = new Map(
+    courseProgress.map((item) => [item.lessonId, item])
+  );
+  const allLessons = rawLessons.map((item) => {
+    const lessonProgress = progressByLessonId.get(item.id);
+    return {
+      ...item,
+      isCompleted: lessonProgress?.isCompleted ?? false,
+      timecode: lessonProgress?.timecode ?? 0,
+    };
+  });
+  const lastTimecode = progressByLessonId.get(lesson.id)?.timecode ?? 0;
 
   return {
     course: lesson.course,

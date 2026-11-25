@@ -28,11 +28,25 @@ export function QuickSwitcherPopover({
 }: QuickSwitcherPopoverProps) {
   const router = useRouter();
   const popoverRef = useRef<HTMLDivElement>(null);
-
-  const currentLesson = lessons.find((l) => l.id === currentLessonId);
-  const currentNumber = currentLesson?.lessonNumber ?? 1;
+  const listRef = useRef<HTMLDivElement>(null);
+  const activeItemRef = useRef<HTMLButtonElement>(null);
 
   const { windowedLessons, total } = computeLessonWindow(lessons, currentLessonId);
+
+  useEffect(() => {
+    if (!isOpen || !listRef.current || !activeItemRef.current) return;
+
+    const container = listRef.current;
+    const activeEl = activeItemRef.current;
+
+    if (typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "center", behavior: "instant" });
+    } else {
+      const targetTop =
+        activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+      container.scrollTop = Math.max(0, targetTop);
+    }
+  }, [isOpen, currentLessonId]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -95,14 +109,19 @@ export function QuickSwitcherPopover({
         </span>
       </div>
 
-      <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5" id="lessons-quick-list">
+      <div
+        ref={listRef}
+        className="max-h-72 overflow-y-scroll glosso-always-scrollbar p-1.5 space-y-0.5"
+        id="lessons-quick-list"
+      >
         {windowedLessons.map((lesson) => {
           const isCurrent = lesson.id === currentLessonId;
-          const isCompleted = lesson.lessonNumber < currentNumber;
+          const isCompleted = lesson.isCompleted === true;
 
           return (
             <button
               key={lesson.id}
+              ref={isCurrent ? activeItemRef : undefined}
               type="button"
               data-lesson-id={lesson.id}
               onClick={() => handleSelectLesson(lesson.id)}

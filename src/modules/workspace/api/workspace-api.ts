@@ -194,7 +194,32 @@ export function useDeleteSentenceMutation(lessonId: string, courseId?: string) {
   });
 }
 
+export function applyLessonProgressToCache(
+  old: WorkspaceLessonData | undefined,
+  lessonId: string,
+  timecode: number,
+  isCompleted?: boolean
+): WorkspaceLessonData | undefined {
+  if (!old) return old;
+  return {
+    ...old,
+    lastTimecode: timecode,
+    allLessons: old.allLessons.map((item) =>
+      item.id === lessonId
+        ? {
+            ...item,
+            timecode,
+            ...(isCompleted !== undefined ? { isCompleted } : {}),
+          }
+        : item
+    ),
+  };
+}
+
 export function useUpdateProgressMutation(lessonId: string, courseId?: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ["workspace-lesson", lessonId, courseId] as const;
+
   return useMutation({
     mutationFn: ({
       timecode,
@@ -203,5 +228,10 @@ export function useUpdateProgressMutation(lessonId: string, courseId?: string) {
       timecode: number;
       isCompleted?: boolean;
     }) => updateWatchProgressApi(lessonId, courseId || "", timecode, isCompleted),
+    onSuccess: (_data, variables) => {
+      queryClient.setQueryData<WorkspaceLessonData>(queryKey, (old) =>
+        applyLessonProgressToCache(old, lessonId, variables.timecode, variables.isCompleted)
+      );
+    },
   });
 }

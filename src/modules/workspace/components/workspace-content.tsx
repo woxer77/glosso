@@ -48,7 +48,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
     if (!data?.allLessons) return [];
     return data.allLessons.map((lesson) => ({
       ...lesson,
-      timecode: lesson.id === lessonId ? data.lastTimecode : undefined,
+      timecode: lesson.id === lessonId ? data.lastTimecode : lesson.timecode,
     }));
   }, [data?.allLessons, data?.lastTimecode, lessonId]);
 

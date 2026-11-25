@@ -11,17 +11,25 @@ export interface QuickSwitcherLesson {
   title: string;
   duration: number;
   isUnavailable?: boolean;
+  isCompleted?: boolean;
+  timecode?: number;
 }
 
 export type StudioLessonItem = QuickSwitcherLesson;
 
+export interface WorkspaceLessonSummary
+  extends Pick<
+    Lesson,
+    "id" | "lessonNumber" | "title" | "duration" | "thumbnailUrl" | "isUnavailable"
+  > {
+  isCompleted?: boolean;
+  timecode?: number;
+}
+
 export interface WorkspaceLessonData {
   course: Course;
   lesson: Lesson;
-  allLessons: Pick<
-    Lesson,
-    "id" | "lessonNumber" | "title" | "duration" | "thumbnailUrl" | "isUnavailable"
-  >[];
+  allLessons: WorkspaceLessonSummary[];
   sentences: Sentence[];
   lastTimecode: number;
 }
