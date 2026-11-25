@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   ChevronDown,
@@ -68,6 +68,13 @@ export function SettingsModal({
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const testKeyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (testKeyTimerRef.current) clearTimeout(testKeyTimerRef.current);
+    };
+  }, []);
 
   // General tab state
   const [seekInterval, setSeekInterval] = useState<number>(5);
@@ -243,7 +250,8 @@ export function SettingsModal({
       return;
     }
     toast.info(`Validating ${name} token format...`);
-    setTimeout(() => {
+    if (testKeyTimerRef.current) clearTimeout(testKeyTimerRef.current);
+    testKeyTimerRef.current = setTimeout(() => {
       if (keyVal.length < 15) {
         toast.error(`Key for ${name} appears too short.`);
       } else {

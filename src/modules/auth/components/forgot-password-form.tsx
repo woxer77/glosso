@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
@@ -14,6 +14,16 @@ interface ForgotPasswordFormProps {
 
 export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) {
   const [isSent, setIsSent] = useState(false);
+  const isMountedRef = useRef(true);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const {
     register,
@@ -29,8 +39,12 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
 
   const onSubmit = async (_data: ForgotPasswordInput) => {
     // Mock asynchronous dispatch of recovery token before SMTP service integration
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise<void>((resolve) => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(resolve, 600);
+    });
 
+    if (!isMountedRef.current) return;
     setIsSent(true);
     toast.success("Recovery link sent to your email!");
   };

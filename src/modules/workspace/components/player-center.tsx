@@ -80,6 +80,10 @@ export function PlayerCenter({
 
   useEffect(() => {
     hasMarkedCompletedRef.current = false;
+    return () => {
+      // Clear player instance and playback timers/state when switching lessons or leaving workspace
+      usePlayerStore.getState().reset();
+    };
   }, [lesson.id]);
 
   const player = usePlayerStore((s) => s.player);

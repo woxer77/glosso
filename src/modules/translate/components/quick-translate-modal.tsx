@@ -73,7 +73,16 @@ export function QuickTranslateModal({
   const [isCopied, setIsCopied] = useState(false);
   const [isSwapping, setIsSwapping] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageOptions = useMemo(() => buildTranslateLanguageOptions(), []);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+    };
+  }, []);
 
   // Global hotkeys listener: strictly Ctrl+Alt+T (Cmd+Alt+T on macOS) and Escape
   useEffect(() => {
@@ -136,7 +145,8 @@ export function QuickTranslateModal({
       await navigator.clipboard.writeText(translatedText);
       setIsCopied(true);
       toast.success("Translation copied to clipboard");
-      setTimeout(() => setIsCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setIsCopied(false), 2000);
     } catch {
       toast.error("Failed to copy to clipboard");
     }
@@ -145,7 +155,8 @@ export function QuickTranslateModal({
   const handleSwap = () => {
     setIsSwapping(true);
     swapLanguages();
-    setTimeout(() => setIsSwapping(false), 300);
+    if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+    swapTimerRef.current = setTimeout(() => setIsSwapping(false), 300);
   };
 
   const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
