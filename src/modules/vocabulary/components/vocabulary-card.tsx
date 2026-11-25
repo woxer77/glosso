@@ -1,0 +1,156 @@
+"use client";
+
+import { useMemo } from "react";
+import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { getCefrBadgeClass } from "../lib/cefr";
+import type { VocabularyItem } from "../types/vocabulary";
+import { VocabularyCardExamples } from "./vocabulary-card-examples";
+
+interface VocabularyCardProps {
+  item: VocabularyItem;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
+  onDelete: (id: string) => void;
+  isDeleting?: boolean;
+  variant: "word" | "expression";
+}
+
+export function VocabularyCard({
+  item,
+  isExpanded = false,
+  onToggleExpand,
+  onDelete,
+  isDeleting = false,
+  variant,
+}: VocabularyCardProps) {
+  const isWord = variant === "word";
+
+  const translations = useMemo(() => {
+    if (!item.translation) return [];
+    return item.translation
+      .split(/[,;\n]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }, [item.translation]);
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete(item.id);
+  };
+
+  const deleteLabel = isWord ? "Delete word" : "Remove expression";
+
+  return (
+    <div
+      className={cn(
+        "rounded-xl border border-border/80 bg-surface shadow-xs hover:shadow-sm hover:border-brand/40 transition-all overflow-hidden",
+        isWord ? "word-card" : "expression-card"
+      )}
+      data-difficulty={item.mastery}
+      data-id={item.id}
+      data-word={isWord ? item.text : undefined}
+      data-phrase={isWord ? undefined : item.text}
+      data-translation={item.translation}
+    >
+      <div
+        className="accordion-trigger p-3 flex items-start justify-between gap-2.5 cursor-pointer select-none"
+        onClick={onToggleExpand}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onToggleExpand?.();
+          }
+        }}
+        aria-expanded={isExpanded}
+      >
+        <div className="flex items-start gap-2 flex-1 min-w-0">
+          <div
+            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover/80 shrink-0"
+            title="Drag to reorder card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="w-3.5 h-3.5" />
+          </div>
+
+          <div className="flex-1 min-w-0 pr-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-heading font-bold text-sm sm:text-base text-text break-words leading-snug">
+                {item.text}
+              </span>
+              {item.cefr && (
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-bold uppercase tracking-wider rounded border shrink-0",
+                    getCefrBadgeClass(item.cefr)
+                  )}
+                >
+                  {item.cefr}
+                </span>
+              )}
+            </div>
+            {isWord && item.ipa && (
+              <div className="mt-0.5">
+                <span className="font-mono text-xs text-text-dim break-words">
+                  {item.ipa.startsWith("/") || item.ipa.startsWith("[")
+                    ? item.ipa
+                    : `[${item.ipa}]`}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0 pt-0.5">
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className={cn(
+              "w-6 h-6 rounded flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50",
+              isWord ? "delete-word-btn" : "delete-expr-btn"
+            )}
+            title={deleteLabel}
+            aria-label={deleteLabel}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+
+          <ChevronDown
+            className={cn(
+              "accordion-chevron w-4 h-4 text-text-muted transition-transform duration-200",
+              isExpanded && "rotate-180"
+            )}
+          />
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="accordion-content p-3 pt-2.5 border-t border-border/40 bg-surface space-y-3">
+          {translations.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {translations.map((trans, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center text-xs font-semibold text-text leading-snug px-2 py-0.5 rounded-md bg-surface-subtle border border-border/60"
+                >
+                  {trans}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs font-semibold text-text leading-snug break-words">
+              {item.translation || "No translation"}
+            </p>
+          )}
+
+          <div className="divider-line h-px bg-border/40 w-full" />
+
+          <VocabularyCardExamples examples={item.examples ?? []} />
+        </div>
+      )}
+    </div>
+  );
+}

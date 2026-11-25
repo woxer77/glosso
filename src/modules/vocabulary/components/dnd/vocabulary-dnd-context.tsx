@@ -5,6 +5,7 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  pointerWithin,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -77,6 +78,7 @@ export function VocabularyDndContext({
     <DndContext
       id={id}
       sensors={sensors}
+      collisionDetection={pointerWithin}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       autoScroll={{ threshold: { x: 0.1, y: 0.15 }, acceleration: 10 }}

@@ -308,8 +308,6 @@ export function WordsPanel() {
                       isDeleting={
                         deleteMutation.isPending && deleteMutation.variables === item.id
                       }
-                      onUpdateMastery={handleUpdateMastery}
-                      isUpdatingMastery={updateMasteryMutation.isPending}
                     />
                   </DraggableCard>
                 );
