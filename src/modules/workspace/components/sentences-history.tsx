@@ -16,6 +16,8 @@ export interface SentencesHistoryProps {
     type: "word" | "expression";
     contextSentence: string;
   }) => void;
+  nativeLangLabel?: string;
+  speechLang?: string;
   deletingSentenceId?: string | null;
   savedTimecode?: number;
   onJumpToSavedTime?: () => void;
@@ -26,6 +28,8 @@ export function SentencesHistory({
   onJumpToTime,
   onDeleteSentence,
   onAddVocabulary,
+  nativeLangLabel,
+  speechLang,
   deletingSentenceId,
   savedTimecode = 0,
   onJumpToSavedTime,
@@ -74,6 +78,8 @@ export function SentencesHistory({
               onJump={onJumpToTime}
               onDelete={onDeleteSentence}
               onAddVocabulary={onAddVocabulary}
+              nativeLangLabel={nativeLangLabel}
+              speechLang={speechLang}
               isDeleting={deletingSentenceId === sentence.id}
               isPending={isOptimisticSentenceId(sentence.id)}
             />

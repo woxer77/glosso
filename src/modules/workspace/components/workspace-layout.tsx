@@ -34,6 +34,8 @@ interface WorkspaceLayoutProps {
   onOpenHistory?: () => void;
   onOpenTranslate?: () => void;
   onOpenSettings?: () => void;
+  nativeLangLabel?: string;
+  speechLang?: string;
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -53,6 +55,8 @@ export function WorkspaceLayout({
   onOpenHistory,
   onOpenTranslate,
   onOpenSettings,
+  nativeLangLabel,
+  speechLang,
   onAddVocabulary,
 }: WorkspaceLayoutProps) {
   const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
@@ -211,6 +215,8 @@ export function WorkspaceLayout({
                 lesson={currentLesson}
                 sentences={data?.sentences ?? []}
                 lastTimecode={data?.lastTimecode}
+                nativeLangLabel={nativeLangLabel}
+                speechLang={speechLang}
                 onAddVocabulary={onAddVocabulary}
               />
             ) : (

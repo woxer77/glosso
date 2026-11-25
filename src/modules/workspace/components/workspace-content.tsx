@@ -2,11 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft } from "lucide-react";
+import { apiClient } from "@/lib/api-client";
 import { ExpressionsPanel, WordsPanel, useAddVocabularyMutation } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
+import {
+  resolveNativeTranslationLabel,
+  resolveSpeechLang,
+} from "../lib/language";
 import {
   VOLUME_HOTKEY_STEP,
   isCtrlAltKeyHotkey,
@@ -24,7 +30,19 @@ export interface WorkspaceContentProps {
 }
 
 export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) {
+  const queryClient = useQueryClient();
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
+  const { data: userSettings } = useQuery({
+    queryKey: ["user-settings"],
+    queryFn: async () => {
+      const res = await apiClient.get<{
+        settings?: { nativeLang?: string; targetLang?: string };
+        nativeLang?: string;
+        targetLang?: string;
+      }>("/api/settings");
+      return res.data?.settings ?? res.data;
+    },
+  });
   const { mutate: addVocabulary } = useAddVocabularyMutation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
@@ -107,6 +125,15 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
     }));
   }, [data?.allLessons, data?.lastTimecode, lessonId]);
 
+  const nativeLangLabel = useMemo(
+    () => resolveNativeTranslationLabel(userSettings?.nativeLang),
+    [userSettings?.nativeLang]
+  );
+  const speechLang = useMemo(
+    () => resolveSpeechLang(userSettings?.targetLang),
+    [userSettings?.targetLang]
+  );
+
   const handleAddVocabulary = useCallback(
     (item: { text: string; type: "word" | "expression"; contextSentence: string }) => {
       addVocabulary(item);
@@ -162,6 +189,8 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        nativeLangLabel={nativeLangLabel}
+        speechLang={speechLang}
         onAddVocabulary={handleAddVocabulary}
       />
       <HistoryDrawer
@@ -178,7 +207,10 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
       />
       <SettingsModal
         isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
+        onClose={() => {
+          setIsSettingsOpen(false);
+          void queryClient.invalidateQueries({ queryKey: ["user-settings"] });
+        }}
       />
       <HotkeysModal
         isOpen={isHotkeysOpen}

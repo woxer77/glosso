@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { toast } from "sonner";
+import { DEFAULT_NATIVE_LANG, DEFAULT_TARGET_LANG } from "@/modules/settings";
 
 export type TranslateProvider = "auto" | "deepl" | "mymemory";
 
@@ -10,6 +11,9 @@ export interface TranslateState {
   translatedText: string;
   sourceLang: string;
   targetLang: string;
+  defaultSourceLang: string;
+  defaultTargetLang: string;
+  hasCustomLanguageSelection: boolean;
   selectedProvider: "auto" | "deepl" | "mymemory";
   usedProvider: "deepl" | "mymemory" | null;
   isLoading: boolean;
@@ -21,6 +25,7 @@ export interface TranslateState {
   setSourceText: (text: string) => void;
   setSourceLang: (lang: string) => void;
   setTargetLang: (lang: string) => void;
+  syncFromSettings: (settings: { nativeLang?: string; targetLang?: string }) => void;
   setSelectedProvider: (provider: "auto" | "deepl" | "mymemory") => void;
   swapLanguages: () => void;
   clearText: () => void;
@@ -31,8 +36,11 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
   isOpen: false,
   sourceText: "",
   translatedText: "",
-  sourceLang: "en",
-  targetLang: "ru",
+  sourceLang: DEFAULT_TARGET_LANG,
+  targetLang: DEFAULT_NATIVE_LANG,
+  defaultSourceLang: DEFAULT_TARGET_LANG,
+  defaultTargetLang: DEFAULT_NATIVE_LANG,
+  hasCustomLanguageSelection: false,
   selectedProvider: "deepl",
   usedProvider: null,
   isLoading: false,
@@ -41,15 +49,16 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
   open: (initialText = "") => {
     const text = initialText.trim();
     if (text) {
+      const { defaultSourceLang, defaultTargetLang } = get();
       const isCyrillic = /[а-яё]/i.test(text);
+      const shouldFlipForCyrillic = isCyrillic && defaultTargetLang === "ru";
       set({
         isOpen: true,
         sourceText: text,
-        sourceLang: isCyrillic ? "ru" : "en",
-        targetLang: isCyrillic ? "en" : "ru",
+        sourceLang: shouldFlipForCyrillic ? defaultTargetLang : defaultSourceLang,
+        targetLang: shouldFlipForCyrillic ? defaultSourceLang : defaultTargetLang,
         error: null,
       });
-      // Автоматически запускаем перевод при передаче предзаполненного текста
       void get().translate();
     } else {
       set({ isOpen: true, error: null });
@@ -68,14 +77,29 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
   },
 
   setSourceText: (text: string) => {
-    // Ограничение до 300 символов, как в мокапе
     const sliced = text.slice(0, 300);
     set({ sourceText: sliced });
   },
 
-  setSourceLang: (sourceLang: string) => set({ sourceLang }),
+  setSourceLang: (sourceLang: string) =>
+    set({ sourceLang, hasCustomLanguageSelection: true }),
 
-  setTargetLang: (targetLang: string) => set({ targetLang }),
+  setTargetLang: (targetLang: string) =>
+    set({ targetLang, hasCustomLanguageSelection: true }),
+
+  syncFromSettings: (settings) => {
+    const nextSource = settings.targetLang || DEFAULT_TARGET_LANG;
+    const nextTarget = settings.nativeLang || DEFAULT_NATIVE_LANG;
+    const { hasCustomLanguageSelection } = get();
+
+    set({
+      defaultSourceLang: nextSource,
+      defaultTargetLang: nextTarget,
+      ...(hasCustomLanguageSelection
+        ? {}
+        : { sourceLang: nextSource, targetLang: nextTarget }),
+    });
+  },
 
   setSelectedProvider: (selectedProvider: "auto" | "deepl" | "mymemory") =>
     set({
@@ -88,6 +112,7 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
     set({
       sourceLang: targetLang,
       targetLang: sourceLang,
+      hasCustomLanguageSelection: true,
       sourceText: translatedText ? translatedText.slice(0, 300) : sourceText,
       translatedText: translatedText ? sourceText : "",
     });
@@ -102,7 +127,7 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
     }),
 
   translate: async (providerOverride?: "auto" | "deepl" | "mymemory") => {
-    const { sourceText, targetLang, selectedProvider, isLoading } = get();
+    const { sourceText, sourceLang, targetLang, selectedProvider, isLoading } = get();
     const text = sourceText.trim();
     if (!text || isLoading) return;
 
@@ -122,6 +147,7 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
     try {
       const response = await apiClient.post("/api/translate", {
         text,
+        sourceLang,
         targetLang,
         provider: providerToUse,
       });

@@ -22,6 +22,8 @@ export interface WordPopoverProps {
   translation?: string;
   ipa?: string;
   pos?: string;
+  nativeLangLabel?: string;
+  speechLang?: string;
   onClose: () => void;
   onAdd?: (item: WordPopoverItemData) => void;
 }
@@ -35,6 +37,8 @@ export function WordPopover({
   translation,
   ipa,
   pos,
+  nativeLangLabel = "Translation",
+  speechLang = "en-US",
   onClose,
   onAdd,
 }: WordPopoverProps) {
@@ -100,7 +104,7 @@ export function WordPopover({
     // Cancel previously active speech to prevent queued playback lag
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
+    utterance.lang = speechLang;
     utterance.rate = 0.9;
     window.speechSynthesis.speak(utterance);
   };
@@ -174,7 +178,7 @@ export function WordPopover({
       <div className="space-y-2 mb-3">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-text-dim">
-            Russian Translation
+            {nativeLangLabel}
           </span>
           <p id="popover-word-trans" className="text-xs font-semibold text-text mt-0.5">
             {translation || defaultTranslationHint}

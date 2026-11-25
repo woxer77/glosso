@@ -17,6 +17,8 @@ interface SentenceItemProps {
     type: "word" | "expression";
     contextSentence: string;
   }) => void;
+  nativeLangLabel?: string;
+  speechLang?: string;
   isDeleting?: boolean;
   isPending?: boolean;
 }
@@ -27,6 +29,8 @@ export function SentenceItem({
   onJump,
   onDelete,
   onAddVocabulary,
+  nativeLangLabel,
+  speechLang,
   isDeleting = false,
   isPending = false,
 }: SentenceItemProps) {
@@ -49,6 +53,8 @@ export function SentenceItem({
         <TokenizedSentence
           text={sentence.text}
           sentenceId={sentence.id}
+          nativeLangLabel={nativeLangLabel}
+          speechLang={speechLang}
           onAddVocabulary={onAddVocabulary}
         />
       </div>

@@ -8,6 +8,8 @@ export interface TokenizedSentenceProps {
   text: string;
   sentenceId?: string;
   className?: string;
+  nativeLangLabel?: string;
+  speechLang?: string;
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -52,6 +54,8 @@ export function TokenizedSentence({
   text,
   sentenceId,
   className,
+  nativeLangLabel,
+  speechLang,
   onAddVocabulary,
 }: TokenizedSentenceProps) {
   const containerRef = useRef<HTMLParagraphElement>(null);
@@ -200,6 +204,8 @@ export function TokenizedSentence({
           type={popoverState.type}
           contextSentence={text}
           targetRect={popoverState.targetRect}
+          nativeLangLabel={nativeLangLabel}
+          speechLang={speechLang}
           onClose={handleClosePopover}
           onAdd={onAddVocabulary}
         />

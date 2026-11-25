@@ -42,6 +42,8 @@ export interface PlayerCenterProps {
   lesson: Lesson;
   sentences: Sentence[];
   lastTimecode?: number;
+  nativeLangLabel?: string;
+  speechLang?: string;
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -54,6 +56,8 @@ export function PlayerCenter({
   lesson,
   sentences,
   lastTimecode = 0,
+  nativeLangLabel,
+  speechLang,
   onAddVocabulary,
 }: PlayerCenterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -267,6 +271,8 @@ export function PlayerCenter({
         onJumpToTime={handleJumpToTime}
         onDeleteSentence={handleDeleteSentence}
         onAddVocabulary={onAddVocabulary}
+        nativeLangLabel={nativeLangLabel}
+        speechLang={speechLang}
         deletingSentenceId={deletingId}
         savedTimecode={lastTimecode}
         onJumpToSavedTime={handleJumpToSavedTime}

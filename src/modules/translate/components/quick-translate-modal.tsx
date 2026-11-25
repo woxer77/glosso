@@ -1,11 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import {
+  NATIVE_LANGUAGE_OPTIONS,
+  TARGET_LANGUAGE_OPTIONS,
+} from "@/modules/settings";
 import { useTranslateStore } from "../store/translate-store";
+
+export interface TranslateLanguageOption {
+  code: string;
+  label: string;
+}
+
+export function buildTranslateLanguageOptions(): TranslateLanguageOption[] {
+  const seen = new Set<string>();
+  const options: TranslateLanguageOption[] = [];
+
+  for (const option of TARGET_LANGUAGE_OPTIONS) {
+    if (!option.enabled || seen.has(option.code)) continue;
+    seen.add(option.code);
+    options.push({ code: option.code, label: option.label });
+  }
+
+  for (const option of NATIVE_LANGUAGE_OPTIONS) {
+    if (!option.enabled || seen.has(option.code)) continue;
+    seen.add(option.code);
+    options.push({ code: option.code, label: option.label });
+  }
+
+  return options;
+}
 
 export function isQuickTranslateHotkey(e: {
   ctrlKey: boolean;
@@ -17,7 +46,9 @@ export function isQuickTranslateHotkey(e: {
   return (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === "KeyT";
 }
 
-export function QuickTranslateModal() {
+export function QuickTranslateModal({
+  defaultOpen = false,
+}: { defaultOpen?: boolean } = {}) {
   const {
     isOpen,
     close,
@@ -33,6 +64,7 @@ export function QuickTranslateModal() {
     setSelectedProvider,
     usedProvider,
     swapLanguages,
+    syncFromSettings,
     clearText,
     translate,
     isLoading,
@@ -41,6 +73,7 @@ export function QuickTranslateModal() {
   const [isCopied, setIsCopied] = useState(false);
   const [isSwapping, setIsSwapping] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const languageOptions = useMemo(() => buildTranslateLanguageOptions(), []);
 
   // Global hotkeys listener: strictly Ctrl+Alt+T (Cmd+Alt+T on macOS) and Escape
   useEffect(() => {
@@ -61,18 +94,41 @@ export function QuickTranslateModal() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, toggle, close]);
 
-  // Autofocus when modal opens
+  // Autofocus and sync user language pair from settings when modal opens
   useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => {
-        textareaRef.current?.focus();
-        textareaRef.current?.select();
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
 
-  if (!isOpen) return null;
+    let cancelled = false;
+    apiClient
+      .get<{ settings?: { nativeLang?: string; targetLang?: string }; nativeLang?: string; targetLang?: string }>(
+        "/api/settings"
+      )
+      .then((res) => {
+        if (cancelled) return;
+        const payload = res.data?.settings ?? res.data;
+        if (payload?.nativeLang || payload?.targetLang) {
+          syncFromSettings({
+            nativeLang: payload.nativeLang,
+            targetLang: payload.targetLang,
+          });
+        }
+      })
+      .catch(() => {
+        // Keep current defaults if user settings request fails
+      });
+
+    const timer = setTimeout(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.select();
+    }, 50);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, syncFromSettings]);
+
+  if (!isOpen && !defaultOpen) return null;
 
   const handleCopy = async () => {
     if (!translatedText) return;
@@ -192,14 +248,13 @@ export function QuickTranslateModal() {
                   aria-label="Source language"
                   value={sourceLang}
                   onChange={(e) => setSourceLang(e.target.value)}
-                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer"
+                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate"
                 >
-                  <option value="en" className="bg-surface text-text">
-                    english
-                  </option>
-                  <option value="ru" className="bg-surface text-text">
-                    russian
-                  </option>
+                  {languageOptions.map((option) => (
+                    <option key={option.code} value={option.code} className="bg-surface text-text">
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -228,14 +283,13 @@ export function QuickTranslateModal() {
                   aria-label="Target language"
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer text-right"
+                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer text-right max-w-[180px] sm:max-w-[220px] truncate"
                 >
-                  <option value="ru" className="bg-surface text-text">
-                    russian
-                  </option>
-                  <option value="en" className="bg-surface text-text">
-                    english
-                  </option>
+                  {languageOptions.map((option) => (
+                    <option key={option.code} value={option.code} className="bg-surface text-text">
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
