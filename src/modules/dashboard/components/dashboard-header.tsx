@@ -206,7 +206,7 @@ export function DashboardHeader({
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-status-weak hover:bg-status-weak-bg transition-colors font-medium cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-status-weak hover:bg-status-weak/10 transition-colors font-medium cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 text-status-weak" />
                     <span>Sign Out</span>

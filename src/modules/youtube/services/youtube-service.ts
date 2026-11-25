@@ -302,7 +302,7 @@ export async function getOrImportCourse(
   playlistUrlOrId: string,
   userId?: string,
   customApiKey?: string
-): Promise<{ course: Course & { lessons: Lesson[] }; isCached: boolean }> {
+): Promise<{ course: Course & { lessons: Lesson[] }; isCached: boolean; alreadyEnrolled: boolean }> {
   const source = parseCourseSource(playlistUrlOrId);
   if (!source) {
     throw new ValidationError("Invalid YouTube playlist or video URL");
@@ -322,24 +322,41 @@ export async function getOrImportCourse(
   });
 
   if (existing) {
+    let alreadyEnrolled = false;
     if (userId) {
-      await prisma.userCourse.upsert({
+      const existingEnrollment = await prisma.userCourse.findUnique({
         where: {
           userId_courseId: {
             userId,
             courseId: existing.id,
           },
         },
-        create: {
-          userId,
-          courseId: existing.id,
-          lastWatchedLessonId: existing.lessons[0]?.id || null,
-        },
-        update: {},
+        select: { id: true },
       });
+
+      if (existingEnrollment) {
+        alreadyEnrolled = true;
+      } else {
+        try {
+          await prisma.userCourse.create({
+            data: {
+              userId,
+              courseId: existing.id,
+              lastWatchedLessonId: existing.lessons[0]?.id || null,
+            },
+          });
+        } catch (error) {
+          // Concurrent enrollment request created the record first
+          if ((error as { code?: string })?.code === "P2002") {
+            alreadyEnrolled = true;
+          } else {
+            throw error;
+          }
+        }
+      }
     }
 
-    return { course: existing, isCached: true };
+    return { course: existing, isCached: true, alreadyEnrolled };
   }
 
   let activeApiKey = customApiKey?.trim();
@@ -411,7 +428,7 @@ export async function getOrImportCourse(
     });
   });
 
-  return { course, isCached: false };
+  return { course, isCached: false, alreadyEnrolled: false };
 }
 
 export async function syncCourse(

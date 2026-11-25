@@ -48,10 +48,14 @@ export async function POST(request: NextRequest) {
     const settings = await getSettings(session.userId).catch(() => null);
     const customApiKey = body.customApiKey || settings?.customYoutubeApiKey || undefined;
 
-    const { course, isCached } = await getOrImportCourse(playlistUrl, session.userId, customApiKey);
+    const { course, isCached, alreadyEnrolled } = await getOrImportCourse(
+      playlistUrl,
+      session.userId,
+      customApiKey
+    );
 
     const status = isCached ? 200 : 201;
-    return NextResponse.json({ course, isCached }, { status });
+    return NextResponse.json({ course, isCached, alreadyEnrolled }, { status });
   } catch (error) {
     const { status, body } = formatErrorResponse(error);
     return NextResponse.json(body, { status });

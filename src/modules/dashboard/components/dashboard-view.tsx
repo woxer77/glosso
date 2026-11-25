@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal } from "@/modules/settings";
 import { HistoryDrawer } from "@/modules/workspace";
@@ -14,7 +15,27 @@ import {
   useAddCourseMutation,
   useDeleteCourseMutation,
 } from "../api/dashboard-api";
+import { validateCourseUrl } from "../lib/validation";
 import type { UserCourseCardData } from "../types/dashboard";
+
+export function resolveYoutubePlaylistId(url: string): string | null {
+  const parsed = validateCourseUrl(url);
+  if (!parsed.isValid || !parsed.id) {
+    return null;
+  }
+  return parsed.isPlaylist ? parsed.id : `video:${parsed.id}`;
+}
+
+export function isCourseAlreadyEnrolled(
+  url: string,
+  courses: Pick<UserCourseCardData, "youtubePlaylistId">[]
+): boolean {
+  const targetPlaylistId = resolveYoutubePlaylistId(url);
+  if (!targetPlaylistId) {
+    return false;
+  }
+  return courses.some((course) => course.youtubePlaylistId === targetPlaylistId);
+}
 
 function DashboardContent() {
   const [courseToDelete, setCourseToDelete] = useState<UserCourseCardData | null>(null);
@@ -32,7 +53,18 @@ function DashboardContent() {
   };
 
   const handleAddCourse = (url: string) => {
-    addCourseMutation.mutate(url);
+    if (isCourseAlreadyEnrolled(url, courses)) {
+      toast.info("This course is already in your learning list");
+      return;
+    }
+
+    addCourseMutation.mutate(url, {
+      onSuccess: (data) => {
+        if (data.alreadyEnrolled) {
+          toast.info("This course is already in your learning list");
+        }
+      },
+    });
   };
 
   const handleConfirmDelete = () => {

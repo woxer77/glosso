@@ -3,10 +3,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
+import type { Course } from "@prisma/client";
 import type { DashboardSummary, UserCourseCardData } from "../types/dashboard";
 
 interface CoursesResponse {
   courses: UserCourseCardData[];
+}
+
+export interface AddCourseResponse {
+  course: Course;
+  isCached: boolean;
+  alreadyEnrolled?: boolean;
 }
 
 export async function fetchCoursesApi(): Promise<UserCourseCardData[]> {
@@ -14,8 +21,9 @@ export async function fetchCoursesApi(): Promise<UserCourseCardData[]> {
   return response.data.courses;
 }
 
-export async function addCourseApi(playlistUrl: string): Promise<void> {
-  await apiClient.post("/api/courses", { playlistUrl });
+export async function addCourseApi(playlistUrl: string): Promise<AddCourseResponse> {
+  const response = await apiClient.post<AddCourseResponse>("/api/courses", { playlistUrl });
+  return response.data;
 }
 
 export async function deleteCourseApi(courseId: string): Promise<void> {
@@ -46,10 +54,12 @@ export function useAddCourseMutation() {
 
   return useMutation({
     mutationFn: (url: string) => addCourseApi(url),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["courses"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
-      toast.success("Course added successfully");
+      if (!data.alreadyEnrolled) {
+        toast.success("Course added successfully");
+      }
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Failed to add course"));
