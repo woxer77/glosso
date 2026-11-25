@@ -1,8 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, PlayCircle, Quote } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  WORKSPACE_STORAGE_KEYS,
+  clampDimension,
+  readStoredDimension,
+  writeStoredDimension,
+} from "@/modules/workspace/lib/layout-storage";
 import { ResizeDivider } from "./resize-divider";
 import { StudioHeader } from "./studio-header";
 import { ExpressionsPlaceholder } from "./expressions-placeholder";
@@ -51,15 +57,52 @@ export function WorkspaceLayout({
 }: WorkspaceLayoutProps) {
   const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
   const [rightWidth, setRightWidth] = useState(DEFAULT_PANEL_WIDTH);
+  const leftWidthRef = useRef(DEFAULT_PANEL_WIDTH);
+  const rightWidthRef = useRef(DEFAULT_PANEL_WIDTH);
   const [isResizing, setIsResizing] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState<"center" | "expressions" | "words">("center");
 
+  useEffect(() => {
+    const storedLeft = readStoredDimension(
+      WORKSPACE_STORAGE_KEYS.leftWidth,
+      DEFAULT_PANEL_WIDTH,
+      MIN_PANEL_WIDTH,
+      MAX_PANEL_WIDTH
+    );
+    const storedRight = readStoredDimension(
+      WORKSPACE_STORAGE_KEYS.rightWidth,
+      DEFAULT_PANEL_WIDTH,
+      MIN_PANEL_WIDTH,
+      MAX_PANEL_WIDTH
+    );
+    leftWidthRef.current = storedLeft;
+    rightWidthRef.current = storedRight;
+    setLeftWidth(storedLeft);
+    setRightWidth(storedRight);
+  }, []);
+
   const handleLeftResize = useCallback((delta: number) => {
-    setLeftWidth((w) => Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, w + delta)));
+    const next = clampDimension(
+      leftWidthRef.current + delta,
+      MIN_PANEL_WIDTH,
+      MAX_PANEL_WIDTH
+    );
+    if (next === leftWidthRef.current) return;
+    leftWidthRef.current = next;
+    setLeftWidth(next);
+    writeStoredDimension(WORKSPACE_STORAGE_KEYS.leftWidth, next);
   }, []);
 
   const handleRightResize = useCallback((delta: number) => {
-    setRightWidth((w) => Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, w - delta)));
+    const next = clampDimension(
+      rightWidthRef.current - delta,
+      MIN_PANEL_WIDTH,
+      MAX_PANEL_WIDTH
+    );
+    if (next === rightWidthRef.current) return;
+    rightWidthRef.current = next;
+    setRightWidth(next);
+    writeStoredDimension(WORKSPACE_STORAGE_KEYS.rightWidth, next);
   }, []);
 
   const currentLesson = data?.lesson;

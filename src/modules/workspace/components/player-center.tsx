@@ -20,6 +20,12 @@ import {
   DEFAULT_VIDEO_HEIGHT,
   PROGRESS_UPDATE_INTERVAL_MS,
 } from "../constants/player";
+import {
+  WORKSPACE_STORAGE_KEYS,
+  clampDimension,
+  readStoredDimension,
+  writeStoredDimension,
+} from "@/modules/workspace/lib/layout-storage";
 
 export const LESSON_COMPLETION_THRESHOLD = 0.9;
 
@@ -52,8 +58,21 @@ export function PlayerCenter({
 }: PlayerCenterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [videoHeight, setVideoHeight] = useState(DEFAULT_VIDEO_HEIGHT);
+  const videoHeightRef = useRef(DEFAULT_VIDEO_HEIGHT);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const hasMarkedCompletedRef = useRef(false);
+
+  // Read persisted height only after mount so SSR and initial client markup match
+  useEffect(() => {
+    const storedHeight = readStoredDimension(
+      WORKSPACE_STORAGE_KEYS.videoHeight,
+      DEFAULT_VIDEO_HEIGHT,
+      MIN_VIDEO_HEIGHT,
+      MAX_VIDEO_HEIGHT
+    );
+    videoHeightRef.current = storedHeight;
+    setVideoHeight(storedHeight);
+  }, []);
 
   useEffect(() => {
     hasMarkedCompletedRef.current = false;
@@ -131,7 +150,15 @@ export function PlayerCenter({
   };
 
   const handleResize = useCallback((delta: number) => {
-    setVideoHeight((h) => Math.min(MAX_VIDEO_HEIGHT, Math.max(MIN_VIDEO_HEIGHT, h + delta)));
+    const next = clampDimension(
+      videoHeightRef.current + delta,
+      MIN_VIDEO_HEIGHT,
+      MAX_VIDEO_HEIGHT
+    );
+    if (next === videoHeightRef.current) return;
+    videoHeightRef.current = next;
+    setVideoHeight(next);
+    writeStoredDimension(WORKSPACE_STORAGE_KEYS.videoHeight, next);
   }, []);
 
   const handleJumpToTime = (timecode: number) => {
