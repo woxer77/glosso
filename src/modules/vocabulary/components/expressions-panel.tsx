@@ -314,15 +314,18 @@ export function ExpressionsPanel({
 
                 return (
                   <DraggableCard key={item.id} item={item}>
-                    <ExpressionCard
-                      item={item}
-                      isExpanded={isCardOpen}
-                      onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
-                      onDelete={(id) => deleteMutation.mutate(id)}
-                      isDeleting={
-                        deleteMutation.isPending && deleteMutation.variables === item.id
-                      }
-                    />
+                    {(dragHandleProps) => (
+                      <ExpressionCard
+                        item={item}
+                        isExpanded={isCardOpen}
+                        onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
+                        onDelete={(id) => deleteMutation.mutate(id)}
+                        isDeleting={
+                          deleteMutation.isPending && deleteMutation.variables === item.id
+                        }
+                        dragHandleProps={dragHandleProps}
+                      />
+                    )}
                   </DraggableCard>
                 );
               })}

@@ -85,9 +85,9 @@ export function VocabularyDndContext({
     >
       {children}
 
-      <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
+      <DragOverlay zIndex={60} dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
         {activeItem ? (
-          <div className="rounded-xl border-2 border-brand bg-surface shadow-2xl p-3 max-w-sm pointer-events-none opacity-95 rotate-1 select-none">
+          <div className="rounded-xl border-2 border-brand bg-surface shadow-2xl p-3 max-w-sm pointer-events-none opacity-75 z-50 rotate-1 select-none">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="font-heading font-bold text-sm text-text truncate">

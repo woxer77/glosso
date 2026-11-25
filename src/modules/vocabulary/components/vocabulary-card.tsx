@@ -5,6 +5,7 @@ import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getCefrBadgeClass } from "../lib/cefr";
 import type { VocabularyItem } from "../types/vocabulary";
+import type { DragHandleAttributes } from "./dnd/draggable-card";
 import { VocabularyCardExamples } from "./vocabulary-card-examples";
 
 interface VocabularyCardProps {
@@ -14,6 +15,7 @@ interface VocabularyCardProps {
   onDelete: (id: string) => void;
   isDeleting?: boolean;
   variant: "word" | "expression";
+  dragHandleProps?: DragHandleAttributes;
 }
 
 export function VocabularyCard({
@@ -23,6 +25,7 @@ export function VocabularyCard({
   onDelete,
   isDeleting = false,
   variant,
+  dragHandleProps,
 }: VocabularyCardProps) {
   const isWord = variant === "word";
 
@@ -68,9 +71,17 @@ export function VocabularyCard({
       >
         <div className="flex items-start gap-2 flex-1 min-w-0">
           <div
-            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover/80 shrink-0"
-            title="Drag to reorder card"
+            ref={dragHandleProps?.ref}
+            {...(dragHandleProps?.attributes ?? {})}
+            {...(dragHandleProps?.listeners ?? {})}
+            style={{ touchAction: "none" }}
+            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover/80 cursor-grab active:cursor-grabbing shrink-0"
+            title="Drag to change mastery stage"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              dragHandleProps?.listeners?.onKeyDown?.(e);
+            }}
           >
             <GripVertical className="w-3.5 h-3.5" />
           </div>

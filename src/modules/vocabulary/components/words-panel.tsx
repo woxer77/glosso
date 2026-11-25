@@ -316,15 +316,18 @@ export function WordsPanel({
 
                 return (
                   <DraggableCard key={item.id} item={item}>
-                    <WordCard
-                      item={item}
-                      isExpanded={isCardOpen}
-                      onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
-                      onDelete={(id) => deleteMutation.mutate(id)}
-                      isDeleting={
-                        deleteMutation.isPending && deleteMutation.variables === item.id
-                      }
-                    />
+                    {(dragHandleProps) => (
+                      <WordCard
+                        item={item}
+                        isExpanded={isCardOpen}
+                        onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
+                        onDelete={(id) => deleteMutation.mutate(id)}
+                        isDeleting={
+                          deleteMutation.isPending && deleteMutation.variables === item.id
+                        }
+                        dragHandleProps={dragHandleProps}
+                      />
+                    )}
                   </DraggableCard>
                 );
               })}

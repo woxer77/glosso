@@ -124,12 +124,6 @@ export function useUpdateMasteryMutation() {
       }
       toast.error(getApiErrorMessage(error, "Failed to update mastery"));
     },
-    onSuccess: (data) => {
-      const label = data.type === "expression" ? "Expression" : "Word";
-      const masteryDisplay =
-        data.mastery.charAt(0).toUpperCase() + data.mastery.slice(1);
-      toast.success(`${label} "${data.text}" moved to ${masteryDisplay}`);
-    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
     },
