@@ -28,6 +28,11 @@ interface WorkspaceLayoutProps {
   onOpenHistory?: () => void;
   onOpenTranslate?: () => void;
   onOpenSettings?: () => void;
+  onAddVocabulary?: (item: {
+    text: string;
+    type: "word" | "expression";
+    contextSentence: string;
+  }) => void;
 }
 
 export function WorkspaceLayout({
@@ -42,6 +47,7 @@ export function WorkspaceLayout({
   onOpenHistory,
   onOpenTranslate,
   onOpenSettings,
+  onAddVocabulary,
 }: WorkspaceLayoutProps) {
   const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
   const [rightWidth, setRightWidth] = useState(DEFAULT_PANEL_WIDTH);
@@ -162,6 +168,7 @@ export function WorkspaceLayout({
                 lesson={currentLesson}
                 sentences={data?.sentences ?? []}
                 lastTimecode={data?.lastTimecode}
+                onAddVocabulary={onAddVocabulary}
               />
             ) : (
               <CenterPlaceholder isLoading={isLessonLoading} />

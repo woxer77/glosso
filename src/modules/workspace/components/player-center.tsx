@@ -36,6 +36,11 @@ export interface PlayerCenterProps {
   lesson: Lesson;
   sentences: Sentence[];
   lastTimecode?: number;
+  onAddVocabulary?: (item: {
+    text: string;
+    type: "word" | "expression";
+    contextSentence: string;
+  }) => void;
 }
 
 export function PlayerCenter({
@@ -43,6 +48,7 @@ export function PlayerCenter({
   lesson,
   sentences,
   lastTimecode = 0,
+  onAddVocabulary,
 }: PlayerCenterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [videoHeight, setVideoHeight] = useState(DEFAULT_VIDEO_HEIGHT);
@@ -233,6 +239,7 @@ export function PlayerCenter({
         sentences={sentences}
         onJumpToTime={handleJumpToTime}
         onDeleteSentence={handleDeleteSentence}
+        onAddVocabulary={onAddVocabulary}
         deletingSentenceId={deletingId}
       />
 

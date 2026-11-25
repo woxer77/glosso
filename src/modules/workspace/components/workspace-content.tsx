@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft } from "lucide-react";
-import { ExpressionsPanel, WordsPanel } from "@/modules/vocabulary";
+import { ExpressionsPanel, WordsPanel, useAddVocabularyMutation } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
@@ -19,6 +19,7 @@ export interface WorkspaceContentProps {
 
 export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) {
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
+  const { mutate: addVocabulary } = useAddVocabularyMutation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -51,6 +52,13 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
       timecode: lesson.id === lessonId ? data.lastTimecode : lesson.timecode,
     }));
   }, [data?.allLessons, data?.lastTimecode, lessonId]);
+
+  const handleAddVocabulary = useCallback(
+    (item: { text: string; type: "word" | "expression"; contextSentence: string }) => {
+      addVocabulary(item);
+    },
+    [addVocabulary]
+  );
 
   if (!isLoading && (error || !data)) {
     return (
@@ -90,6 +98,7 @@ export function WorkspaceContent({ courseId, lessonId }: WorkspaceContentProps) 
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        onAddVocabulary={handleAddVocabulary}
       />
       <HistoryDrawer
         isOpen={isHistoryOpen}
