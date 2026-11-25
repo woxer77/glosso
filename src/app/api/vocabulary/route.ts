@@ -11,6 +11,7 @@ const addVocabularySchema = z.object({
   translation: z.string().trim().optional(),
   ipa: z.string().trim().optional(),
   cefr: z.string().trim().optional(),
+  mastery: z.enum(["weak", "medium", "strong"]).optional(),
   contextSentence: z.string().trim().optional(),
   customApiKey: z.string().trim().optional(),
 });

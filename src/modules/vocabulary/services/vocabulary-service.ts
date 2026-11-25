@@ -15,6 +15,8 @@ import type {
   MasteryLevel,
 } from "../types/vocabulary";
 
+const VALID_MASTERY_LEVELS: readonly MasteryLevel[] = ["weak", "medium", "strong"];
+
 export async function getVocabulary(
   userId: string,
   filter?: VocabularyFilter
@@ -107,6 +109,14 @@ export async function addVocabularyItem(
 
   if (input.type !== "word" && input.type !== "expression") {
     throw new ValidationError("Invalid vocabulary type");
+  }
+
+  let resolvedMastery: MasteryLevel = "weak";
+  if (input.mastery !== undefined) {
+    if (!VALID_MASTERY_LEVELS.includes(input.mastery)) {
+      throw new ValidationError("Invalid mastery level");
+    }
+    resolvedMastery = input.mastery;
   }
 
   const existing = await prisma.vocabularyItem.findUnique({
@@ -219,7 +229,7 @@ export async function addVocabularyItem(
         // IPA is semantically meaningful only for single words per contracts
         ipa: input.type === "word" ? enrichedIpa : null,
         cefr: enrichedCefr,
-        mastery: "weak",
+        mastery: resolvedMastery,
         examples: {
           create: examplesToCreate.map((ex) => ({
             en: ex.en,
@@ -256,7 +266,7 @@ export async function updateMastery(
   if (!id || typeof id !== "string") {
     throw new ValidationError("Vocabulary item ID is required");
   }
-  if (!["weak", "medium", "strong"].includes(mastery)) {
+  if (!VALID_MASTERY_LEVELS.includes(mastery)) {
     throw new ValidationError("Invalid mastery level");
   }
 
@@ -332,7 +342,7 @@ export async function updateVocabularyItem(
   }
 
   if (data.mastery !== undefined) {
-    if (!["weak", "medium", "strong"].includes(data.mastery)) {
+    if (!VALID_MASTERY_LEVELS.includes(data.mastery)) {
       throw new ValidationError("Invalid mastery level");
     }
     updateData.mastery = data.mastery;

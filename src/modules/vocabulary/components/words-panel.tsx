@@ -63,18 +63,18 @@ export function WordsPanel() {
     translation?: string;
     contextSentence?: string;
     cefr?: string;
-    mastery: MasteryLevel;
+    mastery?: MasteryLevel;
   }) => {
-    await addMutation.mutateAsync({
+    const createdItem = await addMutation.mutateAsync({
       text: data.text,
       type: "word",
       translation: data.translation,
       contextSentence: data.contextSentence,
-      cefr: data.cefr,
-      mastery: data.mastery,
+      ...(data.cefr ? { cefr: data.cefr } : {}),
+      ...(data.mastery ? { mastery: data.mastery } : {}),
     });
     // Align active filter with newly added item stage for immediate visibility
-    setActiveFilter(data.mastery);
+    setActiveFilter(data.mastery ?? createdItem.mastery ?? "weak");
     setIsAddModalOpen(false);
   };
 

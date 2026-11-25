@@ -66,17 +66,17 @@ export function ExpressionsPanel() {
     text: string;
     translation?: string;
     contextSentence?: string;
-    mastery: MasteryLevel;
+    mastery?: MasteryLevel;
   }) => {
-    await addMutation.mutateAsync({
+    const createdItem = await addMutation.mutateAsync({
       text: data.text,
       type: "expression",
       translation: data.translation,
       contextSentence: data.contextSentence,
-      mastery: data.mastery,
+      ...(data.mastery ? { mastery: data.mastery } : {}),
     });
     // Align active filter with newly added item stage for immediate visibility
-    setActiveFilter(data.mastery);
+    setActiveFilter(data.mastery ?? createdItem.mastery ?? "weak");
     setIsAddModalOpen(false);
   };
 

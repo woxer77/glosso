@@ -36,6 +36,7 @@ export interface AddVocabularyInput {
   translation?: string;
   ipa?: string;
   cefr?: string;
+  mastery?: MasteryLevel;
   contextSentence?: string;
   customApiKey?: string;
 }

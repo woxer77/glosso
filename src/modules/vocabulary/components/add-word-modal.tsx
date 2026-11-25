@@ -2,11 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CEFR_LEVELS, getCefrBadgeClass } from "../lib/cefr";
 import type { MasteryLevel } from "../types/vocabulary";
+
+const MASTERY_OPTIONS: ReadonlyArray<{
+  value: MasteryLevel;
+  label: string;
+  activeClass: string;
+}> = [
+  {
+    value: "weak",
+    label: "Weak",
+    activeClass: "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]",
+  },
+  {
+    value: "medium",
+    label: "Medium",
+    activeClass: "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]",
+  },
+  {
+    value: "strong",
+    label: "Strong",
+    activeClass: "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]",
+  },
+];
 
 export interface AddWordModalProps {
   isOpen: boolean;
@@ -16,7 +38,7 @@ export interface AddWordModalProps {
     translation?: string;
     contextSentence?: string;
     cefr?: string;
-    mastery: MasteryLevel;
+    mastery?: MasteryLevel;
   }) => Promise<void> | void;
   isSubmitting?: boolean;
 }
@@ -30,8 +52,8 @@ export function AddWordModal({
   const [word, setWord] = useState("");
   const [translation, setTranslation] = useState("");
   const [example, setExample] = useState("");
-  const [cefr, setCefr] = useState<string>("B2");
-  const [mastery, setMastery] = useState<MasteryLevel>("weak");
+  const [cefr, setCefr] = useState<string | undefined>(undefined);
+  const [mastery, setMastery] = useState<MasteryLevel | undefined>(undefined);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -44,8 +66,8 @@ export function AddWordModal({
       setWord("");
       setTranslation("");
       setExample("");
-      setCefr("B2");
-      setMastery("weak");
+      setCefr(undefined);
+      setMastery(undefined);
     }
   }, [isOpen]);
 
@@ -63,7 +85,7 @@ export function AddWordModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isSubmitting, onClose]);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,12 +96,12 @@ export function AddWordModal({
       text: trimmedWord,
       translation: translation.trim() || undefined,
       contextSentence: example.trim() || undefined,
-      cefr,
-      mastery,
+      ...(cefr ? { cefr } : {}),
+      ...(mastery ? { mastery } : {}),
     });
   };
 
-  return createPortal(
+  const modalContent = (
     <div
       id="add-word-modal"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs select-none md:select-auto"
@@ -175,22 +197,27 @@ export function AddWordModal({
                 CEFR Difficulty Level
               </label>
               <div className="grid grid-cols-6 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
-                {CEFR_LEVELS.map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setCefr(lvl)}
-                    disabled={isSubmitting}
-                    className={cn(
-                      "py-2 px-1.5 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer disabled:opacity-50",
-                      cefr === lvl
-                        ? cn(getCefrBadgeClass(lvl), "scale-[1.03] shadow-xs")
-                        : "border-transparent text-text-muted hover:text-text hover:bg-surface-hover"
-                    )}
-                  >
-                    {lvl}
-                  </button>
-                ))}
+                {CEFR_LEVELS.map((lvl) => {
+                  const isSelected = cefr === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      data-cefr={lvl}
+                      aria-pressed={isSelected}
+                      onClick={() => setCefr((prev) => (prev === lvl ? undefined : lvl))}
+                      disabled={isSubmitting}
+                      className={cn(
+                        "py-2 px-1.5 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer disabled:opacity-50",
+                        isSelected
+                          ? cn(getCefrBadgeClass(lvl), "scale-[1.03] shadow-xs")
+                          : "border-transparent text-text-muted hover:text-text hover:bg-surface-hover"
+                      )}
+                    >
+                      {lvl}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -199,45 +226,29 @@ export function AddWordModal({
                 Proficiency Stage
               </label>
               <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
-                <button
-                  type="button"
-                  onClick={() => setMastery("weak")}
-                  disabled={isSubmitting}
-                  className={cn(
-                    "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
-                    mastery === "weak"
-                      ? "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]"
-                      : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                  )}
-                >
-                  Weak
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMastery("medium")}
-                  disabled={isSubmitting}
-                  className={cn(
-                    "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
-                    mastery === "medium"
-                      ? "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]"
-                      : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                  )}
-                >
-                  Medium
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMastery("strong")}
-                  disabled={isSubmitting}
-                  className={cn(
-                    "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
-                    mastery === "strong"
-                      ? "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]"
-                      : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                  )}
-                >
-                  Strong
-                </button>
+                {MASTERY_OPTIONS.map((option) => {
+                  const isSelected = mastery === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      data-mastery={option.value}
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        setMastery((prev) => (prev === option.value ? undefined : option.value))
+                      }
+                      disabled={isSubmitting}
+                      className={cn(
+                        "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
+                        isSelected
+                          ? option.activeClass
+                          : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -262,7 +273,14 @@ export function AddWordModal({
           </div>
         </form>
       </div>
-    </div>,
-    document.body
+    </div>
   );
+
+  if (typeof document === "undefined") {
+    return modalContent;
+  }
+
+  if (!mounted) return null;
+
+  return createPortal(modalContent, document.body);
 }

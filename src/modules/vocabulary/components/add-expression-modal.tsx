@@ -2,10 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MasteryLevel } from "../types/vocabulary";
+
+const MASTERY_OPTIONS: ReadonlyArray<{
+  value: MasteryLevel;
+  label: string;
+  activeClass: string;
+}> = [
+  {
+    value: "weak",
+    label: "Weak",
+    activeClass: "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]",
+  },
+  {
+    value: "medium",
+    label: "Medium",
+    activeClass: "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]",
+  },
+  {
+    value: "strong",
+    label: "Strong",
+    activeClass: "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]",
+  },
+];
 
 export interface AddExpressionModalProps {
   isOpen: boolean;
@@ -14,7 +36,7 @@ export interface AddExpressionModalProps {
     text: string;
     translation?: string;
     contextSentence?: string;
-    mastery: MasteryLevel;
+    mastery?: MasteryLevel;
   }) => Promise<void> | void;
   isSubmitting?: boolean;
 }
@@ -28,7 +50,7 @@ export function AddExpressionModal({
   const [phrase, setPhrase] = useState("");
   const [translation, setTranslation] = useState("");
   const [example, setExample] = useState("");
-  const [mastery, setMastery] = useState<MasteryLevel>("weak");
+  const [mastery, setMastery] = useState<MasteryLevel | undefined>(undefined);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -41,7 +63,7 @@ export function AddExpressionModal({
       setPhrase("");
       setTranslation("");
       setExample("");
-      setMastery("weak");
+      setMastery(undefined);
     }
   }, [isOpen]);
 
@@ -59,7 +81,7 @@ export function AddExpressionModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isSubmitting, onClose]);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,11 +92,11 @@ export function AddExpressionModal({
       text: trimmedPhrase,
       translation: translation.trim() || undefined,
       contextSentence: example.trim() || undefined,
-      mastery,
+      ...(mastery ? { mastery } : {}),
     });
   };
 
-  return createPortal(
+  const modalContent = (
     <div
       id="add-expression-modal"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs select-none md:select-auto"
@@ -169,42 +191,29 @@ export function AddExpressionModal({
               Proficiency Stage
             </label>
             <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
-              <button
-                type="button"
-                onClick={() => setMastery("weak")}
-                className={cn(
-                  "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer",
-                  mastery === "weak"
-                    ? "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]"
-                    : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                )}
-              >
-                Weak
-              </button>
-              <button
-                type="button"
-                onClick={() => setMastery("medium")}
-                className={cn(
-                  "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer",
-                  mastery === "medium"
-                    ? "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]"
-                    : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                )}
-              >
-                Medium
-              </button>
-              <button
-                type="button"
-                onClick={() => setMastery("strong")}
-                className={cn(
-                  "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer",
-                  mastery === "strong"
-                    ? "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]"
-                    : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                )}
-              >
-                Strong
-              </button>
+              {MASTERY_OPTIONS.map((option) => {
+                const isSelected = mastery === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    data-mastery={option.value}
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      setMastery((prev) => (prev === option.value ? undefined : option.value))
+                    }
+                    disabled={isSubmitting}
+                    className={cn(
+                      "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
+                      isSelected
+                        ? option.activeClass
+                        : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -228,7 +237,14 @@ export function AddExpressionModal({
           </div>
         </form>
       </div>
-    </div>,
-    document.body
+    </div>
   );
+
+  if (typeof document === "undefined") {
+    return modalContent;
+  }
+
+  if (!mounted) return null;
+
+  return createPortal(modalContent, document.body);
 }

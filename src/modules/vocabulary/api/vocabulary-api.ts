@@ -26,21 +26,13 @@ export async function fetchVocabularyApi(
 }
 
 export async function addVocabularyApi(
-  input: AddVocabularyInput & { mastery?: MasteryLevel }
+  input: AddVocabularyInput
 ): Promise<VocabularyItem> {
-  const { mastery, ...postPayload } = input;
   const response = await apiClient.post<{ item?: VocabularyItem } & VocabularyItem>(
     "/api/vocabulary",
-    postPayload
+    input
   );
-  const createdItem = response.data.item || response.data;
-
-  // Elevate proficiency stage when user specifies non-weak level during manual entry
-  if (mastery && mastery !== "weak" && createdItem?.id) {
-    return updateMasteryApi(createdItem.id, mastery);
-  }
-
-  return createdItem;
+  return response.data.item || response.data;
 }
 
 export async function updateMasteryApi(
@@ -69,8 +61,7 @@ export function useAddVocabularyMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: AddVocabularyInput & { mastery?: MasteryLevel }) =>
-      addVocabularyApi(input),
+    mutationFn: (input: AddVocabularyInput) => addVocabularyApi(input),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
       const label = data.type === "expression" ? "Expression" : "Word";
