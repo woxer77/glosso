@@ -2,6 +2,7 @@
 
 import type { UserCourseCardData } from "../types/dashboard";
 import { CourseCard } from "./course-card";
+import { CourseCardSkeleton } from "./course-card-skeleton";
 import { EmptyState } from "./empty-state";
 
 interface PlaylistsGridProps {
@@ -29,12 +30,13 @@ export function PlaylistsGrid({
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+            aria-busy="true"
+            aria-label="Loading courses"
+          >
             {[1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl border border-border bg-surface aspect-video animate-pulse"
-              />
+              <CourseCardSkeleton key={idx} />
             ))}
           </div>
         ) : courses.length === 0 ? (

@@ -80,7 +80,7 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
             </span>
           </div>
 
-          <h3 className="font-heading font-bold text-base text-text group-hover:text-brand transition-colors line-clamp-1">
+          <h3 className="font-heading font-bold text-base text-text group-hover:text-brand transition-colors line-clamp-1 break-all">
             {course.title}
           </h3>
         </div>
