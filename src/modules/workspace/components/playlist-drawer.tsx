@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Check, Play, Search, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "../lib/format";
@@ -22,6 +23,317 @@ export interface PlaylistDrawerProps {
   courseTitle?: string;
   currentLessonId?: string;
   lessons: PlaylistLessonItem[];
+}
+
+interface DecoratedPlaylistLesson extends PlaylistLessonItem {
+  isCurrent: boolean;
+  computedStatus: "done" | "in-progress" | "upcoming";
+  progressPercent: number;
+  displayTimecode: number;
+}
+
+const PLAYLIST_ROW_ESTIMATE_PX = 76;
+const PLAYLIST_VIRTUAL_OVERSCAN = 8;
+const PLAYLIST_INITIAL_RECT = { width: 480, height: 600 };
+
+export function decoratePlaylistLessons(
+  lessons: PlaylistLessonItem[],
+  currentLessonId?: string
+): DecoratedPlaylistLesson[] {
+  return lessons.map((lesson) => {
+    const isCurrent = lesson.id === currentLessonId;
+
+    let status: "done" | "in-progress" | "upcoming" = "upcoming";
+    let progressPercent = 0;
+    let displayTimecode = 0;
+
+    if (Boolean(lesson.isCompleted)) {
+      status = "done";
+      progressPercent = 100;
+      displayTimecode = lesson.duration;
+    } else if (isCurrent || (lesson.timecode && lesson.timecode > 0)) {
+      status = "in-progress";
+      displayTimecode = lesson.timecode ?? 0;
+      progressPercent =
+        lesson.duration > 0
+          ? Math.min(100, Math.round((displayTimecode / lesson.duration) * 100))
+          : 0;
+    }
+
+    return {
+      ...lesson,
+      isCurrent,
+      computedStatus: status,
+      progressPercent,
+      displayTimecode,
+    };
+  });
+}
+
+export function filterPlaylistLessons(
+  decoratedLessons: DecoratedPlaylistLesson[],
+  searchQuery: string,
+  activeFilter: PlaylistFilterType
+): DecoratedPlaylistLesson[] {
+  const query = searchQuery.trim().toLowerCase();
+
+  return decoratedLessons.filter((lesson) => {
+    if (query) {
+      const matchesTitle = lesson.title.toLowerCase().includes(query);
+      const matchesNumber = String(lesson.lessonNumber).includes(query);
+      if (!matchesTitle && !matchesNumber) {
+        return false;
+      }
+    }
+
+    if (activeFilter === "done") {
+      return lesson.computedStatus === "done";
+    }
+    if (activeFilter === "in-progress") {
+      return lesson.computedStatus === "in-progress";
+    }
+
+    return true;
+  });
+}
+
+function PlaylistLessonRow({
+  lesson,
+  onOpenLesson,
+}: {
+  lesson: DecoratedPlaylistLesson;
+  onOpenLesson: (lessonId: string) => void;
+}) {
+  const lessonNumStr = String(lesson.lessonNumber).padStart(3, "0");
+  const isDone = lesson.computedStatus === "done";
+  const isCurrent = lesson.isCurrent;
+
+  return (
+    <div
+      data-lesson-num={lesson.lessonNumber}
+      data-status={
+        isCurrent
+          ? "active"
+          : isDone
+          ? "done"
+          : lesson.computedStatus === "in-progress"
+          ? "in-progress"
+          : "upcoming"
+      }
+      data-title={lesson.title}
+      onClick={() => onOpenLesson(lesson.id)}
+      className={cn(
+        "playlist-lesson-card console-row p-2 sm:px-2.5 sm:py-2 rounded-lg flex items-center justify-between gap-3 transition-colors cursor-pointer group border-b border-border/40",
+        isCurrent
+          ? "bg-surface-subtle/80 border border-brand/40 hover:bg-surface-hover shadow-xs"
+          : "hover:bg-surface-hover"
+      )}
+    >
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        {/* Index pill */}
+        <span
+          className={cn(
+            "px-1.5 py-0.5 rounded text-[10px] font-mono font-bold transition-colors shrink-0",
+            isCurrent
+              ? "bg-brand/15 text-brand border border-brand/40"
+              : isDone
+              ? "bg-surface-subtle border border-border/80 text-text-dim group-hover:text-status-strong group-hover:border-status-strong/40"
+              : "bg-surface-subtle border border-border/80 text-text-dim group-hover:text-brand group-hover:border-brand/40"
+          )}
+        >
+          {lessonNumStr}
+        </span>
+
+        {/* Micro Thumbnail */}
+        <div
+          className={cn(
+            "relative w-16 sm:w-20 rounded overflow-hidden bg-surface-subtle shrink-0 aspect-video",
+            isCurrent ? "border border-brand/50" : "border border-border/60"
+          )}
+        >
+          {lesson.thumbnailUrl ? (
+            <img
+              src={lesson.thumbnailUrl}
+              alt={lesson.title}
+              width={80}
+              height={45}
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-surface-subtle text-text-muted">
+              <Video className="w-4 h-4" />
+            </div>
+          )}
+          <span className="absolute bottom-0.5 right-0.5 px-0.5 rounded text-[8px] font-mono bg-black/90 text-white">
+            {formatDuration(lesson.duration)}
+          </span>
+        </div>
+
+        {/* Text column */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h4
+              className={cn(
+                "font-heading text-xs sm:text-sm truncate",
+                isCurrent ? "font-semibold text-brand" : "font-medium text-text"
+              )}
+            >
+              {lesson.title}
+            </h4>
+            {isDone && (
+              <span
+                className="inline-flex items-center text-status-strong shrink-0"
+                title="Completed"
+              >
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              </span>
+            )}
+          </div>
+
+          {/* Inline precision progress track */}
+          <div className="w-full flex items-center gap-2 mt-1">
+            <div className="h-1 flex-1 rounded-full bg-surface-subtle border border-border/40 overflow-hidden">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-all",
+                  isDone
+                    ? "bg-status-strong"
+                    : isCurrent || lesson.progressPercent > 0
+                    ? "bg-brand"
+                    : "bg-border/60"
+                )}
+                style={{ width: `${lesson.progressPercent}%` }}
+              />
+            </div>
+            <span
+              className={cn(
+                "text-[10px] font-mono",
+                isDone
+                  ? "text-status-strong font-semibold"
+                  : isCurrent || lesson.progressPercent > 0
+                  ? "text-brand font-semibold"
+                  : "text-text-dim"
+              )}
+            >
+              {lesson.progressPercent}%
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5 font-mono">
+            {isDone || lesson.displayTimecode > 0 ? (
+              <span>
+                {formatDuration(lesson.displayTimecode)} /{" "}
+                {formatDuration(lesson.duration)}
+              </span>
+            ) : (
+              <span>{formatDuration(lesson.duration)}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Action Button */}
+      <div className="shrink-0 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenLesson(lesson.id);
+          }}
+          className={cn(
+            "btn-open-lesson w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer shadow-xs",
+            isCurrent
+              ? "border border-brand bg-brand text-brand-fg"
+              : isDone
+              ? "border border-border/80 bg-surface-subtle text-text hover:border-status-strong hover:text-status-strong hover:bg-surface"
+              : "border border-border/80 bg-surface-subtle text-text hover:border-brand hover:text-brand hover:bg-surface"
+          )}
+          title={`Open ${lesson.title}`}
+        >
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span className="sr-only">Open</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VirtualizedPlaylistList({
+  lessons,
+  filterKey,
+  onOpenLesson,
+}: {
+  lessons: DecoratedPlaylistLesson[];
+  filterKey: string;
+  onOpenLesson: (lessonId: string) => void;
+}) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const rowVirtualizer = useVirtualizer({
+    count: lessons.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => PLAYLIST_ROW_ESTIMATE_PX,
+    overscan: PLAYLIST_VIRTUAL_OVERSCAN,
+    initialRect: PLAYLIST_INITIAL_RECT,
+    getItemKey: (index) => lessons[index]?.id ?? index,
+  });
+
+  // Reset scroll offset when search query or status tab changes to avoid landing past filtered results
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [filterKey]);
+
+  const virtualItems = rowVirtualizer.getVirtualItems();
+
+  return (
+    <div
+      ref={scrollContainerRef}
+      className="flex-1 overflow-y-auto overscroll-contain p-2"
+      id="playlist-drawer-lessons-list"
+    >
+      {lessons.length === 0 ? (
+        <div
+          id="playlist-drawer-empty-notice"
+          className="text-center py-12 px-4 space-y-1"
+        >
+          <p className="font-semibold text-xs text-text">
+            No tracks matching filter
+          </p>
+          <p className="text-[11px] text-text-muted">
+            Try adjusting your search query or switching active tab.
+          </p>
+        </div>
+      ) : (
+        <div
+          className="relative w-full"
+          style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+        >
+          {virtualItems.map((virtualItem) => {
+            const lesson = lessons[virtualItem.index];
+            if (!lesson) return null;
+
+            return (
+              <div
+                key={virtualItem.key}
+                data-index={virtualItem.index}
+                ref={rowVirtualizer.measureElement}
+                className="absolute top-0 left-0 w-full"
+                style={{ transform: `translateY(${virtualItem.start}px)` }}
+              >
+                <PlaylistLessonRow
+                  lesson={lesson}
+                  onOpenLesson={onOpenLesson}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function PlaylistDrawer({
@@ -50,77 +362,16 @@ export function PlaylistDrawer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  const currentLesson = lessons.find((l) => l.id === currentLessonId);
-  const currentNumber = currentLesson?.lessonNumber ?? 1;
-
-  // Compute status and progress for each lesson
-  const decoratedLessons = useMemo(() => {
-    return lessons.map((lesson) => {
-      const isCurrent = lesson.id === currentLessonId;
-
-      let status: "done" | "in-progress" | "upcoming" = "upcoming";
-      let progressPercent = 0;
-      let displayTimecode = 0;
-
-      if (lesson.isCompleted || lesson.lessonNumber < currentNumber) {
-        status = "done";
-        progressPercent = 100;
-        displayTimecode = lesson.duration;
-      } else if (isCurrent) {
-        status = "in-progress";
-        displayTimecode = lesson.timecode ?? 0;
-        progressPercent =
-          lesson.duration > 0
-            ? Math.min(100, Math.round((displayTimecode / lesson.duration) * 100))
-            : 0;
-      } else if (lesson.timecode && lesson.timecode > 0) {
-        status = "in-progress";
-        displayTimecode = lesson.timecode;
-        progressPercent =
-          lesson.duration > 0
-            ? Math.min(100, Math.round((displayTimecode / lesson.duration) * 100))
-            : 0;
-      } else {
-        status = "upcoming";
-        progressPercent = 0;
-        displayTimecode = 0;
-      }
-
-      return {
-        ...lesson,
-        isCurrent,
-        computedStatus: status,
-        progressPercent,
-        displayTimecode,
-      };
-    });
-  }, [lessons, currentLessonId, currentNumber]);
+  const decoratedLessons = useMemo(
+    () => decoratePlaylistLessons(lessons, currentLessonId),
+    [lessons, currentLessonId]
+  );
 
   // Filter lessons by search query and active tab
-  const filteredLessons = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return decoratedLessons.filter((lesson) => {
-      // Search match
-      if (query) {
-        const matchesTitle = lesson.title.toLowerCase().includes(query);
-        const matchesNumber = String(lesson.lessonNumber).includes(query);
-        if (!matchesTitle && !matchesNumber) {
-          return false;
-        }
-      }
-
-      // Tab filter
-      if (activeFilter === "done") {
-        return lesson.computedStatus === "done";
-      }
-      if (activeFilter === "in-progress") {
-        return lesson.computedStatus === "in-progress";
-      }
-
-      return true;
-    });
-  }, [decoratedLessons, searchQuery, activeFilter]);
+  const filteredLessons = useMemo(
+    () => filterPlaylistLessons(decoratedLessons, searchQuery, activeFilter),
+    [decoratedLessons, searchQuery, activeFilter]
+  );
 
   const handleOpenLesson = (lessonId: string) => {
     onClose();
@@ -260,183 +511,14 @@ export function PlaylistDrawer({
           </div>
         </div>
 
-        {/* High-Density Unified Row List */}
-        <div
-          className="flex-1 overflow-y-auto divide-y divide-border/40 p-2"
-          id="playlist-drawer-lessons-list"
-        >
-          {filteredLessons.length === 0 ? (
-            <div
-              id="playlist-drawer-empty-notice"
-              className="text-center py-12 px-4 space-y-1"
-            >
-              <p className="font-semibold text-xs text-text">
-                No tracks matching filter
-              </p>
-              <p className="text-[11px] text-text-muted">
-                Try adjusting your search query or switching active tab.
-              </p>
-            </div>
-          ) : (
-            filteredLessons.map((lesson) => {
-              const lessonNumStr = String(lesson.lessonNumber).padStart(3, "0");
-              const isDone = lesson.computedStatus === "done";
-              const isCurrent = lesson.isCurrent;
-
-              return (
-                <div
-                  key={lesson.id}
-                  data-lesson-num={lesson.lessonNumber}
-                  data-status={
-                    isCurrent
-                      ? "active"
-                      : isDone
-                      ? "done"
-                      : lesson.computedStatus === "in-progress"
-                      ? "in-progress"
-                      : "upcoming"
-                  }
-                  data-title={lesson.title}
-                  onClick={() => handleOpenLesson(lesson.id)}
-                  className={cn(
-                    "playlist-lesson-card console-row p-2 sm:px-2.5 sm:py-2 rounded-lg flex items-center justify-between gap-3 transition-all cursor-pointer group",
-                    isCurrent
-                      ? "bg-surface-subtle/80 border border-brand/40 hover:bg-surface-hover shadow-xs"
-                      : "hover:bg-surface-hover"
-                  )}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    {/* Index pill */}
-                    <span
-                      className={cn(
-                        "px-1.5 py-0.5 rounded text-[10px] font-mono font-bold transition-colors shrink-0",
-                        isCurrent
-                          ? "bg-brand/15 text-brand border border-brand/40"
-                          : isDone
-                          ? "bg-surface-subtle border border-border/80 text-text-dim group-hover:text-status-strong group-hover:border-status-strong/40"
-                          : "bg-surface-subtle border border-border/80 text-text-dim group-hover:text-brand group-hover:border-brand/40"
-                      )}
-                    >
-                      {lessonNumStr}
-                    </span>
-
-                    {/* Micro Thumbnail */}
-                    <div
-                      className={cn(
-                        "relative w-16 sm:w-20 rounded overflow-hidden bg-surface-subtle shrink-0 aspect-video",
-                        isCurrent
-                          ? "border border-brand/50"
-                          : "border border-border/60"
-                      )}
-                    >
-                      {lesson.thumbnailUrl ? (
-                        <img
-                          src={lesson.thumbnailUrl}
-                          alt={lesson.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-surface-subtle text-text-muted">
-                          <Video className="w-4 h-4" />
-                        </div>
-                      )}
-                      <span className="absolute bottom-0.5 right-0.5 px-0.5 rounded text-[8px] font-mono bg-black/90 text-white">
-                        {formatDuration(lesson.duration)}
-                      </span>
-                    </div>
-
-                    {/* Text column */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <h4
-                          className={cn(
-                            "font-heading text-xs sm:text-sm truncate",
-                            isCurrent
-                              ? "font-semibold text-brand"
-                              : "font-medium text-text"
-                          )}
-                        >
-                          {lesson.title}
-                        </h4>
-                        {isDone && (
-                          <span
-                            className="inline-flex items-center text-status-strong shrink-0"
-                            title="Completed"
-                          >
-                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Inline precision progress track */}
-                      <div className="w-full flex items-center gap-2 mt-1">
-                        <div className="h-1 flex-1 rounded-full bg-surface-subtle border border-border/40 overflow-hidden">
-                          <div
-                            className={cn(
-                              "h-full rounded-full transition-all",
-                              isDone
-                                ? "bg-status-strong"
-                                : isCurrent || lesson.progressPercent > 0
-                                ? "bg-brand"
-                                : "bg-border/60"
-                            )}
-                            style={{ width: `${lesson.progressPercent}%` }}
-                          />
-                        </div>
-                        <span
-                          className={cn(
-                            "text-[10px] font-mono",
-                            isDone
-                              ? "text-status-strong font-semibold"
-                              : isCurrent || lesson.progressPercent > 0
-                              ? "text-brand font-semibold"
-                              : "text-text-dim"
-                          )}
-                        >
-                          {lesson.progressPercent}%
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5 font-mono">
-                        {isDone || lesson.displayTimecode > 0 ? (
-                          <span>
-                            {formatDuration(lesson.displayTimecode)} /{" "}
-                            {formatDuration(lesson.duration)}
-                          </span>
-                        ) : (
-                          <span>{formatDuration(lesson.duration)}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Button */}
-                  <div className="shrink-0 flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenLesson(lesson.id);
-                      }}
-                      className={cn(
-                        "btn-open-lesson w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer shadow-xs",
-                        isCurrent
-                          ? "border border-brand bg-brand text-brand-fg"
-                          : isDone
-                          ? "border border-border/80 bg-surface-subtle text-text hover:border-status-strong hover:text-status-strong hover:bg-surface"
-                          : "border border-border/80 bg-surface-subtle text-text hover:border-brand hover:text-brand hover:bg-surface"
-                      )}
-                      title={`Open ${lesson.title}`}
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span className="sr-only">Open</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+        {/* High-Density Unified Row List (mounted only when drawer is open) */}
+        {isOpen ? (
+          <VirtualizedPlaylistList
+            lessons={filteredLessons}
+            filterKey={`${activeFilter}:${searchQuery}`}
+            onOpenLesson={handleOpenLesson}
+          />
+        ) : null}
       </div>
     </div>
   );
