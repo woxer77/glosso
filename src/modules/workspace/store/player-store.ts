@@ -4,6 +4,34 @@ import type { YouTubePlayerInstance, PlayerStore } from "../types/player";
 
 export type { YouTubePlayerInstance, PlayerStore };
 
+function clampVolume(volume: number): number {
+  return Math.max(0, Math.min(100, volume));
+}
+
+function resolvePlayerVolume(
+  player: YouTubePlayerInstance | null,
+  fallbackVolume: number
+): number {
+  if (player && typeof player.getVolume === "function") {
+    try {
+      const liveVolume = player.getVolume();
+      if (typeof liveVolume === "number" && Number.isFinite(liveVolume)) {
+        return clampVolume(liveVolume);
+      }
+    } catch {
+      return clampVolume(fallbackVolume);
+    }
+  }
+  return clampVolume(fallbackVolume);
+}
+
+export function stepPlayerVolume(delta: number): number {
+  const { player, volume, setVolume } = usePlayerStore.getState();
+  const nextVolume = clampVolume(resolvePlayerVolume(player, volume) + delta);
+  setVolume(nextVolume);
+  return nextVolume;
+}
+
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
   player: null,
   isPlaying: false,
@@ -20,7 +48,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       return;
     }
     const duration = typeof player.getDuration === "function" ? player.getDuration() : 0;
-    const volume = typeof player.getVolume === "function" ? player.getVolume() : 100;
+    const volume = resolvePlayerVolume(player, 100);
     const isMuted = typeof player.isMuted === "function" ? player.isMuted() : false;
     set({ player, isReady: true, duration, volume, isMuted });
   },
@@ -31,15 +59,19 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   setDuration: (duration) => set({ duration }),
 
   setVolume: (volume) => {
-    const { player } = get();
+    const clamped = clampVolume(volume);
+    const { player, isMuted } = get();
     if (player && typeof player.setVolume === "function") {
-      player.setVolume(volume);
-      if (volume > 0 && get().isMuted) {
-        player.unMute();
+      player.setVolume(clamped);
+      const playerMuted = typeof player.isMuted === "function" ? player.isMuted() : isMuted;
+      if (clamped > 0 && (isMuted || playerMuted)) {
+        if (typeof player.unMute === "function") {
+          player.unMute();
+        }
         set({ isMuted: false });
       }
     }
-    set({ volume });
+    set({ volume: clamped });
   },
 
   setVideoHeight: (videoHeight) => set({ videoHeight }),

@@ -18,7 +18,7 @@ import {
   isCtrlAltKeyHotkey,
   isCtrlSpaceHotkey,
 } from "../constants/hotkeys";
-import { usePlayerStore } from "../store/player-store";
+import { stepPlayerVolume, usePlayerStore } from "../store/player-store";
 import { HistoryDrawer } from "./history-drawer";
 import { PlaylistDrawer } from "./playlist-drawer";
 import { WorkspaceLayout } from "./workspace-layout";
@@ -79,15 +79,13 @@ export function WorkspaceContent({
 
       if (isCtrlAltKeyHotkey(e, "ArrowUp")) {
         e.preventDefault();
-        const { volume, setVolume } = usePlayerStore.getState();
-        setVolume(Math.min(100, volume + VOLUME_HOTKEY_STEP));
+        stepPlayerVolume(VOLUME_HOTKEY_STEP);
         return;
       }
 
       if (isCtrlAltKeyHotkey(e, "ArrowDown")) {
         e.preventDefault();
-        const { volume, setVolume } = usePlayerStore.getState();
-        setVolume(Math.max(0, volume - VOLUME_HOTKEY_STEP));
+        stepPlayerVolume(-VOLUME_HOTKEY_STEP);
         return;
       }
 

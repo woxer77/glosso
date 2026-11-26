@@ -283,14 +283,17 @@ function VirtualizedPlaylistList({
     getItemKey: (index) => lessons[index]?.id ?? index,
   });
 
-  // Scroll to active lesson when the drawer opens and mounts the virtualized list
+  // Scroll to active lesson after layout measurement when the drawer opens
   useEffect(() => {
     if (hasScrolledOnMountRef.current || !currentLessonId) return;
     const activeIndex = lessons.findIndex((lesson) => lesson.id === currentLessonId);
-    if (activeIndex >= 0) {
+    if (activeIndex < 0) return;
+
+    const frameId = requestAnimationFrame(() => {
       hasScrolledOnMountRef.current = true;
       rowVirtualizer.scrollToIndex(activeIndex, { align: "center" });
-    }
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [currentLessonId, lessons, rowVirtualizer]);
 
   // Reset scroll offset when search query or status tab changes to avoid landing past filtered results
@@ -363,6 +366,14 @@ export function PlaylistDrawer({
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<PlaylistFilterType>("all");
+
+  // Reset transient search and filter state whenever the drawer closes
+  useEffect(() => {
+    if (!isOpen) {
+      setSearchQuery("");
+      setActiveFilter("all");
+    }
+  }, [isOpen]);
 
   // Close on Escape key press
   useEffect(() => {
