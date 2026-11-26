@@ -52,16 +52,16 @@ export function WordPopover({
     setMounted(true);
   }, []);
 
-  // Update layout coordinates whenever the target bounding box changes
+  // Update layout coordinates whenever the popover opens, mounts, or target bounding box changes
   useLayoutEffect(() => {
-    if (!targetRect || !popoverRef.current) return;
+    if (!isOpen || !mounted || !targetRect || !popoverRef.current) return;
 
     const width = popoverRef.current.offsetWidth || POPOVER_WIDTH_PX;
     const height = popoverRef.current.offsetHeight || ESTIMATED_HEIGHT_PX;
     const nextCoords = calculatePopoverPosition(targetRect, width, height);
 
     setCoords(nextCoords);
-  }, [targetRect]);
+  }, [targetRect, mounted, isOpen]);
 
   // Handle external clicks and hotkeys
   useEffect(() => {
