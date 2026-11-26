@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { ChevronDown, Globe, LogOut, Moon, Settings, Sun } from "lucide-react";
+import { ChevronDown, ChevronRight, Globe, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { InterfaceLanguageMenu, useTranslation } from "@/modules/i18n";
 
 interface StudioProfileMenuProps {
   userEmail?: string;
@@ -18,8 +19,10 @@ export function StudioProfileMenu({
 }: StudioProfileMenuProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { lang, setLang, t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [menuView, setMenuView] = useState<"main" | "languages">("main");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export function StudioProfileMenu({
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setMenuView("main");
       }
     }
 
@@ -59,7 +63,13 @@ export function StudioProfileMenu({
       <button
         type="button"
         id="profile-menu-btn"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() =>
+          setIsOpen((prev) => {
+            const next = !prev;
+            if (!next) setMenuView("main");
+            return next;
+          })
+        }
         className="flex items-center gap-1.5 p-1 rounded-xl border border-border hover:border-brand/40 bg-surface hover:bg-surface-hover transition-all cursor-pointer focus:outline-none"
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -82,88 +92,114 @@ export function StudioProfileMenu({
           role="menu"
           aria-orientation="vertical"
         >
-          <div className="px-3.5 py-2.5 border-b border-border/80 mb-1 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand font-bold text-xs flex items-center justify-center shrink-0">
-              {initial}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-text truncate">
-                {userEmail || "Signed in user"}
-              </p>
-            </div>
-          </div>
-
-          <div className="px-1.5 space-y-0.5">
-            <button
-              type="button"
-              id="profile-settings-btn"
-              onClick={() => {
-                setIsOpen(false);
-                onOpenSettings?.();
+          {menuView === "languages" ? (
+            <InterfaceLanguageMenu
+              activeLang={lang}
+              onSelect={(code) => {
+                setLang(code);
+                setMenuView("main");
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
-            >
-              <Settings className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
-              <span className="font-medium">Settings</span>
-            </button>
-
-            <button
-              type="button"
-              id="profile-language-btn"
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
-              aria-label="Select Interface Language"
-            >
-              <div className="flex items-center gap-2.5">
-                <Globe className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
-                <span className="font-medium">Interface Language</span>
+              onBack={() => setMenuView("main")}
+            />
+          ) : (
+            <div id="profile-main-view" className="transition-opacity duration-150">
+              <div className="px-3.5 py-2.5 border-b border-border/80 mb-1 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand font-bold text-xs flex items-center justify-center shrink-0">
+                  {initial}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-text truncate">
+                    {userEmail || t("profile.signedInUser")}
+                  </p>
+                </div>
               </div>
-              <span className="text-[10px] font-mono text-text-dim uppercase">EN</span>
-            </button>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
-              aria-label="Toggle Dark Theme"
-            >
-              <div className="flex items-center gap-2.5">
-                {isDark ? (
-                  <Moon className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
-                ) : (
-                  <Sun className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
-                )}
-                <span className="font-medium">Dark Theme</span>
+              <div className="px-1.5 space-y-0.5">
+                <button
+                  type="button"
+                  id="profile-settings-btn"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setMenuView("main");
+                    onOpenSettings?.();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                >
+                  <Settings className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                  <span className="font-medium">{t("profile.settings")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="profile-language-btn"
+                  onClick={() => setMenuView("languages")}
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                  aria-label={t("profile.interfaceLanguage")}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Globe className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                    <span className="font-medium">{t("profile.interfaceLanguage")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      id="current-interface-lang-badge"
+                      className="text-[10px] font-mono text-text-dim uppercase"
+                    >
+                      {lang.toUpperCase()}
+                    </span>
+                    <ChevronRight
+                      id="profile-lang-chevron"
+                      className="w-3.5 h-3.5 text-text-dim group-hover:text-text transition-transform"
+                    />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                  aria-label={t("profile.darkTheme")}
+                >
+                  <div className="flex items-center gap-2.5">
+                    {isDark ? (
+                      <Moon className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                    ) : (
+                      <Sun className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                    )}
+                    <span className="font-medium">{t("profile.darkTheme")}</span>
+                  </div>
+                  <div
+                    className={cn(
+                      "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ease-in-out p-0.5",
+                      isDark ? "bg-brand" : "bg-border"
+                    )}
+                    role="switch"
+                    aria-checked={isDark}
+                  >
+                    <span
+                      className={cn(
+                        "pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ease-in-out",
+                        isDark ? "translate-x-4" : "translate-x-0"
+                      )}
+                    />
+                  </div>
+                </button>
               </div>
-              <div
-                className={cn(
-                  "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ease-in-out p-0.5",
-                  isDark ? "bg-brand" : "bg-border"
-                )}
-                role="switch"
-                aria-checked={isDark}
-              >
-                <span
-                  className={cn(
-                    "pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ease-in-out",
-                    isDark ? "translate-x-4" : "translate-x-0"
-                  )}
-                />
+
+              <div className="border-t border-border/80 my-1.5 mx-2" />
+
+              <div className="px-1.5 space-y-0.5">
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-status-weak hover:bg-status-weak/10 transition-colors font-medium cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4 text-status-weak" />
+                  <span>{t("profile.signOut")}</span>
+                </button>
               </div>
-            </button>
-          </div>
-
-          <div className="border-t border-border/80 my-1.5 mx-2" />
-
-          <div className="px-1.5 space-y-0.5">
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-status-weak hover:bg-status-weak/10 transition-colors font-medium cursor-pointer"
-            >
-              <LogOut className="w-4 h-4 text-status-weak" />
-              <span>Sign Out</span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>
