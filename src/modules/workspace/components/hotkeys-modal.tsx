@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Keyboard, X } from "lucide-react";
+import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { WORKSPACE_HOTKEYS } from "../constants/hotkeys";
 
 export interface HotkeysModalProps {
@@ -10,6 +11,8 @@ export interface HotkeysModalProps {
 }
 
 export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
+  const backdropProps = useBackdropClose(onClose);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -33,9 +36,7 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="hotkeys-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdropProps}
     >
       <div className="relative w-full max-w-lg rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}

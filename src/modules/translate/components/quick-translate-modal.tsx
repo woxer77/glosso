@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -70,6 +71,7 @@ export function QuickTranslateModal({
   const languageOptions = useMemo(() => buildTranslateLanguageOptions(), []);
 
   const { translationEngine } = useClientPreferences();
+  const backdropProps = useBackdropClose(close);
 
   useEffect(() => {
     syncPreferredProvider(translationEngine);
@@ -186,9 +188,7 @@ export function QuickTranslateModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-translate-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+      {...backdropProps}
     >
       <div className="relative w-full max-w-2xl rounded-2xl border border-border/80 bg-surface/98 shadow-2xl ring-1 ring-white/5 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import type { VocabularyItem } from "../types/vocabulary";
 
 export interface DeleteVocabularyDialogProps {
@@ -21,6 +22,7 @@ export function DeleteVocabularyDialog({
   onConfirm,
   isDeleting = false,
 }: DeleteVocabularyDialogProps) {
+  const backdropProps = useBackdropClose(onClose, { disabled: isDeleting });
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -53,11 +55,7 @@ export function DeleteVocabularyDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-vocab-dialog-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isDeleting) {
-          onClose();
-        }
-      }}
+      {...backdropProps}
     >
       <div
         id="delete-vocabulary-dialog-content"

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { cn } from "@/lib/utils";
 import { CEFR_LEVELS, getCefrBadgeClass } from "../lib/cefr";
 import type { MasteryLevel } from "../types/vocabulary";
@@ -49,6 +50,7 @@ export function AddWordModal({
   onAdd,
   isSubmitting = false,
 }: AddWordModalProps) {
+  const backdropProps = useBackdropClose(onClose, { disabled: isSubmitting });
   const [word, setWord] = useState("");
   const [translation, setTranslation] = useState("");
   const [example, setExample] = useState("");
@@ -120,11 +122,7 @@ export function AddWordModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-word-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) {
-          onClose();
-        }
-      }}
+      {...backdropProps}
     >
       <div className="relative w-full max-w-md rounded-3xl border border-border bg-surface p-5 sm:p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-border">

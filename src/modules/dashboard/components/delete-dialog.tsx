@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import type { UserCourseCardData } from "../types/dashboard";
 
 interface DeleteDialogProps {
@@ -20,6 +21,8 @@ export function DeleteDialog({
   onConfirm,
   isDeleting = false,
 }: DeleteDialogProps) {
+  const backdropProps = useBackdropClose(onClose, { disabled: isDeleting });
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && isOpen && !isDeleting) {
@@ -44,11 +47,7 @@ export function DeleteDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-dialog-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isDeleting) {
-          onClose();
-        }
-      }}
+      {...backdropProps}
     >
       <div
         className="relative w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl scale-100 transition-transform duration-200"
