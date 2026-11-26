@@ -96,12 +96,15 @@ export function VocabularyCard({
       data-translation={item.translation}
     >
       <div
-        className="accordion-trigger p-3 flex items-start justify-between gap-2.5 cursor-pointer select-none"
+        ref={dragHandleProps?.ref}
+        {...(dragHandleProps?.attributes ?? { role: "button", tabIndex: 0 })}
+        {...(dragHandleProps?.listeners ?? {})}
+        style={{ touchAction: "none" }}
+        className="accordion-trigger p-3 flex items-start justify-between gap-2.5 cursor-grab active:cursor-grabbing select-none"
         onClick={onToggleExpand}
-        role="button"
-        tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          dragHandleProps?.listeners?.onKeyDown?.(e);
+          if (!e.defaultPrevented && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             onToggleExpand?.();
           }
@@ -110,17 +113,8 @@ export function VocabularyCard({
       >
         <div className="flex items-start gap-2 flex-1 min-w-0">
           <div
-            ref={dragHandleProps?.ref}
-            {...(dragHandleProps?.attributes ?? {})}
-            {...(dragHandleProps?.listeners ?? {})}
-            style={{ touchAction: "none" }}
-            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover/80 cursor-grab active:cursor-grabbing shrink-0"
+            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim shrink-0"
             title="Drag to change mastery stage"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => {
-              e.stopPropagation();
-              dragHandleProps?.listeners?.onKeyDown?.(e);
-            }}
           >
             <GripVertical className="w-3.5 h-3.5" />
           </div>
@@ -156,6 +150,7 @@ export function VocabularyCard({
         <div className="flex items-center gap-1 shrink-0 pt-0.5">
           <button
             type="button"
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={handleCopy}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -186,6 +181,7 @@ export function VocabularyCard({
 
           <button
             type="button"
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={handleDelete}
             disabled={isDeleting}
             className={cn(
@@ -208,7 +204,11 @@ export function VocabularyCard({
       </div>
 
       {isExpanded && (
-        <div className="accordion-content p-3 pt-2.5 border-t border-border/40 bg-surface space-y-3">
+        <div
+          className="accordion-content p-3 pt-2.5 border-t border-border/40 bg-surface space-y-3 select-text cursor-auto"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
           {translations.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {translations.map((trans, i) => (
