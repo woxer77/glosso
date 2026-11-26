@@ -6,10 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import {
-  NATIVE_LANGUAGE_OPTIONS,
-  TARGET_LANGUAGE_OPTIONS,
-} from "@/modules/settings";
+import { PLATFORM_LANGUAGE_OPTIONS } from "@/modules/settings";
 import { useTranslateStore } from "../store/translate-store";
 
 export interface TranslateLanguageOption {
@@ -18,22 +15,10 @@ export interface TranslateLanguageOption {
 }
 
 export function buildTranslateLanguageOptions(): TranslateLanguageOption[] {
-  const seen = new Set<string>();
-  const options: TranslateLanguageOption[] = [];
-
-  for (const option of TARGET_LANGUAGE_OPTIONS) {
-    if (!option.enabled || seen.has(option.code)) continue;
-    seen.add(option.code);
-    options.push({ code: option.code, label: option.label });
-  }
-
-  for (const option of NATIVE_LANGUAGE_OPTIONS) {
-    if (!option.enabled || seen.has(option.code)) continue;
-    seen.add(option.code);
-    options.push({ code: option.code, label: option.label });
-  }
-
-  return options;
+  return PLATFORM_LANGUAGE_OPTIONS.map((option) => ({
+    code: option.code,
+    label: option.label,
+  }));
 }
 
 export function isQuickTranslateHotkey(e: {
@@ -65,6 +50,7 @@ export function QuickTranslateModal({
     usedProvider,
     swapLanguages,
     syncFromSettings,
+    flushPendingAutoTranslate,
     clearText,
     translate,
     isLoading,
@@ -124,6 +110,11 @@ export function QuickTranslateModal({
       })
       .catch(() => {
         // Keep current defaults if user settings request fails
+      })
+      .finally(() => {
+        if (!cancelled) {
+          flushPendingAutoTranslate();
+        }
       });
 
     const timer = setTimeout(() => {
@@ -135,7 +126,7 @@ export function QuickTranslateModal({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [isOpen, syncFromSettings]);
+  }, [isOpen, syncFromSettings, flushPendingAutoTranslate]);
 
   if (!isOpen && !defaultOpen) return null;
 

@@ -1,7 +1,11 @@
 import { create } from "zustand";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { toast } from "sonner";
-import { DEFAULT_NATIVE_LANG, DEFAULT_TARGET_LANG } from "@/modules/settings";
+import {
+  DEFAULT_NATIVE_LANG,
+  DEFAULT_TARGET_LANG,
+  normalizeLegacyLanguageCode,
+} from "@/modules/settings";
 
 export type TranslateProvider = "auto" | "deepl" | "mymemory";
 
@@ -14,6 +18,7 @@ export interface TranslateState {
   defaultSourceLang: string;
   defaultTargetLang: string;
   hasCustomLanguageSelection: boolean;
+  pendingAutoTranslateText: string | null;
   selectedProvider: "auto" | "deepl" | "mymemory";
   usedProvider: "deepl" | "mymemory" | null;
   isLoading: boolean;
@@ -26,6 +31,7 @@ export interface TranslateState {
   setSourceLang: (lang: string) => void;
   setTargetLang: (lang: string) => void;
   syncFromSettings: (settings: { nativeLang?: string; targetLang?: string }) => void;
+  flushPendingAutoTranslate: () => void;
   setSelectedProvider: (provider: "auto" | "deepl" | "mymemory") => void;
   swapLanguages: () => void;
   clearText: () => void;
@@ -41,38 +47,40 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
   defaultSourceLang: DEFAULT_TARGET_LANG,
   defaultTargetLang: DEFAULT_NATIVE_LANG,
   hasCustomLanguageSelection: false,
+  pendingAutoTranslateText: null,
   selectedProvider: "deepl",
   usedProvider: null,
   isLoading: false,
   error: null,
 
   open: (initialText = "") => {
-    const text = initialText.trim();
+    const text = initialText.trim().slice(0, 300);
     if (text) {
-      const { defaultSourceLang, defaultTargetLang } = get();
-      const isCyrillic = /[а-яё]/i.test(text);
-      const shouldFlipForCyrillic = isCyrillic && defaultTargetLang === "ru";
       set({
         isOpen: true,
         sourceText: text,
-        sourceLang: shouldFlipForCyrillic ? defaultTargetLang : defaultSourceLang,
-        targetLang: shouldFlipForCyrillic ? defaultSourceLang : defaultTargetLang,
+        translatedText: "",
+        usedProvider: null,
+        pendingAutoTranslateText: text,
         error: null,
       });
-      void get().translate();
     } else {
-      set({ isOpen: true, error: null });
+      set({
+        isOpen: true,
+        pendingAutoTranslateText: null,
+        error: null,
+      });
     }
   },
 
-  close: () => set({ isOpen: false }),
+  close: () => set({ isOpen: false, pendingAutoTranslateText: null }),
 
   toggle: () => {
     const current = get().isOpen;
     if (current) {
-      set({ isOpen: false });
+      set({ isOpen: false, pendingAutoTranslateText: null });
     } else {
-      set({ isOpen: true, error: null });
+      set({ isOpen: true, pendingAutoTranslateText: null, error: null });
     }
   },
 
@@ -88,8 +96,14 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
     set({ targetLang, hasCustomLanguageSelection: true }),
 
   syncFromSettings: (settings) => {
-    const nextSource = settings.targetLang || DEFAULT_TARGET_LANG;
-    const nextTarget = settings.nativeLang || DEFAULT_NATIVE_LANG;
+    const nextSource = normalizeLegacyLanguageCode(
+      settings.targetLang,
+      DEFAULT_TARGET_LANG
+    );
+    const nextTarget = normalizeLegacyLanguageCode(
+      settings.nativeLang,
+      DEFAULT_NATIVE_LANG
+    );
     const { hasCustomLanguageSelection } = get();
 
     set({
@@ -99,6 +113,35 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
         ? {}
         : { sourceLang: nextSource, targetLang: nextTarget }),
     });
+  },
+
+  flushPendingAutoTranslate: () => {
+    const {
+      pendingAutoTranslateText,
+      defaultSourceLang,
+      defaultTargetLang,
+      hasCustomLanguageSelection,
+    } = get();
+    if (!pendingAutoTranslateText) return;
+
+    const text = pendingAutoTranslateText;
+    const isCyrillic = /[а-яёіїєґ]/i.test(text);
+    const shouldFlipForCyrillic =
+      !hasCustomLanguageSelection &&
+      isCyrillic &&
+      (defaultTargetLang === "ru" || defaultTargetLang === "uk");
+
+    set({
+      pendingAutoTranslateText: null,
+      sourceText: text,
+      ...(shouldFlipForCyrillic
+        ? { sourceLang: defaultTargetLang, targetLang: defaultSourceLang }
+        : !hasCustomLanguageSelection
+          ? { sourceLang: defaultSourceLang, targetLang: defaultTargetLang }
+          : {}),
+    });
+
+    void get().translate();
   },
 
   setSelectedProvider: (selectedProvider: "auto" | "deepl" | "mymemory") =>
