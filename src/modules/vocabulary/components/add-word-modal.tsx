@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,10 +55,22 @@ export function AddWordModal({
   const [cefr, setCefr] = useState<string | undefined>(undefined);
   const [mastery, setMastery] = useState<MasteryLevel | undefined>(undefined);
   const [mounted, setMounted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Focus word input after portal mounts and modal opens
+  useEffect(() => {
+    if (!isOpen || !mounted) return;
+
+    const frameId = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [isOpen, mounted]);
 
   // Reset inputs when modal opens or closes
   useEffect(() => {
@@ -138,14 +150,16 @@ export function AddWordModal({
         <form id="add-word-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
-              htmlFor="new-word-term"
+              htmlFor="word-input"
               className="block text-xs font-semibold text-text mb-1.5"
             >
               Word <span className="text-status-weak">*</span>
             </label>
             <input
+              ref={inputRef}
               type="text"
-              id="new-word-term"
+              id="word-input"
+              autoFocus
               required
               value={word}
               onChange={(e) => setWord(e.target.value)}

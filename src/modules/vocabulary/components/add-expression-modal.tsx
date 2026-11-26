@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,10 +52,22 @@ export function AddExpressionModal({
   const [example, setExample] = useState("");
   const [mastery, setMastery] = useState<MasteryLevel | undefined>(undefined);
   const [mounted, setMounted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Focus expression input after portal mounts and modal opens
+  useEffect(() => {
+    if (!isOpen || !mounted) return;
+
+    const frameId = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [isOpen, mounted]);
 
   // Reset inputs when modal opens or closes
   useEffect(() => {
@@ -133,14 +145,16 @@ export function AddExpressionModal({
         <form id="add-expression-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
-              htmlFor="new-expr-phrase"
+              htmlFor="expr-input"
               className="block text-xs font-semibold text-text mb-1.5"
             >
               Expression / Idiom <span className="text-status-weak">*</span>
             </label>
             <input
+              ref={inputRef}
               type="text"
-              id="new-expr-phrase"
+              id="expr-input"
+              autoFocus
               required
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}

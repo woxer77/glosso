@@ -11,10 +11,11 @@ import {
 } from "../api/vocabulary-api";
 import { WordCard } from "./word-card";
 import { AddWordModal } from "./add-word-modal";
+import { DeleteVocabularyDialog } from "./delete-vocabulary-dialog";
 import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
 import { DroppableColumn } from "./dnd/droppable-column";
 import { DraggableCard } from "./dnd/draggable-card";
-import type { MasteryLevel } from "../types/vocabulary";
+import type { MasteryLevel, VocabularyItem } from "../types/vocabulary";
 
 export interface WordsPanelProps {
   isAddModalOpen?: boolean;
@@ -29,6 +30,7 @@ export function WordsPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [itemToDelete, setItemToDelete] = useState<VocabularyItem | null>(null);
 
   const isAddModalOpen = controlledAddModalOpen ?? internalAddModalOpen;
   const setIsAddModalOpen = (open: boolean) => {
@@ -96,6 +98,13 @@ export function WordsPanel({
 
   const handleUpdateMastery = (id: string, mastery: MasteryLevel) => {
     updateMasteryMutation.mutate({ id, mastery });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!itemToDelete) return;
+    deleteMutation.mutate(itemToDelete.id, {
+      onSuccess: () => setItemToDelete(null),
+    });
   };
 
   return (
@@ -321,7 +330,7 @@ export function WordsPanel({
                         item={item}
                         isExpanded={isCardOpen}
                         onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
-                        onDelete={(id) => deleteMutation.mutate(id)}
+                        onDelete={() => setItemToDelete(item)}
                         isDeleting={
                           deleteMutation.isPending && deleteMutation.variables === item.id
                         }
@@ -355,6 +364,18 @@ export function WordsPanel({
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddWord}
         isSubmitting={addMutation.isPending}
+      />
+
+      <DeleteVocabularyDialog
+        isOpen={Boolean(itemToDelete)}
+        item={itemToDelete}
+        onClose={() => {
+          if (!deleteMutation.isPending) {
+            setItemToDelete(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+        isDeleting={deleteMutation.isPending}
       />
     </aside>
   );

@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
-import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getCefrBadgeClass } from "../lib/cefr";
 import type { VocabularyItem } from "../types/vocabulary";
 import type { DragHandleAttributes } from "./dnd/draggable-card";
 import { VocabularyCardExamples } from "./vocabulary-card-examples";
+
+const COPY_FEEDBACK_DURATION_MS = 1800;
 
 interface VocabularyCardProps {
   item: VocabularyItem;
@@ -28,6 +30,17 @@ export function VocabularyCard({
   dragHandleProps,
 }: VocabularyCardProps) {
   const isWord = variant === "word";
+  const [isCopied, setIsCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"" | "copied" | "failed">("");
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const translations = useMemo(() => {
     if (!item.translation) return [];
@@ -37,11 +50,37 @@ export function VocabularyCard({
       .filter(Boolean);
   }, [item.translation]);
 
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(item.text);
+      setIsCopied(true);
+      setCopyStatus("copied");
+    } catch {
+      setIsCopied(false);
+      setCopyStatus("failed");
+    }
+
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setIsCopied(false);
+      setCopyStatus("");
+    }, COPY_FEEDBACK_DURATION_MS);
+  };
+
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
     onDelete(item.id);
   };
 
+  const copyLabel = isWord ? `Copy word "${item.text}"` : `Copy expression "${item.text}"`;
+  const copyTitle = isCopied ? "Copied!" : isWord ? "Copy word" : "Copy expression";
   const deleteLabel = isWord ? "Delete word" : "Remove expression";
 
   return (
@@ -117,6 +156,36 @@ export function VocabularyCard({
         <div className="flex items-center gap-1 shrink-0 pt-0.5">
           <button
             type="button"
+            onClick={handleCopy}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
+            data-copied={isCopied ? "true" : undefined}
+            data-failed={copyStatus === "failed" ? "true" : undefined}
+            className={cn(
+              "w-6 h-6 rounded flex items-center justify-center transition-colors cursor-pointer",
+              isCopied
+                ? "text-status-strong bg-status-strong/10"
+                : "text-text-dim hover:text-text hover:bg-surface-hover",
+              isWord ? "copy-word-btn" : "copy-expr-btn"
+            )}
+            title={copyTitle}
+            aria-label={copyLabel}
+          >
+            {isCopied ? (
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+          <span className="sr-only" role="status">
+            {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed" : ""}
+          </span>
+
+          <button
+            type="button"
             onClick={handleDelete}
             disabled={isDeleting}
             className={cn(
@@ -126,7 +195,7 @@ export function VocabularyCard({
             title={deleteLabel}
             aria-label={deleteLabel}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
 
           <ChevronDown
