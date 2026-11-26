@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import {
   ChevronDown,
   Eye,
@@ -13,7 +12,6 @@ import {
   Minus,
   Plus,
   SlidersHorizontal,
-  Type,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,7 +28,7 @@ import {
 } from "../constants/languages";
 import { notifyClientPreferencesChanged } from "../lib/client-preferences";
 
-export type SettingsTab = "general" | "languages" | "typography" | "hotkeys" | "api";
+export type SettingsTab = "general" | "languages" | "hotkeys" | "api";
 
 interface SettingsHotkeyEntry {
   id: string;
@@ -98,10 +96,6 @@ export interface SettingsModalProps {
   initialTab?: SettingsTab;
 }
 
-type FontScale = "compact" | "default" | "large";
-type FontPair = "modern" | "editorial" | "grotesk";
-type ThemeOption = "dark" | "light" | "system";
-
 const SEEK_STEPS = [3, 5, 10, 15];
 
 function resolveEnabledLanguage(
@@ -119,8 +113,6 @@ export function SettingsModal({
   onClose,
   initialTab = "general",
 }: SettingsModalProps) {
-  const { theme: currentTheme, setTheme } = useTheme();
-
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -135,16 +127,11 @@ export function SettingsModal({
   // General tab state
   const [seekInterval, setSeekInterval] = useState<number>(5);
   const [showIpa, setShowIpa] = useState<boolean>(true);
-  const [themePreference, setThemePreference] = useState<ThemeOption>("system");
 
   // Languages tab state
   const [nativeLang, setNativeLang] = useState<PlatformLanguageCode>(DEFAULT_NATIVE_LANG);
   const [targetLang, setTargetLang] = useState<PlatformLanguageCode>(DEFAULT_TARGET_LANG);
   const [translationEngine, setTranslationEngine] = useState<"deepl" | "mymemory">("deepl");
-
-  // Typography tab state
-  const [fontScale, setFontScale] = useState<FontScale>("default");
-  const [fontPair, setFontPair] = useState<FontPair>("modern");
 
   // API keys state
   const [youtubeKey, setYoutubeKey] = useState<string>("");
@@ -184,22 +171,8 @@ export function SettingsModal({
       if (storedEngine === "deepl" || storedEngine === "mymemory") {
         setTranslationEngine(storedEngine);
       }
-
-      const storedScale = localStorage.getItem("glosso_font_scale");
-      if (storedScale === "compact" || storedScale === "default" || storedScale === "large") {
-        setFontScale(storedScale);
-      }
-
-      const storedPair = localStorage.getItem("glosso_font_pair");
-      if (storedPair === "modern" || storedPair === "editorial" || storedPair === "grotesk") {
-        setFontPair(storedPair);
-      }
     } catch {
       // LocalStorage error fallback
-    }
-
-    if (currentTheme) {
-      setThemePreference(currentTheme as ThemeOption);
     }
 
     // Fetch server settings from /api/settings
@@ -208,7 +181,6 @@ export function SettingsModal({
     apiClient
       .get<{
         settings?: {
-          theme?: ThemeOption;
           nativeLang?: string;
           targetLang?: string;
           customYoutubeApiKey?: string | null;
@@ -216,7 +188,6 @@ export function SettingsModal({
           customGroqApiKey?: string | null;
           customGeminiApiKey?: string | null;
         };
-        theme?: ThemeOption;
         nativeLang?: string;
         targetLang?: string;
         customYoutubeApiKey?: string | null;
@@ -227,9 +198,6 @@ export function SettingsModal({
       .then((res) => {
         if (isCancelled) return;
         const data = res.data.settings || res.data;
-        if (data.theme) {
-          setThemePreference(data.theme);
-        }
         if (data.nativeLang) {
           const resolvedNative = resolveEnabledLanguage(
             data.nativeLang,
@@ -273,7 +241,7 @@ export function SettingsModal({
     return () => {
       isCancelled = true;
     };
-  }, [isOpen, currentTheme]);
+  }, [isOpen]);
 
   // Handle ESC key to close modal
   useEffect(() => {
@@ -336,16 +304,10 @@ export function SettingsModal({
       localStorage.setItem("glosso_native_lang", validatedNativeLang);
       localStorage.setItem("glosso_target_lang", validatedTargetLang);
       localStorage.setItem("glosso_translation_engine", translationEngine);
-      localStorage.setItem("glosso_font_scale", fontScale);
-      localStorage.setItem("glosso_font_pair", fontPair);
       notifyClientPreferencesChanged();
 
-      // 2. Sync theme preference
-      setTheme(themePreference);
-
-      // 3. Persist settings and API keys to /api/settings
+      // 2. Persist settings and API keys to /api/settings
       await apiClient.patch("/api/settings", {
-        theme: themePreference,
         nativeLang: validatedNativeLang,
         targetLang: validatedTargetLang,
         customYoutubeApiKey: youtubeKey.trim() || null,
@@ -436,23 +398,7 @@ export function SettingsModal({
               <span className="truncate">Languages</span>
             </button>
 
-            {/* Tab 3: Typography */}
-            <button
-              type="button"
-              data-settings-tab="typography"
-              onClick={() => setActiveTab("typography")}
-              className={cn(
-                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
-                activeTab === "typography"
-                  ? "bg-brand text-brand-fg shadow-xs"
-                  : "text-text-muted hover:text-text hover:bg-surface"
-              )}
-            >
-              <Type className="w-4 h-4 shrink-0" />
-              <span className="truncate">Typography</span>
-            </button>
-
-            {/* Tab 4: Hotkeys */}
+            {/* Tab 3: Hotkeys */}
             <button
               type="button"
               data-settings-tab="hotkeys"
@@ -468,7 +414,7 @@ export function SettingsModal({
               <span className="truncate">Hotkeys</span>
             </button>
 
-            {/* Tab 5: API Keys */}
+            {/* Tab 4: API Keys */}
             <button
               type="button"
               data-settings-tab="api"
@@ -495,7 +441,7 @@ export function SettingsModal({
                 <div>
                   <h3 className="font-heading font-bold text-sm text-text">General Preferences</h3>
                   <p className="text-xs text-text-dim">
-                    Configure studio video navigation, theme and vocabulary card preferences.
+                    Configure studio video navigation and vocabulary card preferences.
                   </p>
                 </div>
 
@@ -580,49 +526,6 @@ export function SettingsModal({
                     />
                     <div className="w-10 h-6 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
                   </label>
-                </div>
-
-                {/* Section 1.3: Theme Preference */}
-                <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
-                  <h4 className="font-heading font-semibold text-xs text-text">Theme Preference</h4>
-                  <div className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-bg border border-border/80">
-                    <button
-                      type="button"
-                      onClick={() => setThemePreference("dark")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        themePreference === "dark"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      Dark
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setThemePreference("light")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        themePreference === "light"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      Light
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setThemePreference("system")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        themePreference === "system"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      System
-                    </button>
-                  </div>
                 </div>
               </div>
             )}
@@ -784,137 +687,7 @@ export function SettingsModal({
             )}
 
             {/* ================================================================= */}
-            {/* PANE 3: TYPOGRAPHY                                                */}
-            {/* ================================================================= */}
-            {activeTab === "typography" && (
-              <div id="settings-pane-typography" className="settings-pane space-y-6">
-                <div>
-                  <h3 className="font-heading font-bold text-sm text-text">Typography</h3>
-                  <p className="text-xs text-text-dim">
-                    Configure reading scale, font aesthetics, and preview text styling.
-                  </p>
-                </div>
-
-                {/* Section 3.1: Interface Scale */}
-                <div className="space-y-2 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
-                  <h4 className="font-heading font-semibold text-xs text-text">Studio Interface Scale</h4>
-                  <div className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-bg border border-border/80" id="font-scale-group">
-                    <button
-                      type="button"
-                      data-scale="compact"
-                      onClick={() => setFontScale("compact")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        fontScale === "compact"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      Compact (14px)
-                    </button>
-                    <button
-                      type="button"
-                      data-scale="default"
-                      onClick={() => setFontScale("default")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        fontScale === "default"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      Default (16px)
-                    </button>
-                    <button
-                      type="button"
-                      data-scale="large"
-                      onClick={() => setFontScale("large")}
-                      className={cn(
-                        "py-2 px-3 rounded-lg text-xs transition-all text-center cursor-pointer",
-                        fontScale === "large"
-                          ? "font-bold bg-brand text-brand-fg shadow-xs"
-                          : "font-medium text-text-muted hover:text-text hover:bg-surface-hover"
-                      )}
-                    >
-                      Large (18px)
-                    </button>
-                  </div>
-                </div>
-
-                {/* Section 3.2: Font Pairing */}
-                <div className="space-y-2 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
-                  <h4 className="font-heading font-semibold text-xs text-text">Font Family Pair</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" id="font-family-group">
-                    <button
-                      type="button"
-                      data-font="modern"
-                      onClick={() => setFontPair("modern")}
-                      className={cn(
-                        "font-pair-btn p-3 rounded-xl border text-left cursor-pointer transition-all",
-                        fontPair === "modern"
-                          ? "border-brand bg-brand/5"
-                          : "border-border bg-bg hover:bg-surface-hover"
-                      )}
-                    >
-                      <span className="block font-heading font-bold text-xs text-text">Plus Jakarta Sans</span>
-                      <span className="block text-[11px] text-text-dim mt-0.5">Modern & Crisp</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-font="editorial"
-                      onClick={() => setFontPair("editorial")}
-                      className={cn(
-                        "font-pair-btn p-3 rounded-xl border text-left cursor-pointer transition-all",
-                        fontPair === "editorial"
-                          ? "border-brand bg-brand/5"
-                          : "border-border bg-bg hover:bg-surface-hover"
-                      )}
-                    >
-                      <span className="block font-serif font-bold text-xs text-text">Playfair Display</span>
-                      <span className="block text-[11px] text-text-dim mt-0.5">Editorial Serif</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-font="grotesk"
-                      onClick={() => setFontPair("grotesk")}
-                      className={cn(
-                        "font-pair-btn p-3 rounded-xl border text-left cursor-pointer transition-all",
-                        fontPair === "grotesk"
-                          ? "border-brand bg-brand/5"
-                          : "border-border bg-bg hover:bg-surface-hover"
-                      )}
-                    >
-                      <span className="block font-mono font-bold text-xs text-text">Space Grotesk</span>
-                      <span className="block text-[11px] text-text-dim mt-0.5">Neo-Grotesk Tech</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Section 3.3: Real-Time Preview Box */}
-                <div className="p-4 rounded-2xl border border-border bg-surface-subtle/40 space-y-2">
-                  <h4 className="font-heading font-semibold text-xs text-text">Live Typography Preview</h4>
-                  <p
-                    id="typo-preview-sentence"
-                    className={cn(
-                      "font-semibold text-text leading-relaxed transition-all",
-                      fontScale === "compact" && "text-xs",
-                      fontScale === "default" && "text-sm",
-                      fontScale === "large" && "text-base",
-                      fontPair === "modern" && "font-sans",
-                      fontPair === "editorial" && "font-serif",
-                      fontPair === "grotesk" && "font-mono"
-                    )}
-                  >
-                    &ldquo;Deep focus requires eliminating all digital interruptions during study.&rdquo;
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================= */}
-            {/* PANE 4: HOTKEYS                                                   */}
+            {/* PANE 3: HOTKEYS                                                   */}
             {/* ================================================================= */}
             {activeTab === "hotkeys" && (
               <div id="settings-pane-hotkeys" className="settings-pane space-y-5">
@@ -974,7 +747,7 @@ export function SettingsModal({
             )}
 
             {/* ================================================================= */}
-            {/* PANE 5: API INTEGRATIONS                                          */}
+            {/* PANE 4: API INTEGRATIONS                                          */}
             {/* ================================================================= */}
             {activeTab === "api" && (
               <div id="settings-pane-api" className="settings-pane space-y-6">
