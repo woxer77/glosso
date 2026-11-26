@@ -26,6 +26,7 @@ import {
   readStoredDimension,
   writeStoredDimension,
 } from "@/modules/workspace/lib/layout-storage";
+import { sendProgressBeacon } from "@/modules/workspace/lib/progress-beacon";
 
 export const LESSON_COMPLETION_THRESHOLD = 0.9;
 
@@ -149,6 +150,44 @@ export function PlayerCenter({
 
     return () => clearInterval(interval);
   }, [isPlaying]);
+
+  // Flush latest playback timecode via Beacon API on pagehide or tab hide
+  useEffect(() => {
+    const flushProgressBeacon = () => {
+      const livePlayer = usePlayerStore.getState().player;
+      let time = usePlayerStore.getState().currentTime;
+      try {
+        const playerTime = livePlayer?.getCurrentTime?.();
+        if (typeof playerTime === "number" && Number.isFinite(playerTime)) {
+          time = playerTime;
+        }
+      } catch {
+        // Fall back to stored currentTime if YouTube iframe is already tearing down
+      }
+      const roundedTime = Math.floor(time);
+      if (roundedTime > 0) {
+        sendProgressBeacon(lesson.id, courseId, roundedTime);
+      }
+    };
+
+    const handlePageHide = () => {
+      flushProgressBeacon();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushProgressBeacon();
+      }
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [lesson.id, courseId]);
 
   const handlePlayerReady = (event: YouTubeEvent) => {
     const p = event.target;

@@ -40,8 +40,26 @@ export async function POST(
 
     const session = await verifySessionToken(token);
     const { id: lessonId } = await context.params;
-    const body = await request.json().catch(() => ({}));
-    const { courseId, timecode, isCompleted } = body;
+
+    let body: Record<string, unknown> = {};
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      const rawText = await request.text().catch(() => "");
+      if (rawText) {
+        try {
+          body = JSON.parse(rawText) as Record<string, unknown>;
+        } catch {
+          body = {};
+        }
+      }
+    }
+
+    const { courseId, timecode, isCompleted } = body as {
+      courseId?: string;
+      timecode?: number | string;
+      isCompleted?: boolean;
+    };
 
     if (timecode === undefined || timecode === null) {
       throw new ValidationError("Field 'timecode' is required");
