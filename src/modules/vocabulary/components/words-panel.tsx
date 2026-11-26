@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, SearchX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import {
   useVocabularyQuery,
   useAddVocabularyMutation,
@@ -26,6 +27,7 @@ export function WordsPanel({
   isAddModalOpen: controlledAddModalOpen,
   onAddModalOpenChange,
 }: WordsPanelProps = {}) {
+  const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<MasteryLevel>("weak");
   const [searchQuery, setSearchQuery] = useState("");
   const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
@@ -111,7 +113,7 @@ export function WordsPanel({
     <aside
       id="words-panel"
       className="w-full h-full flex flex-col bg-surface border-l border-border overflow-hidden select-none md:select-auto"
-      aria-label="Vocabulary Dictionary"
+      aria-label={t("vocabulary.wordsAria")}
     >
       <VocabularyDndContext
         id="words-dnd-context"
@@ -121,7 +123,7 @@ export function WordsPanel({
       <div className="p-3.5 border-b border-border shrink-0 bg-surface">
         <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-heading font-bold text-sm text-text">Words</h2>
+            <h2 className="font-heading font-bold text-sm text-text">{t("vocabulary.words")}</h2>
           </div>
 
           <button
@@ -129,9 +131,9 @@ export function WordsPanel({
             id="add-word-btn"
             onClick={() => setIsAddModalOpen(true)}
             className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
-            title="Add New Word (Ctrl+Alt+E)"
+            title={t("vocabulary.addWordTitle")}
           >
-            Add
+            {t("vocabulary.add")}
           </button>
         </div>
       </div>
@@ -160,7 +162,7 @@ export function WordsPanel({
                 )}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-status-weak shrink-0" />
-                <span className="truncate">Weak</span>
+                <span className="truncate">{t("vocabulary.weak")}</span>
                 <span
                   className={cn(
                     "text-xs shrink-0",
@@ -192,7 +194,7 @@ export function WordsPanel({
                 )}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-status-medium shrink-0" />
-                <span className="truncate">Medium</span>
+                <span className="truncate">{t("vocabulary.medium")}</span>
                 <span
                   className={cn(
                     "text-xs shrink-0",
@@ -224,7 +226,7 @@ export function WordsPanel({
                 )}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-status-strong shrink-0" />
-                <span className="truncate">Strong</span>
+                <span className="truncate">{t("vocabulary.strong")}</span>
                 <span
                   className={cn(
                     "text-xs shrink-0",
@@ -246,7 +248,7 @@ export function WordsPanel({
               id="word-search-input"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search vocabulary..."
+              placeholder={t("vocabulary.searchWordsPlaceholder")}
               className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-border bg-bg text-text text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery && (
@@ -255,7 +257,7 @@ export function WordsPanel({
                 id="word-search-clear"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
-                aria-label="Clear search"
+                aria-label={t("vocabulary.clearSearch")}
               >
                 <X className="w-3 h-3" />
               </button>
@@ -274,7 +276,7 @@ export function WordsPanel({
               id="words-loading-skeleton"
               className="space-y-3.5"
               aria-busy="true"
-              aria-label="Loading words"
+              aria-label={t("vocabulary.loadingWords")}
             >
               {[0, 1, 2, 3].map((idx) => (
                 <div
@@ -313,7 +315,7 @@ export function WordsPanel({
 
           {error && !isLoading && (
             <div className="p-3 rounded-xl border border-status-weak/40 bg-status-weak/10 text-status-weak text-xs text-center">
-              Failed to load words dictionary.
+              {t("vocabulary.failedLoadWords")}
             </div>
           )}
 
@@ -348,9 +350,9 @@ export function WordsPanel({
               <div className="w-10 h-10 rounded-full bg-surface-subtle mx-auto flex items-center justify-center text-text-dim mb-2">
                 <SearchX className="w-5 h-5" />
               </div>
-              <p className="text-xs font-semibold text-text">No words found</p>
+              <p className="text-xs font-semibold text-text">{t("vocabulary.noWordsFound")}</p>
               <p className="text-xs text-text-dim mt-0.5">
-                Try searching another term or change filter.
+                {t("vocabulary.noWordsHint")}
               </p>
             </div>
           )}

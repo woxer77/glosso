@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/modules/i18n";
 import { GoogleIcon } from "@/ui/icons/google-icon";
 import { GitHubIcon } from "@/ui/icons/github-icon";
 
@@ -10,9 +11,10 @@ interface OAuthButtonsProps {
 }
 
 export function OAuthButtons({ disabled = false }: OAuthButtonsProps) {
+  const { t } = useTranslation();
   // External OAuth providers will be connected in future iterations
   const handleOAuth = (provider: "Google" | "GitHub") => {
-    toast.info(`${provider} authentication is coming soon`);
+    toast.info(t("auth.oauthComingSoon", { provider }));
   };
 
   return (
@@ -44,7 +46,7 @@ export function OAuthButtons({ disabled = false }: OAuthButtonsProps) {
       <div className="relative flex items-center justify-center my-5">
         <div className="w-full border-t border-border dark:border-[#2e2823] border-[#e2e8f0]" />
         <span className="absolute bg-surface dark:bg-[#1c1a17] bg-white px-3 text-[11px] font-medium uppercase tracking-wider text-text-dim dark:text-[#9e9485] text-[#64748b]">
-          or continue with
+          {t("auth.orContinueWith")}
         </span>
       </div>
     </>

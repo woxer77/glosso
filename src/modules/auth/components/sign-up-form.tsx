@@ -7,12 +7,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/modules/i18n";
 import { PasswordStrength } from "./password-strength";
 import { signUpApi } from "../api/auth-api";
 import { signUpSchema, type SignUpInput } from "../schemas/auth";
 
 export function SignUpForm() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -34,10 +36,10 @@ export function SignUpForm() {
   const onSubmit = async (data: SignUpInput) => {
     try {
       await signUpApi(data);
-      toast.success("Account created successfully!");
+      toast.success(t("auth.accountCreatedSuccess"));
       router.push("/dashboard");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Network error. Please try again.");
+      toast.error(error instanceof Error ? error.message : t("common.networkError"));
     }
   };
 
@@ -45,7 +47,7 @@ export function SignUpForm() {
     <form id="signup-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <div>
         <label htmlFor="signup-email" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
-          Email address
+          {t("auth.emailLabel")}
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-dim dark:text-[#9e9485] text-[#64748b]">
@@ -75,7 +77,7 @@ export function SignUpForm() {
 
       <div>
         <label htmlFor="signup-password" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
-          Password
+          {t("auth.passwordLabel")}
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-dim dark:text-[#9e9485] text-[#64748b]">
@@ -86,7 +88,7 @@ export function SignUpForm() {
             id="signup-password"
             autoComplete="new-password"
             disabled={isSubmitting}
-            placeholder="Create strong password"
+            placeholder={t("auth.passwordPlaceholderNew")}
             {...register("password")}
             aria-invalid={errors.password ? "true" : "false"}
             className={`signup-password-input w-full pl-9 pr-10 py-2 rounded-lg border bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60 ${
@@ -100,7 +102,7 @@ export function SignUpForm() {
             disabled={isSubmitting}
             onClick={() => setShowPassword(!showPassword)}
             className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-dim dark:text-[#9e9485] text-[#64748b] hover:text-text dark:hover:text-[#fbfaf8] hover:text-[#0f172a] transition cursor-pointer"
-            title={showPassword ? "Hide password" : "Show password"}
+            title={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -120,7 +122,7 @@ export function SignUpForm() {
         isLoading={isSubmitting}
         className="auth-submit-btn-bold w-full mt-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-[#1c1a17] font-semibold text-xs sm:text-sm shadow-md hover:brightness-105"
       >
-        <span>Create Account</span>
+        <span>{t("auth.createAccountBtn")}</span>
       </Button>
     </form>
   );

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import {
   PLATFORM_LANGUAGE_OPTIONS,
   useClientPreferences,
@@ -63,6 +64,7 @@ export function QuickTranslateModal({
     isLoading,
   } = useTranslateStore();
 
+  const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
   const [isSwapping, setIsSwapping] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -149,11 +151,11 @@ export function QuickTranslateModal({
     try {
       await navigator.clipboard.writeText(translatedText);
       setIsCopied(true);
-      toast.success("Translation copied to clipboard");
+      toast.success(t("translate.copiedToast"));
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setIsCopied(false), 2000);
     } catch {
-      toast.error("Failed to copy to clipboard");
+      toast.error(t("translate.copyFailedToast"));
     }
   };
 
@@ -197,7 +199,7 @@ export function QuickTranslateModal({
             id="quick-translate-title"
             className="font-heading font-bold text-base sm:text-lg text-text tracking-tight"
           >
-            Quick Translate
+            {t("translate.title")}
           </h2>
 
           {/* Provider Selector in Header */}
@@ -243,7 +245,7 @@ export function QuickTranslateModal({
               variant="outline"
               size="icon"
               onClick={close}
-              aria-label="Close Translate"
+              aria-label={t("translate.close")}
             >
               <X className="w-4 h-4" />
             </Button>
@@ -259,7 +261,7 @@ export function QuickTranslateModal({
               <div className="flex items-center">
                 <select
                   id="translate-source-lang"
-                  aria-label="Source language"
+                  aria-label={t("translate.sourceLangAria")}
                   value={sourceLang}
                   onChange={(e) => setSourceLang(e.target.value)}
                   className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate"
@@ -279,8 +281,8 @@ export function QuickTranslateModal({
                 size="icon"
                 onClick={handleSwap}
                 className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70"
-                title="Swap languages"
-                aria-label="Swap languages"
+                title={t("translate.swapLanguages")}
+                aria-label={t("translate.swapLanguages")}
               >
                 <ArrowLeftRight
                   id="swap-icon"
@@ -294,7 +296,7 @@ export function QuickTranslateModal({
               <div className="flex items-center">
                 <select
                   id="translate-target-lang"
-                  aria-label="Target language"
+                  aria-label={t("translate.targetLangAria")}
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
                   className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer text-right max-w-[180px] sm:max-w-[220px] truncate"
@@ -320,7 +322,7 @@ export function QuickTranslateModal({
                     value={sourceText}
                     onChange={(e) => setSourceText(e.target.value)}
                     onKeyDown={handleTextareaKeyDown}
-                    placeholder="Type text to translate..."
+                    placeholder={t("translate.placeholder")}
                     maxLength={300}
                     className="w-full pr-7 bg-transparent text-text text-base sm:text-lg focus:outline-none resize-none leading-relaxed placeholder:text-text-dim/40 min-h-[115px]"
                   />
@@ -330,8 +332,8 @@ export function QuickTranslateModal({
                       id="btn-clear-translate"
                       onClick={clearText}
                       className="absolute top-0 right-0 w-7 h-7 rounded hover:bg-surface text-text-dim hover:text-text flex items-center justify-center transition-colors cursor-pointer"
-                      title="Clear text"
-                      aria-label="Clear text"
+                      title={t("translate.clearText")}
+                      aria-label={t("translate.clearText")}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -359,7 +361,7 @@ export function QuickTranslateModal({
                       aria-live="polite"
                     >
                       <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-brand shrink-0" />
-                      <span className="font-medium">Translating...</span>
+                      <span className="font-medium">{t("translate.translating")}</span>
                     </div>
                   ) : translatedText ? (
                     <p
@@ -370,7 +372,7 @@ export function QuickTranslateModal({
                     </p>
                   ) : (
                     <p className="text-base sm:text-lg text-text-dim/40 italic leading-relaxed">
-                      Translation will appear here...
+                      {t("translate.emptyResult")}
                     </p>
                   )}
                 </div>
@@ -383,8 +385,8 @@ export function QuickTranslateModal({
                     disabled={!translatedText || isLoading}
                     onClick={handleCopy}
                     className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70 disabled:opacity-30"
-                    title="Copy translation text"
-                    aria-label="Copy translation text"
+                    title={t("translate.copyTranslation")}
+                    aria-label={t("translate.copyTranslation")}
                   >
                     {isCopied ? (
                       <Check id="copy-icon" className="w-4 h-4 text-brand" />
@@ -405,7 +407,7 @@ export function QuickTranslateModal({
               variant="outline"
               onClick={close}
             >
-              Close
+              {t("common.close")}
             </Button>
             <Button
               type="button"
@@ -414,7 +416,7 @@ export function QuickTranslateModal({
               isLoading={isLoading}
               onClick={() => void translate()}
             >
-              Translate
+              {t("translate.translateBtn")}
             </Button>
           </div>
         </div>

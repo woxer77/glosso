@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
+import { tCurrent } from "@/modules/i18n";
 import type { Course, Lesson } from "@prisma/client";
 import type { DashboardSummary, UserCourseCardData } from "../types/dashboard";
 
@@ -26,14 +27,12 @@ export function getCourseToastMessage(
 ): string {
   const isVideo = isSingleVideoCourse(youtubePlaylistId);
   if (action === "added") {
-    return isVideo ? "Video added successfully" : "Course added successfully";
+    return tCurrent(isVideo ? "dashboard.toastVideoAdded" : "dashboard.toastCourseAdded");
   }
   if (action === "removed") {
-    return isVideo ? "Video removed successfully" : "Course removed successfully";
+    return tCurrent(isVideo ? "dashboard.toastVideoRemoved" : "dashboard.toastCourseRemoved");
   }
-  return isVideo
-    ? "This video is already in your learning list"
-    : "This course is already in your learning list";
+  return tCurrent(isVideo ? "dashboard.toastVideoDuplicate" : "dashboard.toastCourseDuplicate");
 }
 
 export function mapCourseToCardData(
@@ -129,7 +128,7 @@ export function useAddCourseMutation() {
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Failed to add course"));
+      toast.error(getApiErrorMessage(error, tCurrent("dashboard.toastAddFailed")));
     },
   });
 }
@@ -155,7 +154,7 @@ export function useDeleteCourseMutation() {
       toast.success(getCourseToastMessage("removed", context?.youtubePlaylistId ?? ""));
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Failed to remove course"));
+      toast.error(getApiErrorMessage(error, tCurrent("dashboard.toastRemoveFailed")));
     },
   });
 }

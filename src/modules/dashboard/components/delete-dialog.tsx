@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
+import { useTranslation } from "@/modules/i18n";
 import type { UserCourseCardData } from "../types/dashboard";
 
 interface DeleteDialogProps {
@@ -21,6 +22,7 @@ export function DeleteDialog({
   onConfirm,
   isDeleting = false,
 }: DeleteDialogProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose, { disabled: isDeleting });
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function DeleteDialog({
           onClick={onClose}
           disabled={isDeleting}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-text-dim hover:text-text hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50"
-          aria-label="Close dialog"
+          aria-label={t("dashboard.closeDialog")}
         >
           <X className="w-4 h-4" />
         </button>
@@ -74,15 +76,15 @@ export function DeleteDialog({
               id="delete-dialog-title"
               className="text-lg font-heading font-bold text-text tracking-tight"
             >
-              Remove Course?
+              {t("dashboard.deleteCourseTitle")}
             </h3>
 
             <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-              Are you sure you want to remove{" "}
+              {t("dashboard.deleteCourseConfirmBefore")}
               <span id="delete-dialog-course-name" className="font-semibold text-text">
                 &ldquo;{course.title}&rdquo;
               </span>
-              ? All your saved sentences and lesson bookmarks for this course will be permanently detached.
+              {t("dashboard.deleteCourseConfirmAfter")}
             </p>
           </div>
 
@@ -94,7 +96,7 @@ export function DeleteDialog({
               disabled={isDeleting}
               variant="outline"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
 
             <Button
@@ -105,7 +107,7 @@ export function DeleteDialog({
               isLoading={isDeleting}
               variant="destructive"
             >
-              Delete Course
+              {t("dashboard.deleteCourseBtn")}
             </Button>
           </div>
         </div>

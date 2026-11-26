@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import type { Sentence } from "@prisma/client";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import { isOptimisticSentenceId } from "../api/workspace-api";
 import { formatDuration } from "../lib/format";
 import { TokenizedSentence } from "./tokenized-sentence";
@@ -34,6 +35,7 @@ export function SentenceItem({
   isDeleting = false,
   isPending = false,
 }: SentenceItemProps) {
+  const { t } = useTranslation();
   const pending = isPending || isOptimisticSentenceId(sentence.id);
   const deleteDisabled = isDeleting || pending;
 
@@ -64,7 +66,7 @@ export function SentenceItem({
           type="button"
           onClick={() => onJump(sentence.timecode)}
           className="sentence-timecode px-2 py-0.5 rounded font-mono text-xs font-semibold bg-surface-subtle text-text-muted border border-border cursor-pointer hover:bg-brand hover:text-brand-fg transition-colors"
-          title={`Jump video to ${formatDuration(sentence.timecode)}`}
+          title={t("workspace.jumpVideoTo", { time: formatDuration(sentence.timecode) })}
         >
           {formatDuration(sentence.timecode)}
         </button>
@@ -74,8 +76,8 @@ export function SentenceItem({
           onClick={() => onDelete(sentence.id)}
           disabled={deleteDisabled}
           className="delete-sentence-btn w-7 h-7 rounded-lg text-text-dim hover:text-status-weak hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-          title={pending ? "Saving sentence..." : "Delete sentence"}
-          aria-label={pending ? "Saving sentence" : "Delete sentence"}
+          title={pending ? t("workspace.savingSentence") : t("workspace.deleteSentence")}
+          aria-label={pending ? t("workspace.savingSentence") : t("workspace.deleteSentence")}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

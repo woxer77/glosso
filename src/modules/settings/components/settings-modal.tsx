@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
@@ -35,59 +36,59 @@ interface SettingsHotkeyEntry {
   id: string;
   keys: readonly string[];
   alternateKeys?: readonly (readonly string[])[];
-  action: string;
-  description: string;
+  actionKey: TranslationKey;
+  descriptionKey: TranslationKey;
 }
 
 const SETTINGS_HOTKEY_REFERENCE: readonly SettingsHotkeyEntry[] = [
   {
     id: "play-pause",
     keys: ["Ctrl", "Space"],
-    action: "Play / Pause",
-    description: "Toggle video playback",
+    actionKey: "hotkeys.playPause",
+    descriptionKey: "hotkeys.playPauseDesc",
   },
   {
     id: "seek-step",
     keys: ["Ctrl", "Alt", "← / →"],
-    action: "Rewind / Forward",
-    description: "Seek video backward or forward by configured interval",
+    actionKey: "hotkeys.seekStep",
+    descriptionKey: "hotkeys.seekStepDesc",
   },
   {
     id: "volume-step",
     keys: ["Ctrl", "Alt", "↑ / ↓"],
-    action: "Volume Up / Down",
-    description: "Adjust player volume by 10%",
+    actionKey: "hotkeys.volumeStep",
+    descriptionKey: "hotkeys.volumeStepDesc",
   },
   {
     id: "add-expression",
     keys: ["Ctrl", "Alt", "Q"],
-    action: "Add New Expression",
-    description: "Open modal to add a new expression",
+    actionKey: "hotkeys.addExpression",
+    descriptionKey: "hotkeys.addExpressionDesc",
   },
   {
     id: "add-word",
     keys: ["Ctrl", "Alt", "E"],
-    action: "Add New Word",
-    description: "Open modal to add a new word",
+    actionKey: "hotkeys.addWord",
+    descriptionKey: "hotkeys.addWordDesc",
   },
   {
     id: "quick-translate",
     keys: ["Alt", "T"],
     alternateKeys: [["Ctrl", "Alt", "T"]],
-    action: "Quick Translate",
-    description: "Toggle instant translation modal",
+    actionKey: "hotkeys.quickTranslate",
+    descriptionKey: "hotkeys.quickTranslateDesc",
   },
   {
     id: "submit-sentence",
     keys: ["Enter"],
-    action: "Submit Translation",
-    description: "Submit typed sentence from typing bar to history",
+    actionKey: "hotkeys.submitSentence",
+    descriptionKey: "hotkeys.submitSentenceDesc",
   },
   {
     id: "hotkeys-reference",
     keys: ["?"],
-    action: "Hotkeys Reference",
-    description: "Toggle workspace keyboard shortcuts cheatsheet",
+    actionKey: "hotkeys.reference",
+    descriptionKey: "hotkeys.referenceDesc",
   },
 ];
 
@@ -114,6 +115,7 @@ export function SettingsModal({
   onClose,
   initialTab = "general",
 }: SettingsModalProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose);
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [isLoading, setIsLoading] = useState(false);
@@ -272,16 +274,16 @@ export function SettingsModal({
 
   const handleTestKey = (name: string, keyVal: string) => {
     if (!keyVal.trim()) {
-      toast.error(`Please enter a key for ${name} before testing.`);
+      toast.error(t("settings.toastEnterKey", { name }));
       return;
     }
-    toast.info(`Validating ${name} token format...`);
+    toast.info(t("settings.toastValidatingKey", { name }));
     if (testKeyTimerRef.current) clearTimeout(testKeyTimerRef.current);
     testKeyTimerRef.current = setTimeout(() => {
       if (keyVal.length < 15) {
-        toast.error(`Key for ${name} appears too short.`);
+        toast.error(t("settings.toastKeyTooShort", { name }));
       } else {
-        toast.success(`${name} token appears valid.`);
+        toast.success(t("settings.toastKeyValid", { name }));
       }
     }, 400);
   };
@@ -318,10 +320,10 @@ export function SettingsModal({
         customGeminiApiKey: geminiKey.trim() || null,
       });
 
-      toast.success("Settings saved successfully");
+      toast.success(t("settings.toastSaved"));
       onClose();
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Failed to save settings. Please try again."));
+      toast.error(getApiErrorMessage(error, t("settings.toastSaveFailed")));
     } finally {
       setIsSaving(false);
     }
@@ -344,7 +346,7 @@ export function SettingsModal({
               id="settings-modal-title"
               className="font-heading font-extrabold text-base sm:text-lg text-text tracking-tight"
             >
-              Settings
+              {t("settings.title")}
             </h2>
             {isLoading && (
               <Loader2 className="w-4 h-4 animate-spin text-brand" />
@@ -356,7 +358,7 @@ export function SettingsModal({
             id="close-settings-modal-btn"
             onClick={onClose}
             className="w-9 h-9 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close Settings"
+            aria-label={t("settings.closeAria")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -379,7 +381,7 @@ export function SettingsModal({
               )}
             >
               <SlidersHorizontal className="w-4 h-4 shrink-0" />
-              <span className="truncate">General</span>
+              <span className="truncate">{t("settings.tabGeneral")}</span>
             </button>
 
             {/* Tab 2: Languages */}
@@ -395,7 +397,7 @@ export function SettingsModal({
               )}
             >
               <Languages className="w-4 h-4 shrink-0" />
-              <span className="truncate">Languages</span>
+              <span className="truncate">{t("settings.tabLanguages")}</span>
             </button>
 
             {/* Tab 3: Hotkeys */}
@@ -411,7 +413,7 @@ export function SettingsModal({
               )}
             >
               <Keyboard className="w-4 h-4 shrink-0" />
-              <span className="truncate">Hotkeys</span>
+              <span className="truncate">{t("settings.tabHotkeys")}</span>
             </button>
 
             {/* Tab 4: API Keys */}
@@ -427,7 +429,7 @@ export function SettingsModal({
               )}
             >
               <Key className="w-4 h-4 shrink-0" />
-              <span className="truncate">API Keys</span>
+              <span className="truncate">{t("settings.tabApi")}</span>
             </button>
           </div>
 
@@ -439,16 +441,16 @@ export function SettingsModal({
             {activeTab === "general" && (
               <div id="settings-pane-general" className="settings-pane space-y-6">
                 <div>
-                  <h3 className="font-heading font-bold text-sm text-text">General Preferences</h3>
+                  <h3 className="font-heading font-bold text-sm text-text">{t("settings.generalTitle")}</h3>
                   <p className="text-xs text-text-dim">
-                    Configure studio video navigation and vocabulary card preferences.
+                    {t("settings.generalSubtitle")}
                   </p>
                 </div>
 
                 {/* Section 1.1: Video Seek Step */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-semibold text-xs text-text">Video Seek Interval</h4>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.seekIntervalTitle")}</h4>
                     <span
                       id="current-seek-badge"
                       className="px-2 py-0.5 rounded-md bg-brand/15 text-brand font-mono text-xs font-bold border border-brand/25"
@@ -456,7 +458,7 @@ export function SettingsModal({
                       {seekInterval}s
                     </span>
                   </div>
-                  <p className="text-xs text-text-dim">Time skipped forward or backward when using player buttons.</p>
+                  <p className="text-xs text-text-dim">{t("settings.seekIntervalDesc")}</p>
 
                   <div className="flex items-center justify-between p-2 rounded-xl bg-bg border border-border/80 gap-3" id="video-seek-interval-group">
                     <div className="flex items-center gap-1.5">
@@ -464,7 +466,7 @@ export function SettingsModal({
                         type="button"
                         onClick={() => handleStepSeek(-1)}
                         className="stepper-btn w-8 h-8 rounded-lg bg-surface border border-border/70 hover:border-brand hover:text-brand flex items-center justify-center text-text-muted transition-colors cursor-pointer disabled:opacity-40"
-                        aria-label="Decrease interval"
+                        aria-label={t("settings.decreaseInterval")}
                         disabled={seekInterval <= SEEK_STEPS[0]}
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -478,7 +480,7 @@ export function SettingsModal({
                         type="button"
                         onClick={() => handleStepSeek(1)}
                         className="stepper-btn w-8 h-8 rounded-lg bg-surface border border-border/70 hover:border-brand hover:text-brand flex items-center justify-center text-text-muted transition-colors cursor-pointer disabled:opacity-40"
-                        aria-label="Increase interval"
+                        aria-label={t("settings.increaseInterval")}
                         disabled={seekInterval >= SEEK_STEPS[SEEK_STEPS.length - 1]}
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -510,10 +512,10 @@ export function SettingsModal({
                 <div className="p-4 rounded-2xl bg-surface-subtle/30 border border-border/70 flex items-center justify-between gap-4">
                   <div>
                     <h4 className="font-heading font-semibold text-xs text-text">
-                      Show IPA Phonetic Transcriptions
+                      {t("settings.showIpaTitle")}
                     </h4>
                     <p className="text-[11px] text-text-dim">
-                      Displays symbols like [juːˈbɪk.wɪ.təs] in dictionary of words
+                      {t("settings.showIpaDesc")}
                     </p>
                   </div>
                   <label className="glosso-switch relative inline-flex items-center cursor-pointer">
@@ -536,21 +538,21 @@ export function SettingsModal({
             {activeTab === "languages" && (
               <div id="settings-pane-languages" className="settings-pane space-y-6">
                 <div>
-                  <h3 className="font-heading font-bold text-sm text-text">Languages & Translation</h3>
+                  <h3 className="font-heading font-bold text-sm text-text">{t("settings.languagesTitle")}</h3>
                   <p className="text-xs text-text-dim">
-                    Configure your native language, target study language, and translation engine.
+                    {t("settings.languagesSubtitle")}
                   </p>
                 </div>
 
                 {/* Section 2.1: Language Pair */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
-                  <h4 className="font-heading font-semibold text-xs text-text">Language Pair</h4>
+                  <h4 className="font-heading font-semibold text-xs text-text">{t("settings.languagePair")}</h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Native Language */}
                     <div className="space-y-1.5">
                       <label htmlFor="settings-native-lang" className="block text-xs font-semibold text-text">
-                        Native Language
+                        {t("settings.nativeLanguage")}
                       </label>
                       <div className="relative">
                         <select
@@ -584,7 +586,7 @@ export function SettingsModal({
                     {/* Target Learning Language */}
                     <div className="space-y-1.5">
                       <label htmlFor="settings-target-lang" className="block text-xs font-semibold text-text">
-                        Target Learning Language
+                        {t("settings.targetLanguage")}
                       </label>
                       <div className="relative">
                         <select
@@ -620,8 +622,8 @@ export function SettingsModal({
                 {/* Section 2.2: Translation Provider Engine */}
                 <div className="p-3 rounded-xl bg-surface-subtle/25 border border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h4 className="font-heading font-semibold text-xs text-text">Translation Engine</h4>
-                    <p className="text-[11px] text-text-dim">Default service for word popovers and quick translations</p>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.translationEngine")}</h4>
+                    <p className="text-[11px] text-text-dim">{t("settings.translationEngineDesc")}</p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0" id="engine-options-group">
@@ -651,7 +653,7 @@ export function SettingsModal({
                       />
                       <span className="text-xs font-bold text-text">DeepL</span>
                       <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-brand/15 text-brand leading-none">
-                        Recommended
+                        {t("settings.recommended")}
                       </span>
                     </label>
 
@@ -692,9 +694,9 @@ export function SettingsModal({
             {activeTab === "hotkeys" && (
               <div id="settings-pane-hotkeys" className="settings-pane space-y-5">
                 <div>
-                  <h3 className="font-heading font-bold text-sm text-text">Keyboard Shortcuts</h3>
+                  <h3 className="font-heading font-bold text-sm text-text">{t("settings.hotkeysTitle")}</h3>
                   <p className="text-xs text-text-dim">
-                    Quick reference for workspace player controls, modals, and typing shortcuts.
+                    {t("settings.hotkeysSubtitle")}
                   </p>
                 </div>
 
@@ -708,10 +710,10 @@ export function SettingsModal({
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-text">
                           {item.id === "seek-step"
-                            ? `Rewind / Forward (${seekInterval}s)`
-                            : item.action}
+                            ? t("hotkeys.seekStepWithInterval", { seconds: seekInterval })
+                            : t(item.actionKey)}
                         </div>
-                        <div className="text-[11px] text-text-dim">{item.description}</div>
+                        <div className="text-[11px] text-text-dim">{t(item.descriptionKey)}</div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
                         {item.keys.map((key, kIdx) => (
@@ -752,16 +754,16 @@ export function SettingsModal({
             {activeTab === "api" && (
               <div id="settings-pane-api" className="settings-pane space-y-6">
                 <div>
-                  <h3 className="font-heading font-bold text-sm text-text">API Keys & Integrations</h3>
+                  <h3 className="font-heading font-bold text-sm text-text">{t("settings.apiTitle")}</h3>
                   <p className="text-xs text-text-dim">
-                    Connect your private service tokens for YouTube Data API, DeepL, Groq and Gemini.
+                    {t("settings.apiSubtitle")}
                   </p>
                 </div>
 
                 {/* Section 4.1: YouTube API */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-semibold text-xs text-text">Video Source API</h4>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.videoSourceApi")}</h4>
                     <span
                       className={cn(
                         "text-[10px] font-mono flex items-center gap-1",
@@ -776,13 +778,13 @@ export function SettingsModal({
                           youtubeKey ? "bg-status-strong" : "bg-text-dim"
                         )}
                       />
-                      {youtubeKey ? "Configured" : "System Default"}
+                      {youtubeKey ? t("settings.statusConfigured") : t("settings.statusDefault")}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
                     <label htmlFor="api-youtube-key" className="text-xs font-semibold text-text">
-                      YouTube Data API v3
+                      {t("settings.youtubeKeyLabel")}
                     </label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
@@ -798,7 +800,7 @@ export function SettingsModal({
                           type="button"
                           onClick={() => setShowYoutubeKey((v) => !v)}
                           className="toggle-api-key-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer p-1"
-                          title="Show/Hide Key"
+                          title={t("settings.showHideKey")}
                         >
                           {showYoutubeKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -808,7 +810,7 @@ export function SettingsModal({
                         onClick={() => handleTestKey("YouTube Data API", youtubeKey)}
                         className="btn-test-api h-10 px-4 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer shrink-0"
                       >
-                        Test
+                        {t("common.test")}
                       </button>
                     </div>
                   </div>
@@ -817,7 +819,7 @@ export function SettingsModal({
                 {/* Section 4.2: DeepL API */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-semibold text-xs text-text">Translation Engine API</h4>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.translationEngineApi")}</h4>
                     <span
                       className={cn(
                         "text-[10px] font-mono flex items-center gap-1",
@@ -832,13 +834,13 @@ export function SettingsModal({
                           deeplKey ? "bg-status-strong" : "bg-text-dim"
                         )}
                       />
-                      {deeplKey ? "Active" : "System Default"}
+                      {deeplKey ? t("settings.statusActive") : t("settings.statusDefault")}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
                     <label htmlFor="api-deepl-key" className="text-xs font-semibold text-text">
-                      DeepL API Key
+                      {t("settings.deeplKeyLabel")}
                     </label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
@@ -854,7 +856,7 @@ export function SettingsModal({
                           type="button"
                           onClick={() => setShowDeeplKey((v) => !v)}
                           className="toggle-api-key-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer p-1"
-                          title="Show/Hide Key"
+                          title={t("settings.showHideKey")}
                         >
                           {showDeeplKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -864,7 +866,7 @@ export function SettingsModal({
                         onClick={() => handleTestKey("DeepL API", deeplKey)}
                         className="btn-test-api h-10 px-4 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer shrink-0"
                       >
-                        Test
+                        {t("common.test")}
                       </button>
                     </div>
                   </div>
@@ -873,7 +875,7 @@ export function SettingsModal({
                 {/* Section 4.3: Groq API */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-semibold text-xs text-text">Groq LLM Cascade API</h4>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.groqApiTitle")}</h4>
                     <span
                       className={cn(
                         "text-[10px] font-mono flex items-center gap-1",
@@ -888,13 +890,13 @@ export function SettingsModal({
                           groqKey ? "bg-status-strong" : "bg-text-dim"
                         )}
                       />
-                      {groqKey ? "Custom" : "System Default"}
+                      {groqKey ? t("settings.statusCustom") : t("settings.statusDefault")}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
                     <label htmlFor="api-groq-key" className="text-xs font-semibold text-text">
-                      Groq API Key
+                      {t("settings.groqKeyLabel")}
                     </label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
@@ -910,7 +912,7 @@ export function SettingsModal({
                           type="button"
                           onClick={() => setShowGroqKey((v) => !v)}
                           className="toggle-api-key-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer p-1"
-                          title="Show/Hide Key"
+                          title={t("settings.showHideKey")}
                         >
                           {showGroqKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -920,7 +922,7 @@ export function SettingsModal({
                         onClick={() => handleTestKey("Groq API", groqKey)}
                         className="btn-test-api h-10 px-4 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer shrink-0"
                       >
-                        Test
+                        {t("common.test")}
                       </button>
                     </div>
                   </div>
@@ -929,7 +931,7 @@ export function SettingsModal({
                 {/* Section 4.4: Google Gemini API */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-semibold text-xs text-text">Google Gemini API</h4>
+                    <h4 className="font-heading font-semibold text-xs text-text">{t("settings.geminiApiTitle")}</h4>
                     <span
                       className={cn(
                         "text-[10px] font-mono flex items-center gap-1",
@@ -944,13 +946,13 @@ export function SettingsModal({
                           geminiKey ? "bg-status-strong" : "bg-text-dim"
                         )}
                       />
-                      {geminiKey ? "Custom" : "System Default"}
+                      {geminiKey ? t("settings.statusCustom") : t("settings.statusDefault")}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
                     <label htmlFor="api-gemini-key" className="text-xs font-semibold text-text">
-                      Gemini API Key
+                      {t("settings.geminiKeyLabel")}
                     </label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
@@ -966,7 +968,7 @@ export function SettingsModal({
                           type="button"
                           onClick={() => setShowGeminiKey((v) => !v)}
                           className="toggle-api-key-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer p-1"
-                          title="Show/Hide Key"
+                          title={t("settings.showHideKey")}
                         >
                           {showGeminiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -976,7 +978,7 @@ export function SettingsModal({
                         onClick={() => handleTestKey("Gemini API", geminiKey)}
                         className="btn-test-api h-10 px-4 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer shrink-0"
                       >
-                        Test
+                        {t("common.test")}
                       </button>
                     </div>
                   </div>
@@ -994,7 +996,7 @@ export function SettingsModal({
             variant="outline"
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -1003,7 +1005,7 @@ export function SettingsModal({
             isLoading={isSaving}
             onClick={handleSaveChanges}
           >
-            Save Changes
+            {t("settings.saveChanges")}
           </Button>
         </div>
       </div>

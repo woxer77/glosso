@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/modules/i18n";
 import { forgotPasswordSchema, type ForgotPasswordInput } from "../schemas/auth";
 
 interface ForgotPasswordFormProps {
@@ -13,6 +14,7 @@ interface ForgotPasswordFormProps {
 }
 
 export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) {
+  const { t } = useTranslation();
   const [isSent, setIsSent] = useState(false);
   const isMountedRef = useRef(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,7 +48,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
 
     if (!isMountedRef.current) return;
     setIsSent(true);
-    toast.success("Recovery link sent to your email!");
+    toast.success(t("auth.recoveryLinkSent"));
   };
 
   return (
@@ -54,7 +56,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
       <form id="forgot-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <div>
           <label htmlFor="forgot-email" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
-            Email address
+            {t("auth.emailLabel")}
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-dim dark:text-[#9e9485] text-[#64748b]">
@@ -88,7 +90,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
           isLoading={isSubmitting}
           className="auth-submit-btn-bold w-full mt-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#f59e0b] to-[#d97706] text-[#1c1a17] font-semibold text-xs sm:text-sm shadow-md hover:brightness-105"
         >
-          <span>Send Reset Link</span>
+          <span>{t("auth.sendResetLink")}</span>
         </Button>
       </form>
 
@@ -99,7 +101,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-text-muted dark:text-[#c2b9ac] text-[#64748b] hover:text-text dark:hover:text-[#fbfaf8] hover:text-[#0f172a] transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Sign In</span>
+          <span>{t("auth.backToSignIn")}</span>
         </button>
       </div>
 
@@ -110,7 +112,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
         >
           <CheckCircle className="w-4 h-4 text-[#34d399] flex-shrink-0" />
           <span id="auth-alert-text" className="auth-alert-text">
-            Recovery link sent to your email!
+            {t("auth.recoveryLinkSent")}
           </span>
         </div>
       )}

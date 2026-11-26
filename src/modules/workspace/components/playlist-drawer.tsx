@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Check, Play, Search, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import { formatDuration } from "../lib/format";
 import type { QuickSwitcherLesson } from "../types/workspace";
 
@@ -104,6 +105,7 @@ function PlaylistLessonRow({
   lesson: DecoratedPlaylistLesson;
   onOpenLesson: (lessonId: string) => void;
 }) {
+  const { t } = useTranslation();
   const lessonNumStr = String(lesson.lessonNumber).padStart(3, "0");
   const isDone = lesson.computedStatus === "done";
   const isCurrent = lesson.isCurrent;
@@ -184,7 +186,7 @@ function PlaylistLessonRow({
             {isDone && (
               <span
                 className="inline-flex items-center text-status-strong shrink-0"
-                title="Completed"
+                title={t("drawers.completed")}
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               </span>
@@ -249,10 +251,10 @@ function PlaylistLessonRow({
               ? "border border-border/80 bg-surface-subtle text-text hover:border-status-strong hover:text-status-strong hover:bg-surface"
               : "border border-border/80 bg-surface-subtle text-text hover:border-brand hover:text-brand hover:bg-surface"
           )}
-          title={`Open ${lesson.title}`}
+          title={t("drawers.openTitle", { title: lesson.title })}
         >
           <Play className="w-3.5 h-3.5 fill-current" />
-          <span className="sr-only">Open</span>
+          <span className="sr-only">{t("common.open")}</span>
         </button>
       </div>
     </div>
@@ -270,6 +272,7 @@ function VirtualizedPlaylistList({
   filterKey: string;
   onOpenLesson: (lessonId: string) => void;
 }) {
+  const { t } = useTranslation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const prevFilterKeyRef = useRef(filterKey);
   const lastScrolledLessonIdRef = useRef<string | null>(null);
@@ -321,10 +324,10 @@ function VirtualizedPlaylistList({
           className="text-center py-12 px-4 space-y-1"
         >
           <p className="font-semibold text-xs text-text">
-            No tracks matching filter
+            {t("drawers.noMatchingTracks")}
           </p>
           <p className="text-[11px] text-text-muted">
-            Try adjusting your search query or switching active tab.
+            {t("drawers.noMatchingTracksHint")}
           </p>
         </div>
       ) : (
@@ -361,11 +364,13 @@ export function PlaylistDrawer({
   isOpen,
   onClose,
   courseId,
-  courseTitle = "Course Playlist",
+  courseTitle,
   currentLessonId,
   lessons = [],
 }: PlaylistDrawerProps) {
   const router = useRouter();
+  const { t } = useTranslation();
+  const resolvedCourseTitle = courseTitle ?? t("drawers.coursePlaylist");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<PlaylistFilterType>("all");
 
@@ -446,12 +451,12 @@ export function PlaylistDrawer({
               <h2
                 id="playlist-drawer-title"
                 className="font-heading font-bold text-sm sm:text-base text-text truncate"
-                title={courseTitle}
+                title={resolvedCourseTitle}
               >
-                {courseTitle}
+                {resolvedCourseTitle}
               </h2>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-surface border border-border text-text-dim shrink-0">
-                {lessons.length} VIDEOS
+                {t("drawers.videosCount", { count: lessons.length })}
               </span>
             </div>
 
@@ -460,7 +465,7 @@ export function PlaylistDrawer({
               id="close-playlist-drawer-btn"
               onClick={onClose}
               className="w-7 h-7 rounded border border-border hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label="Close Playlist Drawer"
+              aria-label={t("drawers.closePlaylist")}
             >
               <X className="w-4 h-4" />
             </button>
@@ -477,7 +482,7 @@ export function PlaylistDrawer({
                 id="playlist-drawer-search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Quick find by name or tag..."
+                placeholder={t("drawers.searchPlaceholder")}
                 className="w-full h-7 pl-7 pr-7 rounded bg-surface border border-border text-xs text-text placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
               />
               {searchQuery && (
@@ -486,7 +491,7 @@ export function PlaylistDrawer({
                   id="playlist-drawer-search-clear"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
-                  title="Clear search"
+                  title={t("vocabulary.clearSearch")}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -508,7 +513,7 @@ export function PlaylistDrawer({
                     : "text-text-muted hover:text-text"
                 )}
               >
-                ALL
+                {t("drawers.filterAll")}
               </button>
               <button
                 type="button"
@@ -521,7 +526,7 @@ export function PlaylistDrawer({
                     : "text-text-muted hover:text-text"
                 )}
               >
-                DONE
+                {t("drawers.filterDone")}
               </button>
               <button
                 type="button"
@@ -534,7 +539,7 @@ export function PlaylistDrawer({
                     : "text-text-muted hover:text-text"
                 )}
               >
-                IN PROGRESS
+                {t("drawers.filterInProgress")}
               </button>
             </div>
           </div>

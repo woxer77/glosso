@@ -2,6 +2,7 @@
 
 import { Tv } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/modules/i18n";
 
 interface EmptyStateProps {
   onLoadRecommended?: () => void;
@@ -9,6 +10,8 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       id="empty-state-section"
@@ -19,11 +22,11 @@ export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps)
       </div>
 
       <h3 className="text-xl sm:text-2xl font-heading font-bold text-text tracking-tight">
-        No courses added yet
+        {t("dashboard.emptyTitle")}
       </h3>
 
       <p className="text-xs sm:text-sm text-text-muted mt-3 max-w-lg leading-relaxed">
-        Paste a YouTube playlist or video link in the bar above or pick one of our recommended topics to start learning immediately.
+        {t("dashboard.emptyDescription")}
       </p>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 w-full sm:w-auto">
@@ -34,7 +37,7 @@ export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps)
           variant="primary"
           className="w-full sm:w-auto px-5"
         >
-          <span>Load Recommended Courses</span>
+          <span>{t("dashboard.loadRecommended")}</span>
         </Button>
 
         <Button
@@ -44,7 +47,7 @@ export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps)
           variant="secondary"
           className="w-full sm:w-auto px-5"
         >
-          <span>Paste URL</span>
+          <span>{t("dashboard.pasteUrl")}</span>
         </Button>
       </div>
     </div>

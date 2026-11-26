@@ -6,26 +6,27 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { cn } from "@/lib/utils";
+import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import type { MasteryLevel } from "../types/vocabulary";
 
 const MASTERY_OPTIONS: ReadonlyArray<{
   value: MasteryLevel;
-  label: string;
+  labelKey: TranslationKey;
   activeClass: string;
 }> = [
   {
     value: "weak",
-    label: "Weak",
+    labelKey: "vocabulary.weak",
     activeClass: "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]",
   },
   {
     value: "medium",
-    label: "Medium",
+    labelKey: "vocabulary.medium",
     activeClass: "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]",
   },
   {
     value: "strong",
-    label: "Strong",
+    labelKey: "vocabulary.strong",
     activeClass: "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]",
   },
 ];
@@ -48,6 +49,7 @@ export function AddExpressionModal({
   onAdd,
   isSubmitting = false,
 }: AddExpressionModalProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose, { disabled: isSubmitting });
   const [phrase, setPhrase] = useState("");
   const [translation, setTranslation] = useState("");
@@ -125,7 +127,7 @@ export function AddExpressionModal({
             id="add-expr-title"
             className="font-heading font-bold text-base sm:text-lg text-text tracking-tight"
           >
-            Add New Expression
+            {t("vocabulary.modalAddExpressionTitle")}
           </h3>
           <Button
             type="button"
@@ -134,7 +136,7 @@ export function AddExpressionModal({
             size="icon"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <X className="w-4 h-4" />
           </Button>
@@ -146,7 +148,7 @@ export function AddExpressionModal({
               htmlFor="expr-input"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Expression / Idiom <span className="text-status-weak">*</span>
+              {t("vocabulary.expressionLabel")} <span className="text-status-weak">*</span>
             </label>
             <input
               ref={inputRef}
@@ -157,7 +159,7 @@ export function AddExpressionModal({
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. take into account"
+              placeholder={t("vocabulary.expressionPlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -167,7 +169,7 @@ export function AddExpressionModal({
               htmlFor="new-expr-trans"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Translation
+              {t("vocabulary.translationLabel")}
             </label>
             <input
               type="text"
@@ -175,7 +177,7 @@ export function AddExpressionModal({
               value={translation}
               onChange={(e) => setTranslation(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. consider or keep in mind"
+              placeholder={t("vocabulary.expressionTranslationPlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -185,7 +187,7 @@ export function AddExpressionModal({
               htmlFor="new-expr-example"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Context Example
+              {t("vocabulary.contextExampleLabel")}
             </label>
             <input
               type="text"
@@ -193,14 +195,14 @@ export function AddExpressionModal({
               value={example}
               onChange={(e) => setExample(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. We need to take all factors into account."
+              placeholder={t("vocabulary.expressionExamplePlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-text mb-1.5">
-              Proficiency Stage
+              {t("vocabulary.proficiencyLabel")}
             </label>
             <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
               {MASTERY_OPTIONS.map((option) => {
@@ -222,7 +224,7 @@ export function AddExpressionModal({
                         : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
                     )}
                   >
-                    {option.label}
+                    {t(option.labelKey)}
                   </button>
                 );
               })}
@@ -237,14 +239,14 @@ export function AddExpressionModal({
               onClick={onClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting || !phrase.trim()}
               isLoading={isSubmitting}
             >
-              Save Expression
+              {t("vocabulary.saveExpression")}
             </Button>
           </div>
         </form>

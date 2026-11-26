@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "@/modules/i18n";
 import type { ContextExample } from "../types/vocabulary";
 
 interface VocabularyCardExamplesProps {
@@ -9,6 +10,7 @@ interface VocabularyCardExamplesProps {
 }
 
 export function VocabularyCardExamples({ examples }: VocabularyCardExamplesProps) {
+  const { t } = useTranslation();
   const [exampleIndex, setExampleIndex] = useState(0);
 
   const hasExamples = examples.length > 0;
@@ -29,7 +31,7 @@ export function VocabularyCardExamples({ examples }: VocabularyCardExamplesProps
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-text-muted">Examples</span>
+        <span className="text-xs font-medium text-text-muted">{t("vocabulary.examples")}</span>
 
         {hasExamples && (
           <div className="flex items-center gap-1">
@@ -38,19 +40,19 @@ export function VocabularyCardExamples({ examples }: VocabularyCardExamplesProps
               onClick={handlePrevExample}
               disabled={safeIndex === 0}
               className="example-prev-btn w-5 h-5 rounded hover:bg-surface-hover text-text-dim hover:text-text flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Previous example"
+              aria-label={t("vocabulary.previousExample")}
             >
               <ChevronLeft className="w-3 h-3" />
             </button>
             <span className="example-counter text-xs font-mono text-text-dim min-w-[36px] text-center">
-              {safeIndex + 1} of {examples.length}
+              {t("vocabulary.exampleCounter", { current: safeIndex + 1, total: examples.length })}
             </span>
             <button
               type="button"
               onClick={handleNextExample}
               disabled={safeIndex >= examples.length - 1}
               className="example-next-btn w-5 h-5 rounded hover:bg-surface-hover text-text-dim hover:text-text flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Next example"
+              aria-label={t("vocabulary.nextExample")}
             >
               <ChevronRight className="w-3 h-3" />
             </button>
@@ -68,7 +70,7 @@ export function VocabularyCardExamples({ examples }: VocabularyCardExamplesProps
           )}
         </div>
       ) : (
-        <p className="text-xs text-text-dim italic">No context examples available.</p>
+        <p className="text-xs text-text-dim italic">{t("vocabulary.noExamples")}</p>
       )}
     </div>
   );

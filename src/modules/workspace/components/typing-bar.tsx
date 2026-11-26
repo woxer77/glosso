@@ -3,9 +3,15 @@
 import { useRef, useState } from "react";
 import { Info, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import { useClientPreferences } from "@/modules/settings";
 import { PLAYER_HOTKEY_HINTS } from "../constants/hotkeys";
 import { usePlayerStore } from "../store/player-store";
+
+const HINT_ACTION_KEYS: Record<string, TranslationKey> = {
+  "play-pause": "hotkeys.playPause",
+  "volume-step": "hotkeys.volumeStep",
+};
 
 interface TypingBarProps {
   onSubmitSentence: (text: string) => Promise<void>;
@@ -17,6 +23,7 @@ export function TypingBar({
   onSubmitSentence,
   disabled = false,
 }: TypingBarProps) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const { seekInterval } = useClientPreferences();
@@ -58,7 +65,7 @@ export function TypingBar({
             disabled={disabled}
             onClick={() => rewind(seekInterval)}
             className="h-full px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-50 disabled:pointer-events-none text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-            title={`Rewind ${seekInterval} seconds (Ctrl+Alt+←)`}
+            title={t("workspace.rewindTitle", { seconds: seekInterval })}
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="text-xs font-mono font-bold">-{seekInterval}s</span>
@@ -70,8 +77,8 @@ export function TypingBar({
             disabled={disabled}
             onClick={togglePlay}
             className="h-full w-10 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-50 disabled:pointer-events-none text-text flex items-center justify-center transition-colors cursor-pointer"
-            title="Play / Pause Video (Ctrl+Space)"
-            aria-label={isPlaying ? "Pause video" : "Play video"}
+            title={t("workspace.playPauseTitle")}
+            aria-label={isPlaying ? t("workspace.pauseVideo") : t("workspace.playVideo")}
           >
             {isPlaying ? (
               <Pause className="w-3.5 h-3.5 fill-current" />
@@ -86,7 +93,7 @@ export function TypingBar({
             disabled={disabled}
             onClick={() => forward(seekInterval)}
             className="h-full px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-50 disabled:pointer-events-none text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-            title={`Forward ${seekInterval} seconds (Ctrl+Alt+→)`}
+            title={t("workspace.forwardTitle", { seconds: seekInterval })}
           >
             <RotateCw className="w-3.5 h-3.5" />
             <span className="text-xs font-mono font-bold">+{seekInterval}s</span>
@@ -102,7 +109,7 @@ export function TypingBar({
             value={text}
             disabled={disabled}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Type the sentence you just heard in the video..."
+            placeholder={t("workspace.typingPlaceholder")}
             autoComplete="off"
             className="w-full h-full pl-3.5 pr-9 rounded-lg border border-border bg-bg text-text text-xs sm:text-sm placeholder:text-text-dim focus:outline-none focus:border-brand disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-inner box-border"
           />
@@ -122,7 +129,7 @@ export function TypingBar({
                 e.preventDefault();
                 e.stopPropagation();
               }}
-              aria-label="Player keyboard shortcuts"
+              aria-label={t("workspace.playerShortcutsAria")}
               aria-describedby={disabled ? undefined : "typing-hotkeys-tooltip"}
               className="w-5 h-5 rounded-full text-text-dim hover:text-text focus-visible:text-text disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-default focus:outline-none"
             >
@@ -136,7 +143,7 @@ export function TypingBar({
                 className="pointer-events-none invisible opacity-0 group-hover/hotkeys:visible group-hover/hotkeys:opacity-100 group-focus-within/hotkeys:visible group-focus-within/hotkeys:opacity-100 transition-opacity duration-150 absolute bottom-full right-0 mb-2.5 w-64 rounded-xl border border-border bg-surface p-3 shadow-xl z-50"
               >
                 <p className="text-[11px] font-heading font-bold text-text mb-2">
-                  Player Shortcuts
+                  {t("workspace.playerShortcuts")}
                 </p>
                 <div className="space-y-1.5">
                   {PLAYER_HOTKEY_HINTS.map((hint) => (
@@ -146,7 +153,9 @@ export function TypingBar({
                     >
                       <span className="text-text-muted">
                         {hint.id === "seek-step"
-                          ? `Rewind / Forward ${seekInterval}s`
+                          ? t("hotkeys.seekStepShort", { seconds: seekInterval })
+                          : HINT_ACTION_KEYS[hint.id]
+                          ? t(HINT_ACTION_KEYS[hint.id])
                           : hint.action}
                       </span>
                       <span className="flex items-center gap-0.5 shrink-0 font-mono text-[10px] font-semibold text-text">
@@ -175,7 +184,7 @@ export function TypingBar({
           disabled={disabled || !text.trim()}
           className="h-full px-4 rounded-lg bg-brand hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none text-brand-fg font-medium text-xs flex items-center justify-center transition-all cursor-pointer shrink-0 box-border gap-1.5"
         >
-          <span>Send</span>
+          <span>{t("workspace.send")}</span>
         </button>
       </form>
     </div>

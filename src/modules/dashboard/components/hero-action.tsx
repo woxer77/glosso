@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { YoutubeIcon } from "@/ui/icons/youtube-icon";
 import { Button, Input } from "@/components/ui";
+import { useTranslation } from "@/modules/i18n";
 import { RECOMMENDATIONS } from "../constants/recommendations";
 import { validateCourseUrl } from "../lib/validation";
 
@@ -18,6 +19,7 @@ export function HeroAction({
   isSubmitting = false,
   inputRef,
 }: HeroActionProps) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | undefined>();
   const localInputRef = useRef<HTMLInputElement>(null);
@@ -75,10 +77,10 @@ export function HeroAction({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <h1 className="text-xl sm:text-2xl font-heading font-bold text-text tracking-tight">
-                  Add New Video Course
+                  {t("dashboard.addCourseTitle")}
                 </h1>
                 <p className="text-xs sm:text-sm text-text-muted mt-1">
-                  Import entire playlists or individual lessons to train listening comprehension.
+                  {t("dashboard.addCourseSubtitle")}
                 </p>
               </div>
             </div>
@@ -94,7 +96,7 @@ export function HeroAction({
                 type="text"
                 value={url}
                 onChange={handleUrlChange}
-                placeholder="Paste YouTube playlist or video URL here (e.g., https://youtube.com/playlist?list=...)"
+                placeholder={t("dashboard.addCoursePlaceholder")}
                 className="h-11"
                 containerClassName="flex-1 min-w-0"
                 autoComplete="off"
@@ -109,8 +111,8 @@ export function HeroAction({
                       disabled={isSubmitting}
                       onClick={handleClear}
                       className="p-1 text-text-dim hover:text-text rounded-md transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:pointer-events-none"
-                      title="Clear input"
-                      aria-label="Clear input"
+                      title={t("dashboard.clearInput")}
+                      aria-label={t("dashboard.clearInput")}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -125,13 +127,13 @@ export function HeroAction({
                 isLoading={isSubmitting}
                 className="h-11 px-5"
               >
-                <span>Add Course</span>
+                <span>{t("dashboard.addCourseButton")}</span>
               </Button>
             </form>
 
             <div className="flex flex-col gap-2 pt-1">
               <div className="text-[11px] font-medium text-text-dim uppercase tracking-wider">
-                <span>Quick Recommendations:</span>
+                <span>{t("dashboard.quickRecommendations")}</span>
               </div>
 
               <div

@@ -27,6 +27,7 @@ import {
   writeStoredDimension,
 } from "@/modules/workspace/lib/layout-storage";
 import { sendProgressBeacon } from "@/modules/workspace/lib/progress-beacon";
+import { useTranslation } from "@/modules/i18n";
 
 export const LESSON_COMPLETION_THRESHOLD = 0.9;
 
@@ -61,6 +62,7 @@ export function PlayerCenter({
   speechLang,
   onAddVocabulary,
 }: PlayerCenterProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [videoHeight, setVideoHeight] = useState(DEFAULT_VIDEO_HEIGHT);
   const videoHeightRef = useRef(DEFAULT_VIDEO_HEIGHT);
@@ -231,7 +233,7 @@ export function PlayerCenter({
     try {
       await createSentenceMutation.mutateAsync({ text, timecode: time });
     } catch (error) {
-      toast.error("Failed to save sentence");
+      toast.error(t("workspace.failedSaveSentence"));
       throw error;
     }
   };
@@ -241,9 +243,9 @@ export function PlayerCenter({
     setDeletingId(sentenceId);
     try {
       await deleteSentenceMutation.mutateAsync(sentenceId);
-      toast.success("Sentence removed");
+      toast.success(t("workspace.sentenceRemoved"));
     } catch {
-      toast.error("Failed to delete sentence");
+      toast.error(t("workspace.failedDeleteSentence"));
     } finally {
       setDeletingId(null);
     }
@@ -267,7 +269,7 @@ export function PlayerCenter({
     <section
       id="player-center-panel"
       className="flex-1 min-w-0 flex flex-col h-full bg-bg overflow-hidden relative select-none md:select-auto"
-      aria-label="Studio Video Player and Sentence Trainer"
+      aria-label={t("workspace.playerAriaLabel")}
     >
       <div
         ref={containerRef}
@@ -313,7 +315,7 @@ export function PlayerCenter({
         id="horizontal-resize-divider"
         direction="horizontal"
         onResize={handleResize}
-        title="Drag to resize video player height"
+        title={t("workspace.dragToResizeVideo")}
       />
 
       <SentencesHistory

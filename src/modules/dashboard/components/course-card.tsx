@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Layers, Play, Trash2 } from "lucide-react";
 import { YoutubeIcon } from "@/ui/icons/youtube-icon";
+import { useTranslation } from "@/modules/i18n";
 import type { UserCourseCardData } from "../types/dashboard";
 
 interface CourseCardProps {
@@ -11,10 +12,14 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
+  const { t } = useTranslation();
   const activeLessonId = course.lastWatchedLesson?.id || "1";
   const lessonLabel = course.lastWatchedLesson
-    ? `Lesson ${String(course.lastWatchedLesson.lessonNumber).padStart(2, "0")} — ${course.lastWatchedLesson.title}`
-    : "Not started yet";
+    ? t("dashboard.lessonItem", {
+        num: String(course.lastWatchedLesson.lessonNumber).padStart(2, "0"),
+        title: course.lastWatchedLesson.title,
+      })
+    : t("dashboard.notStartedYet");
 
   return (
     <article
@@ -41,10 +46,17 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
         <div className="absolute top-3 left-3 flex items-center gap-1.5 z-20">
           <div
             className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-black/75 text-white backdrop-blur-md flex items-center gap-1.5 shadow-xs"
-            title="Total course lessons"
+            title={t("dashboard.totalCourseLessons")}
           >
             <Layers className="w-3 h-3 text-text-dim" />
-            <span>{course.totalLessons} {course.totalLessons === 1 ? "lesson" : "lessons"}</span>
+            <span>
+              {t(
+                course.totalLessons === 1
+                  ? "dashboard.lessonCountOne"
+                  : "dashboard.lessonCountMany",
+                { count: course.totalLessons }
+              )}
+            </span>
           </div>
         </div>
 
@@ -53,8 +65,8 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
             type="button"
             onClick={() => onDeleteRequest(course)}
             className="btn-delete-course w-8 h-8 rounded-lg bg-black/60 hover:bg-status-weak text-white/80 hover:text-white backdrop-blur-md flex items-center justify-center transition-all cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
-            title="Remove course"
-            aria-label="Remove course"
+            title={t("dashboard.removeCourse")}
+            aria-label={t("dashboard.removeCourse")}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -63,7 +75,7 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
         <Link
           href={`/workspace/${course.courseId}/${activeLessonId}`}
           className="absolute inset-0 flex items-center justify-center z-10"
-          aria-label="Open Course"
+          aria-label={t("dashboard.openCourse")}
         >
           <div className="w-12 h-12 rounded-full bg-brand text-brand-fg flex items-center justify-center shadow-xl shadow-black/50 border-t border-white/25 opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">
             <Play className="w-5 h-5 fill-current ml-0.5" />
@@ -88,7 +100,7 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
         <div className="rounded-xl bg-surface-subtle/80 p-3.5 border border-border/70 flex flex-col gap-2">
           <div className="flex items-center justify-between text-[11px]">
             <span className="uppercase font-mono tracking-wider text-text-dim font-medium">
-              Last watched lesson:
+              {t("dashboard.lastWatchedLesson")}
             </span>
             <span className="font-mono text-brand font-semibold">{course.progressPercent}%</span>
           </div>
@@ -109,7 +121,7 @@ export function CourseCard({ course, onDeleteRequest }: CourseCardProps) {
           href={`/workspace/${course.courseId}/${activeLessonId}`}
           className="w-full py-2.5 px-4 rounded-xl bg-surface-subtle hover:bg-brand text-text hover:text-brand-fg border border-border hover:border-brand text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-2xs group/btn"
         >
-          <span>Continue Lesson</span>
+          <span>{t("dashboard.continueLesson")}</span>
           <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
         </Link>
       </div>

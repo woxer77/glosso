@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
 import { toast } from "sonner";
+import { tCurrent } from "@/modules/i18n";
 import {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
@@ -241,7 +242,7 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
         isLoading: false,
       });
     } catch (error) {
-      const message = getApiErrorMessage(error, "Translation failed. Please try again.");
+      const message = getApiErrorMessage(error, tCurrent("translate.failedToast"));
       set({
         error: message,
         isLoading: false,

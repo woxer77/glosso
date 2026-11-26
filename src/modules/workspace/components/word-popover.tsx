@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "@/modules/i18n";
 import { useClientPreferences } from "@/modules/settings";
 import type { WordPopoverItemData, WordPopoverTargetRect } from "../types/popover";
 import {
@@ -43,6 +44,7 @@ export function WordPopover({
   onClose,
   onAdd,
 }: WordPopoverProps) {
+  const { t } = useTranslation();
   const popoverRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [mounted, setMounted] = useState(false);
@@ -99,7 +101,7 @@ export function WordPopover({
 
   const handleSpeak = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      toast.error("Speech synthesis is not supported in this browser");
+      toast.error(t("popover.speechNotSupported"));
       return;
     }
 
@@ -115,26 +117,25 @@ export function WordPopover({
     if (onAdd) {
       onAdd({ text, type, contextSentence });
     } else {
-      const categoryName = type === "word" ? "Words" : "Expressions";
-      toast.success(`Added "${text}" to ${categoryName}`);
+      const categoryName = type === "word" ? t("vocabulary.words") : t("vocabulary.expressions");
+      toast.success(t("popover.addedToCategory", { text, category: categoryName }));
     }
     onClose();
   };
 
   if (!isOpen || !mounted || !targetRect) return null;
 
-  const badgeText = type === "word" ? pos || "word" : "expression";
+  const badgeText =
+    type === "word" ? pos || t("popover.wordBadge") : t("popover.expressionBadge");
   const defaultTranslationHint =
-    type === "word"
-      ? "Save to generate AI translation, IPA and context examples."
-      : "Save to generate AI translation and context examples.";
+    type === "word" ? t("popover.defaultWordHint") : t("popover.defaultExpressionHint");
 
   return createPortal(
     <div
       ref={popoverRef}
       id="word-translation-popover"
       role="dialog"
-      aria-label="Word Quick Translate and Save"
+      aria-label={t("popover.title")}
       tabIndex={-1}
       style={{
         position: "fixed",
@@ -171,7 +172,7 @@ export function WordPopover({
           id="close-word-popover-btn"
           onClick={onClose}
           className="w-6 h-6 rounded-lg text-text-dim hover:text-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          aria-label="Close popover"
+          aria-label={t("popover.close")}
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -189,7 +190,7 @@ export function WordPopover({
 
         <div className="bg-surface-subtle rounded-lg p-2 border border-border/60">
           <span className="text-xs font-medium text-text-dim block mb-0.5">
-            Detected in lesson sentence:
+            {t("popover.detectedInSentence")}
           </span>
           <p className="text-xs text-text-muted italic leading-snug line-clamp-3">
             &ldquo;{contextSentence}&rdquo;
@@ -205,7 +206,7 @@ export function WordPopover({
           className="flex-1 py-1.5 px-3 rounded-lg bg-brand hover:bg-brand-hover text-brand-fg font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Add to Vocabulary</span>
+          <span>{t("popover.addToVocabulary")}</span>
         </button>
 
         <button
@@ -213,8 +214,8 @@ export function WordPopover({
           id="popover-speak-btn"
           onClick={handleSpeak}
           className="w-8 h-8 rounded-lg border border-border hover:border-brand/40 bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title="Listen pronunciation"
-          aria-label="Listen pronunciation"
+          title={t("popover.listenPronunciation")}
+          aria-label={t("popover.listenPronunciation")}
         >
           <Volume2 className="w-4 h-4" />
         </button>

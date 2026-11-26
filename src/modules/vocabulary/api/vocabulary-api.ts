@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
+import { tCurrent } from "@/modules/i18n";
 import type {
   VocabularyItem,
   VocabularyFilter,
@@ -64,11 +65,17 @@ export function useAddVocabularyMutation() {
     mutationFn: (input: AddVocabularyInput) => addVocabularyApi(input),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
-      const label = data.type === "expression" ? "Expression" : "Word";
-      toast.success(`${label} "${data.text}" added successfully`);
+      toast.success(
+        tCurrent(
+          data.type === "expression"
+            ? "vocabulary.toastExpressionAdded"
+            : "vocabulary.toastWordAdded",
+          { text: data.text }
+        )
+      );
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Failed to save vocabulary item"));
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.toastSaveFailed")));
     },
   });
 }
@@ -80,10 +87,10 @@ export function useDeleteVocabularyMutation() {
     mutationFn: (id: string) => deleteVocabularyApi(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
-      toast.success("Vocabulary item removed");
+      toast.success(tCurrent("vocabulary.toastRemoved"));
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Failed to remove vocabulary item"));
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.toastRemoveFailed")));
     },
   });
 }
@@ -122,7 +129,7 @@ export function useUpdateMasteryMutation() {
           queryClient.setQueryData(key, data);
         }
       }
-      toast.error(getApiErrorMessage(error, "Failed to update mastery"));
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.toastMasteryFailed")));
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });

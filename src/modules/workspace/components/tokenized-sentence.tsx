@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import { WordPopover, type WordPopoverTargetRect } from "./word-popover";
 
 export interface TokenizedSentenceProps {
@@ -121,6 +122,7 @@ export function TokenizedSentence({
   speechLang,
   onAddVocabulary,
 }: TokenizedSentenceProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLParagraphElement>(null);
   const isDraggingRef = useRef(false);
   const dragRangeRef = useRef<TokenRange | null>(null);
@@ -242,7 +244,7 @@ export function TokenizedSentence({
                     ? "bg-brand/15 text-brand font-semibold hover:bg-brand/25"
                     : "hover:bg-brand/20 hover:text-brand"
                 )}
-                aria-label={`Select word ${token.text}`}
+                aria-label={t("workspace.selectWordAria", { word: token.text })}
               >
                 {token.text}
               </span>

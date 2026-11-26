@@ -3,7 +3,19 @@
 import { useEffect } from "react";
 import { Keyboard, X } from "lucide-react";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
+import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import { WORKSPACE_HOTKEYS } from "../constants/hotkeys";
+
+const HOTKEY_KEYS: Record<string, { action: TranslationKey; description: TranslationKey }> = {
+  "play-pause": { action: "hotkeys.playPause", description: "hotkeys.playPauseDesc" },
+  "seek-step": { action: "hotkeys.seekStep", description: "hotkeys.seekStepDesc" },
+  "volume-step": { action: "hotkeys.volumeStep", description: "hotkeys.volumeStepDesc" },
+  "add-expression": { action: "hotkeys.addExpression", description: "hotkeys.addExpressionDesc" },
+  "add-word": { action: "hotkeys.addWord", description: "hotkeys.addWordDesc" },
+  "quick-translate": { action: "hotkeys.quickTranslate", description: "hotkeys.quickTranslateDesc" },
+  "submit-sentence": { action: "hotkeys.submitSentence", description: "hotkeys.submitSentenceDesc" },
+  "hotkeys-reference": { action: "hotkeys.reference", description: "hotkeys.referenceDesc" },
+};
 
 export interface HotkeysModalProps {
   isOpen: boolean;
@@ -11,6 +23,7 @@ export interface HotkeysModalProps {
 }
 
 export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose);
 
   useEffect(() => {
@@ -50,10 +63,10 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
                 id="hotkeys-modal-title"
                 className="font-heading font-extrabold text-base text-text tracking-tight"
               >
-                Keyboard Shortcuts
+                {t("hotkeys.title")}
               </h2>
               <p className="text-[11px] text-text-dim">
-                Studio navigation and quick actions
+                {t("hotkeys.subtitle")}
               </p>
             </div>
           </div>
@@ -62,7 +75,7 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close shortcuts dialog"
+            aria-label={t("hotkeys.closeAria")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -70,14 +83,20 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
 
         {/* Shortcuts List */}
         <div className="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto">
-          {WORKSPACE_HOTKEYS.map((item) => (
+          {WORKSPACE_HOTKEYS.map((item) => {
+            const mapped = HOTKEY_KEYS[item.id];
+            return (
             <div
               key={item.id}
               className="p-3 rounded-xl bg-surface-subtle/25 border border-border/70 flex items-center justify-between gap-4"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-text">{item.action}</p>
-                <p className="text-[11px] text-text-dim mt-0.5">{item.description}</p>
+                <p className="text-xs font-semibold text-text">
+                  {mapped ? t(mapped.action) : item.action}
+                </p>
+                <p className="text-[11px] text-text-dim mt-0.5">
+                  {mapped ? t(mapped.description) : item.description}
+                </p>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
@@ -100,18 +119,23 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
                 ))}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-border bg-surface-subtle/20 flex items-center justify-between text-xs text-text-dim">
-          <span>Press <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-bg border border-border">?</kbd> anytime to view</span>
+          <span>
+            {t("hotkeys.pressHintBefore")}
+            <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-bg border border-border">?</kbd>
+            {t("hotkeys.pressHintAfter")}
+          </span>
           <button
             type="button"
             onClick={onClose}
             className="px-3.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text font-semibold text-xs transition-colors cursor-pointer"
           >
-            Got it
+            {t("common.gotIt")}
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Play, Quote } from "lucide-react";
 import type { Sentence } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/modules/i18n";
 import { isOptimisticSentenceId } from "../api/workspace-api";
 import { formatDuration } from "../lib/format";
 import { SentenceItem } from "./sentence-item";
@@ -37,6 +38,7 @@ export function SentencesHistory({
   hasResumed,
   onJumpToSavedTime,
 }: SentencesHistoryProps) {
+  const { t } = useTranslation();
   const [localHasResumed, setLocalHasResumed] = useState(false);
   const isResumed = hasResumed ?? localHasResumed;
 
@@ -45,7 +47,7 @@ export function SentencesHistory({
       <div className="px-4 py-2.5 border-b border-border bg-surface flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <span className="font-heading font-bold text-xs sm:text-sm text-text">
-            Sentences History
+            {t("workspace.sentencesHistory")}
           </span>
         </div>
 
@@ -60,9 +62,9 @@ export function SentencesHistory({
             }}
             leftIcon={<Play className="w-3 h-3 fill-current text-brand" />}
             className="h-7 px-2.5 text-[11px] font-mono border-border hover:border-brand/50 hover:text-brand"
-            title={`Resume lesson from ${formatDuration(savedTimecode)}`}
+            title={t("workspace.resumeTitle", { time: formatDuration(savedTimecode) })}
           >
-            Resume {formatDuration(savedTimecode)}
+            {t("workspace.resume", { time: formatDuration(savedTimecode) })}
           </Button>
         )}
       </div>
@@ -73,9 +75,9 @@ export function SentencesHistory({
             <div className="w-10 h-10 rounded-xl bg-surface-subtle flex items-center justify-center text-text-dim border border-border">
               <Quote className="w-5 h-5 opacity-60" />
             </div>
-            <p className="text-xs font-medium text-text-muted">No sentences saved yet</p>
+            <p className="text-xs font-medium text-text-muted">{t("workspace.noSentencesTitle")}</p>
             <p className="text-[11px] text-text-dim max-w-xs leading-normal">
-              Type what you hear into the typing bar below and press Enter to save.
+              {t("workspace.noSentencesHint")}
             </p>
           </div>
         ) : (

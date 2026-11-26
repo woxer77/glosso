@@ -6,27 +6,28 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { cn } from "@/lib/utils";
+import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import { CEFR_LEVELS, getCefrBadgeClass } from "../lib/cefr";
 import type { MasteryLevel } from "../types/vocabulary";
 
 const MASTERY_OPTIONS: ReadonlyArray<{
   value: MasteryLevel;
-  label: string;
+  labelKey: TranslationKey;
   activeClass: string;
 }> = [
   {
     value: "weak",
-    label: "Weak",
+    labelKey: "vocabulary.weak",
     activeClass: "bg-status-weak/20 text-status-weak border border-status-weak/50 shadow-xs scale-[1.02]",
   },
   {
     value: "medium",
-    label: "Medium",
+    labelKey: "vocabulary.medium",
     activeClass: "bg-status-medium/20 text-status-medium border border-status-medium/50 shadow-xs scale-[1.02]",
   },
   {
     value: "strong",
-    label: "Strong",
+    labelKey: "vocabulary.strong",
     activeClass: "bg-status-strong/20 text-status-strong border border-status-strong/50 shadow-xs scale-[1.02]",
   },
 ];
@@ -50,6 +51,7 @@ export function AddWordModal({
   onAdd,
   isSubmitting = false,
 }: AddWordModalProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose, { disabled: isSubmitting });
   const [word, setWord] = useState("");
   const [translation, setTranslation] = useState("");
@@ -130,7 +132,7 @@ export function AddWordModal({
             id="add-word-title"
             className="font-heading font-bold text-base sm:text-lg text-text tracking-tight"
           >
-            Add New Word
+            {t("vocabulary.modalAddWordTitle")}
           </h3>
           <Button
             type="button"
@@ -139,7 +141,7 @@ export function AddWordModal({
             size="icon"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <X className="w-4 h-4" />
           </Button>
@@ -151,7 +153,7 @@ export function AddWordModal({
               htmlFor="word-input"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Word <span className="text-status-weak">*</span>
+              {t("vocabulary.wordLabel")} <span className="text-status-weak">*</span>
             </label>
             <input
               ref={inputRef}
@@ -162,7 +164,7 @@ export function AddWordModal({
               value={word}
               onChange={(e) => setWord(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. Ephemeral"
+              placeholder={t("vocabulary.wordPlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -172,7 +174,7 @@ export function AddWordModal({
               htmlFor="new-word-trans"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Translation
+              {t("vocabulary.translationLabel")}
             </label>
             <input
               type="text"
@@ -180,7 +182,7 @@ export function AddWordModal({
               value={translation}
               onChange={(e) => setTranslation(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. lasting for a very short time, fleeting"
+              placeholder={t("vocabulary.wordTranslationPlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -190,7 +192,7 @@ export function AddWordModal({
               htmlFor="new-word-example"
               className="block text-xs font-semibold text-text mb-1.5"
             >
-              Context Example
+              {t("vocabulary.contextExampleLabel")}
             </label>
             <input
               type="text"
@@ -198,7 +200,7 @@ export function AddWordModal({
               value={example}
               onChange={(e) => setExample(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g. Social media fame is often ephemeral."
+              placeholder={t("vocabulary.wordExamplePlaceholder")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand disabled:opacity-50"
             />
           </div>
@@ -206,7 +208,7 @@ export function AddWordModal({
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-text mb-1.5">
-                CEFR Difficulty Level
+                {t("vocabulary.cefrLabel")}
               </label>
               <div className="grid grid-cols-6 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
                 {CEFR_LEVELS.map((lvl) => {
@@ -235,7 +237,7 @@ export function AddWordModal({
 
             <div>
               <label className="block text-xs font-semibold text-text mb-1.5">
-                Proficiency Stage
+                {t("vocabulary.proficiencyLabel")}
               </label>
               <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
                 {MASTERY_OPTIONS.map((option) => {
@@ -257,7 +259,7 @@ export function AddWordModal({
                           : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
                       )}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </button>
                   );
                 })}
@@ -273,14 +275,14 @@ export function AddWordModal({
               onClick={onClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting || !word.trim()}
               isLoading={isSubmitting}
             >
-              Save Word
+              {t("vocabulary.saveWord")}
             </Button>
           </div>
         </form>

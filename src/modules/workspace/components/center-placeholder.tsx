@@ -2,6 +2,7 @@
 
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
 import { DEFAULT_VIDEO_HEIGHT, MAX_VIDEO_HEIGHT, MIN_VIDEO_HEIGHT } from "../constants/player";
 import { TypingBar } from "./typing-bar";
 
@@ -19,11 +20,13 @@ const SKELETON_SENTENCE_ROWS = [
 const noopSubmitSentence = async () => {};
 
 export function CenterPlaceholder({ isLoading = true }: CenterPlaceholderProps) {
+  const { t } = useTranslation();
+
   return (
     <section
       id="player-center-panel"
       className="flex-1 min-w-0 flex flex-col h-full bg-bg overflow-hidden relative select-none md:select-auto"
-      aria-label="Studio Video Player and Sentence Trainer"
+      aria-label={t("workspace.playerAriaLabel")}
       aria-busy={isLoading}
     >
       <div
@@ -48,7 +51,7 @@ export function CenterPlaceholder({ isLoading = true }: CenterPlaceholderProps) 
       >
         <div className="px-4 py-2.5 border-b border-border bg-surface flex items-center justify-between gap-2 shrink-0">
           <span className="font-heading font-bold text-xs sm:text-sm text-text">
-            Sentences History
+            {t("workspace.sentencesHistory")}
           </span>
         </div>
 

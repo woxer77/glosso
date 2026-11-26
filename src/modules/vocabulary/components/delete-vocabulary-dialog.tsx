@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
+import { useTranslation } from "@/modules/i18n";
 import type { VocabularyItem } from "../types/vocabulary";
 
 export interface DeleteVocabularyDialogProps {
@@ -22,6 +23,7 @@ export function DeleteVocabularyDialog({
   onConfirm,
   isDeleting = false,
 }: DeleteVocabularyDialogProps) {
+  const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose, { disabled: isDeleting });
   const [mounted, setMounted] = useState(false);
 
@@ -67,7 +69,7 @@ export function DeleteVocabularyDialog({
           onClick={onClose}
           disabled={isDeleting}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-text-dim hover:text-text hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50"
-          aria-label="Close dialog"
+          aria-label={t("dashboard.closeDialog")}
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -82,15 +84,15 @@ export function DeleteVocabularyDialog({
               id="delete-vocab-dialog-title"
               className="text-lg font-heading font-bold text-text tracking-tight"
             >
-              {isWord ? "Delete Word?" : "Delete Expression?"}
+              {isWord ? t("vocabulary.deleteWordTitle") : t("vocabulary.deleteExpressionTitle")}
             </h3>
 
             <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-              Are you sure you want to remove{" "}
+              {t("vocabulary.deleteConfirmBefore")}
               <span id="delete-vocab-dialog-text" className="font-semibold text-text break-words">
                 &ldquo;{item.text}&rdquo;
               </span>
-              ? This action cannot be undone.
+              {t("vocabulary.deleteConfirmAfter")}
             </p>
           </div>
 
@@ -103,7 +105,7 @@ export function DeleteVocabularyDialog({
               variant="outline"
               autoFocus
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
 
             <Button
@@ -114,7 +116,7 @@ export function DeleteVocabularyDialog({
               isLoading={isDeleting}
               variant="destructive"
             >
-              {isWord ? "Delete Word" : "Delete Expression"}
+              {isWord ? t("vocabulary.deleteWordBtn") : t("vocabulary.deleteExpressionBtn")}
             </Button>
           </div>
         </div>

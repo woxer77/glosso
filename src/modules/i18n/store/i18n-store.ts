@@ -83,6 +83,14 @@ export const useI18nStore = create<I18nStoreState>((set) => ({
   },
 }));
 
+export function tCurrent(
+  key: TranslationKey,
+  params?: Record<string, string | number>
+): string {
+  const locale = resolveEffectiveLocale(useI18nStore.getState().lang);
+  return translateKey(locale, key, params);
+}
+
 export function useTranslation() {
   const lang = useI18nStore((s) => s.lang);
   const hydrated = useI18nStore((s) => s.hydrated);

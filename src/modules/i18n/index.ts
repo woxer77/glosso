@@ -12,5 +12,5 @@ export { enDictionary, type TranslationDictionary, type TranslationKey } from ".
 export { ruDictionary } from "./dictionaries/ru";
 export { ukDictionary } from "./dictionaries/uk";
 
-export { translateKey, useI18nStore, useTranslation } from "./store/i18n-store";
+export { tCurrent, translateKey, useI18nStore, useTranslation } from "./store/i18n-store";
 export { InterfaceLanguageMenu } from "./components/interface-language-menu";

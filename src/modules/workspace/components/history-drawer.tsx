@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { useTranslation, type InterfaceLanguageCode, type TranslationKey } from "@/modules/i18n";
 import { formatDuration } from "../lib/format";
 import type { UserLessonProgressWithDetails } from "../types/workspace";
 
@@ -29,8 +30,19 @@ interface HistoryGroup {
   items: UserLessonProgressWithDetails[];
 }
 
-function groupHistoryByDate(items: UserLessonProgressWithDetails[]): HistoryGroup[] {
+const DATE_LOCALES: Record<InterfaceLanguageCode, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  uk: "uk-UA",
+};
+
+function groupHistoryByDate(
+  items: UserLessonProgressWithDetails[],
+  locale: InterfaceLanguageCode,
+  t: (key: TranslationKey) => string
+): HistoryGroup[] {
   const groupsMap = new Map<string, { label: string; sublabel: string; items: UserLessonProgressWithDetails[] }>();
+  const dateLocale = DATE_LOCALES[locale] ?? "en-US";
 
   const todayStr = new Date().toDateString();
   const yesterday = new Date();
@@ -51,14 +63,14 @@ function groupHistoryByDate(items: UserLessonProgressWithDetails[]): HistoryGrou
       let sublabel = "";
 
       if (isToday) {
-        label = "Today";
-        sublabel = itemDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        label = t("drawers.today");
+        sublabel = itemDate.toLocaleDateString(dateLocale, { month: "short", day: "numeric" });
       } else if (isYesterday) {
-        label = "Yesterday";
-        sublabel = itemDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        label = t("drawers.yesterday");
+        sublabel = itemDate.toLocaleDateString(dateLocale, { month: "short", day: "numeric" });
       } else {
-        label = itemDate.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-        sublabel = itemDate.toLocaleDateString("en-US", { weekday: "long" });
+        label = itemDate.toLocaleDateString(dateLocale, { month: "long", day: "numeric" });
+        sublabel = itemDate.toLocaleDateString(dateLocale, { weekday: "long" });
       }
 
       groupsMap.set(dateKey, {
@@ -81,6 +93,7 @@ function groupHistoryByDate(items: UserLessonProgressWithDetails[]): HistoryGrou
 
 export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
   const router = useRouter();
+  const { locale, t } = useTranslation();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   // Close on Escape key press
@@ -110,7 +123,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
     staleTime: 30 * 1000,
   });
 
-  const groups = useMemo(() => groupHistoryByDate(history), [history]);
+  const groups = useMemo(() => groupHistoryByDate(history, locale, t), [history, locale, t]);
 
   // Set newly fetched groups expanded by default
   useEffect(() => {
@@ -178,7 +191,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                 id="history-drawer-title"
                 className="font-heading font-bold text-sm sm:text-base text-text truncate"
               >
-                Recently Watched
+                {t("drawers.recentlyWatched")}
               </h2>
             </div>
 
@@ -188,7 +201,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                 id="close-history-drawer-btn"
                 onClick={onClose}
                 className="w-7 h-7 rounded border border-border hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label="Close Watch History Drawer"
+                aria-label={t("drawers.closeWatchHistory")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -222,10 +235,10 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
           ) : isError ? (
             <div className="text-center py-12 px-4 space-y-2">
               <p className="text-sm font-semibold text-status-weak">
-                Failed to load watch history
+                {t("drawers.failedLoadHistory")}
               </p>
               <p className="text-xs text-text-muted">
-                Please check your network connection and try again.
+                {t("drawers.checkNetwork")}
               </p>
             </div>
           ) : groups.length === 0 ? (
@@ -235,10 +248,10 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
               </div>
               <div className="space-y-1 max-w-xs">
                 <h3 className="font-heading font-semibold text-sm text-text">
-                  No watch history yet
+                  {t("drawers.noHistoryTitle")}
                 </h3>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Lessons you watch in the studio will appear here with your saved progress and timecodes.
+                  {t("drawers.noHistoryHint")}
                 </p>
               </div>
             </div>
@@ -268,8 +281,9 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-[10px] font-mono text-text-dim">
-                        {group.items.length}{" "}
-                        {group.items.length === 1 ? "session" : "sessions"}
+                        {t(group.items.length === 1 ? "drawers.sessionOne" : "drawers.sessionMany", {
+                          count: group.items.length,
+                        })}
                       </span>
                       <ChevronDown
                         className={cn(
@@ -339,12 +353,12 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <h4 className="font-heading font-medium text-xs sm:text-sm text-text truncate">
-                                    {item.lesson?.title ?? "Untitled Lesson"}
+                                    {item.lesson?.title ?? t("drawers.untitledLesson")}
                                   </h4>
                                   {isCompleted && (
                                     <span
                                       className="inline-flex items-center text-status-strong shrink-0"
-                                      title="Completed"
+                                      title={t("drawers.completed")}
                                     >
                                       <Check className="w-3 h-3 stroke-[2.5]" />
                                     </span>
@@ -383,7 +397,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                                   </span>
                                   <span className="shrink-0">•</span>
                                   <span className="text-text-dim font-sans truncate min-w-0">
-                                    {item.course?.title ?? "Course"}
+                                    {item.course?.title ?? t("drawers.courseFallback")}
                                   </span>
                                 </div>
                               </div>
@@ -402,10 +416,12 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                                     ? "hover:border-status-strong hover:text-status-strong"
                                     : "hover:border-brand hover:text-brand"
                                 )}
-                                title={`Open ${item.lesson?.title ?? "Lesson"}`}
+                                title={t("drawers.openTitle", {
+                                  title: item.lesson?.title ?? t("drawers.untitledLesson"),
+                                })}
                               >
                                 <Play className="w-3.5 h-3.5 fill-current" />
-                                <span className="sr-only">Open</span>
+                                <span className="sr-only">{t("common.open")}</span>
                               </button>
                             </div>
                           </div>

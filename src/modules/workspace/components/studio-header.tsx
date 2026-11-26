@@ -12,6 +12,7 @@ import {
   Headphones,
   Languages,
 } from "lucide-react";
+import { useTranslation } from "@/modules/i18n";
 import { QuickSwitcherPopover } from "./quick-switcher-popover";
 import { StudioProfileMenu } from "./studio-profile-menu";
 import type { StudioLessonItem } from "../types/workspace";
@@ -42,6 +43,7 @@ export function StudioHeader({
   onOpenSettings,
 }: StudioHeaderProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   const switcherBtnRef = useRef<HTMLButtonElement>(null);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [inputLessonNumber, setInputLessonNumber] = useState(
@@ -81,13 +83,16 @@ export function StudioHeader({
 
   const isLessonLoading = isLoading || !currentLesson;
   const lessonLabel = currentLesson
-    ? `Lesson ${String(currentLesson.lessonNumber).padStart(2, "0")} — ${currentLesson.title}`
+    ? t("dashboard.lessonItem", {
+        num: String(currentLesson.lessonNumber).padStart(2, "0"),
+        title: currentLesson.title,
+      })
     : "";
 
   return (
     <header className="h-14 sm:h-16 border-b border-border bg-surface px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-40 relative select-none">
       <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
-        <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer" title="Return to Dashboard">
+        <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer" title={t("workspace.returnToDashboard")}>
           <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-brand-fg shadow-sm">
             <Headphones className="w-4 h-4" />
           </div>
@@ -101,10 +106,10 @@ export function StudioHeader({
         <Link
           href="/dashboard"
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface-subtle hover:bg-surface-hover text-text-muted hover:text-text text-xs font-semibold transition-colors cursor-pointer"
-          title="Back to Dashboard"
+          title={t("workspace.backToDashboard")}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Dashboard</span>
+          <span className="hidden md:inline">{t("workspace.dashboard")}</span>
         </Link>
       </div>
 
@@ -118,8 +123,8 @@ export function StudioHeader({
           disabled={isLessonLoading || !prevLesson}
           onClick={() => prevLesson && router.push(`/workspace/${courseId}/${prevLesson.id}`)}
           className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Previous Lesson"
-          aria-label="Previous Lesson"
+          title={t("workspace.previousLesson")}
+          aria-label={t("workspace.previousLesson")}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -138,17 +143,17 @@ export function StudioHeader({
             aria-haspopup="dialog"
             title={
               isLessonLoading
-                ? "Loading lesson details"
+                ? t("workspace.loadingLessonDetails")
                 : courseTitle
-                  ? `${courseTitle} (click to view lessons)`
-                  : "Click to view course lessons"
+                  ? t("workspace.courseLessonsHint", { title: courseTitle })
+                  : t("workspace.clickToViewLessons")
             }
           >
             {isLessonLoading ? (
               <span
                 id="studio-header-title-skeleton"
                 className="h-5 w-40 sm:w-56 rounded bg-surface-subtle animate-pulse inline-block"
-                aria-label="Loading lesson title"
+                aria-label={t("workspace.loadingLessonTitle")}
               />
             ) : (
               <span id="current-lesson-title" className="font-semibold text-xs sm:text-sm text-text truncate text-center min-w-0">
@@ -204,11 +209,11 @@ export function StudioHeader({
                   if (!Number.isNaN(parsed)) handleJumpToLesson(parsed);
                 }}
                 className="w-11 sm:w-12 h-6 text-center rounded bg-transparent hover:bg-surface-hover/60 focus:bg-surface-hover/80 text-text text-xs font-bold border border-border/70 hover:border-border focus:border-brand focus:outline-none tracking-wide transition-colors"
-                aria-label="Current Lesson Number"
-                title="Jump to lesson number"
+                aria-label={t("workspace.currentLessonNumber")}
+                title={t("workspace.jumpToLessonNumber")}
               />
               <span className="text-xs text-text-dim font-medium whitespace-nowrap">
-                of {allLessons.length || 1}
+                {t("workspace.ofTotal", { total: allLessons.length || 1 })}
               </span>
             </>
           )}
@@ -222,8 +227,8 @@ export function StudioHeader({
           disabled={isLessonLoading || !nextLesson}
           onClick={() => nextLesson && router.push(`/workspace/${courseId}/${nextLesson.id}`)}
           className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Next Lesson"
-          aria-label="Next Lesson"
+          title={t("workspace.nextLesson")}
+          aria-label={t("workspace.nextLesson")}
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -236,7 +241,7 @@ export function StudioHeader({
           onClick={onOpenTranslate}
           className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
           title="Quick Translate (Alt+T / Ctrl+Alt+T)"
-          aria-label="Quick Translate"
+          aria-label={t("profile.quickTranslate")}
         >
           <Languages className="w-4 h-4" />
         </button>
@@ -246,8 +251,8 @@ export function StudioHeader({
           id="header-history-btn"
           onClick={onOpenHistory}
           className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer relative"
-          title="Watch History"
-          aria-label="Watch History"
+          title={t("profile.watchHistory")}
+          aria-label={t("profile.watchHistory")}
         >
           <Clock className="w-4 h-4" />
           <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />
