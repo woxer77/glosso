@@ -28,7 +28,9 @@ export function isQuickTranslateHotkey(e: {
   shiftKey: boolean;
   code: string;
 }): boolean {
-  return (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === "KeyT";
+  const isAltT = !e.ctrlKey && !e.metaKey && e.altKey && !e.shiftKey && e.code === "KeyT";
+  const isCtrlAltT = (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === "KeyT";
+  return isAltT || isCtrlAltT;
 }
 
 export function QuickTranslateModal({
@@ -70,7 +72,7 @@ export function QuickTranslateModal({
     };
   }, []);
 
-  // Global hotkeys listener: strictly Ctrl+Alt+T (Cmd+Alt+T on macOS) and Escape
+  // Global hotkeys listener: Alt+T, Ctrl+Alt+T (Cmd+Alt+T on macOS), and Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isQuickTranslateHotkey(e)) {
@@ -335,11 +337,19 @@ export function QuickTranslateModal({
                 id="translate-result-card"
                 className="p-4 sm:p-5 bg-transparent flex flex-col justify-between"
               >
-                <div>
+                <div
+                  id="translate-result-container"
+                  className="flex-1 min-h-[115px]"
+                >
                   {isLoading ? (
-                    <div className="flex items-center gap-2.5 text-text-muted py-6">
-                      <Loader2 className="w-5 h-5 animate-spin text-brand" />
-                      <span className="text-sm font-medium">Translating...</span>
+                    <div
+                      id="translate-loading-indicator"
+                      className="flex items-center gap-2.5 text-text-muted text-base sm:text-lg leading-relaxed"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-brand shrink-0" />
+                      <span className="font-medium">Translating...</span>
                     </div>
                   ) : translatedText ? (
                     <p
@@ -349,7 +359,7 @@ export function QuickTranslateModal({
                       {translatedText}
                     </p>
                   ) : (
-                    <p className="text-base text-text-dim/40 italic">
+                    <p className="text-base sm:text-lg text-text-dim/40 italic leading-relaxed">
                       Translation will appear here...
                     </p>
                   )}

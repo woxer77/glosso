@@ -1,6 +1,7 @@
 export interface HotkeyShortcutDefinition {
   id: string;
   keys: readonly string[];
+  alternateKeys?: readonly (readonly string[])[];
   action: string;
   description: string;
   scope: "player" | "modal" | "typing";
@@ -50,7 +51,8 @@ export const WORKSPACE_HOTKEYS: readonly HotkeyShortcutDefinition[] = [
   },
   {
     id: "quick-translate",
-    keys: ["Ctrl", "Alt", "T"],
+    keys: ["Alt", "T"],
+    alternateKeys: [["Ctrl", "Alt", "T"]],
     action: "Quick Translate",
     description: "Toggle instant translation modal",
     scope: "modal",

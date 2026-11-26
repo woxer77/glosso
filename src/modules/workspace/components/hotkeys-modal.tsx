@@ -79,15 +79,22 @@ export function HotkeysModal({ isOpen, onClose }: HotkeysModalProps) {
                 <p className="text-[11px] text-text-dim mt-0.5">{item.description}</p>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                {item.keys.map((k, idx) => (
-                  <span key={idx} className="flex items-center gap-1">
-                    <kbd className="min-w-[28px] h-6 px-1.5 rounded-md bg-bg border border-border/80 font-mono text-[11px] font-bold text-text flex items-center justify-center shadow-2xs">
-                      {k}
-                    </kbd>
-                    {idx < item.keys.length - 1 && (
-                      <span className="text-[10px] text-text-dim font-bold">+</span>
+              <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                {[item.keys, ...(item.alternateKeys ?? [])].map((combo, comboIdx) => (
+                  <span key={comboIdx} className="flex items-center gap-1">
+                    {comboIdx > 0 && (
+                      <span className="text-[10px] text-text-dim font-semibold px-0.5">/</span>
                     )}
+                    {combo.map((k, idx) => (
+                      <span key={idx} className="flex items-center gap-1">
+                        <kbd className="min-w-[28px] h-6 px-1.5 rounded-md bg-bg border border-border/80 font-mono text-[11px] font-bold text-text flex items-center justify-center shadow-2xs">
+                          {k}
+                        </kbd>
+                        {idx < combo.length - 1 && (
+                          <span className="text-[10px] text-text-dim font-bold">+</span>
+                        )}
+                      </span>
+                    ))}
                   </span>
                 ))}
               </div>
