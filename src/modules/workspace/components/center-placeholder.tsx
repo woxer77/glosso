@@ -1,6 +1,9 @@
+"use client";
+
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_VIDEO_HEIGHT, MAX_VIDEO_HEIGHT, MIN_VIDEO_HEIGHT } from "../constants/player";
+import { TypingBar } from "./typing-bar";
 
 interface CenterPlaceholderProps {
   lessonTitle?: string;
@@ -12,6 +15,8 @@ const SKELETON_SENTENCE_ROWS = [
   { lineWidth: "w-3/4" },
   { lineWidth: "w-5/6" },
 ];
+
+const noopSubmitSentence = async () => {};
 
 export function CenterPlaceholder({ isLoading = true }: CenterPlaceholderProps) {
   return (
@@ -63,20 +68,7 @@ export function CenterPlaceholder({ isLoading = true }: CenterPlaceholderProps) 
         </div>
       </div>
 
-      <div
-        id="typing-bar-skeleton"
-        className="border-t border-border bg-surface p-2.5 sm:p-3 shrink-0 z-30"
-      >
-        <div className="flex items-stretch gap-2 h-10 animate-pulse">
-          <div className="flex items-stretch gap-1 shrink-0">
-            <span className="w-12 sm:w-14 h-full rounded-lg bg-surface-subtle inline-block" />
-            <span className="w-10 h-full rounded-lg bg-surface-subtle inline-block" />
-            <span className="w-12 sm:w-14 h-full rounded-lg bg-surface-subtle inline-block" />
-          </div>
-          <div className="flex-1 h-full rounded-lg border border-border bg-surface-subtle/70" />
-          <div className="w-16 h-full rounded-lg bg-brand/30 shrink-0" />
-        </div>
-      </div>
+      <TypingBar onSubmitSentence={noopSubmitSentence} disabled={true} />
     </section>
   );
 }

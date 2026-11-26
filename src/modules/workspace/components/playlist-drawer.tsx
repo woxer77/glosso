@@ -272,7 +272,7 @@ function VirtualizedPlaylistList({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const prevFilterKeyRef = useRef(filterKey);
-  const hasScrolledOnMountRef = useRef(false);
+  const lastScrolledLessonIdRef = useRef<string | null>(null);
 
   const rowVirtualizer = useVirtualizer({
     count: lessons.length,
@@ -283,18 +283,20 @@ function VirtualizedPlaylistList({
     getItemKey: (index) => lessons[index]?.id ?? index,
   });
 
-  // Scroll to active lesson after layout measurement when the drawer opens
+  // Wait for filters to reset and layout to settle before centering the active lesson
   useEffect(() => {
-    if (hasScrolledOnMountRef.current || !currentLessonId) return;
+    if (!currentLessonId || lastScrolledLessonIdRef.current === currentLessonId) return;
+    if (filterKey !== "all:") return;
     const activeIndex = lessons.findIndex((lesson) => lesson.id === currentLessonId);
     if (activeIndex < 0) return;
 
     const frameId = requestAnimationFrame(() => {
-      hasScrolledOnMountRef.current = true;
+      if (!scrollContainerRef.current) return;
+      lastScrolledLessonIdRef.current = currentLessonId;
       rowVirtualizer.scrollToIndex(activeIndex, { align: "center" });
     });
     return () => cancelAnimationFrame(frameId);
-  }, [currentLessonId, lessons, rowVirtualizer]);
+  }, [currentLessonId, filterKey, lessons, rowVirtualizer]);
 
   // Reset scroll offset when search query or status tab changes to avoid landing past filtered results
   useEffect(() => {
