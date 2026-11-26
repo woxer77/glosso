@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
+import { useClientPreferences } from "@/modules/settings";
 import type { WordPopoverItemData, WordPopoverTargetRect } from "../types/popover";
 import {
   ESTIMATED_HEIGHT_PX,
@@ -45,6 +46,7 @@ export function WordPopover({
   const popoverRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [mounted, setMounted] = useState(false);
+  const { showIpa } = useClientPreferences();
 
   useEffect(() => {
     setMounted(true);
@@ -157,7 +159,7 @@ export function WordPopover({
               {badgeText}
             </span>
           </div>
-          {ipa && type === "word" && (
+          {showIpa && ipa && type === "word" && (
             <p id="popover-word-ipa" className="font-mono text-xs text-text-dim mt-0.5">
               {ipa}
             </p>

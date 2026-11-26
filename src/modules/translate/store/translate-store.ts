@@ -5,6 +5,7 @@ import {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
   normalizeLegacyLanguageCode,
+  readClientPreferences,
 } from "@/modules/settings";
 
 export type TranslateProvider = "auto" | "deepl" | "mymemory";
@@ -18,6 +19,7 @@ export interface TranslateState {
   defaultSourceLang: string;
   defaultTargetLang: string;
   hasCustomLanguageSelection: boolean;
+  hasCustomProviderSelection: boolean;
   pendingAutoTranslateText: string | null;
   selectedProvider: "auto" | "deepl" | "mymemory";
   usedProvider: "deepl" | "mymemory" | null;
@@ -31,6 +33,7 @@ export interface TranslateState {
   setSourceLang: (lang: string) => void;
   setTargetLang: (lang: string) => void;
   syncFromSettings: (settings: { nativeLang?: string; targetLang?: string }) => void;
+  syncPreferredProvider: (provider: "deepl" | "mymemory") => void;
   flushPendingAutoTranslate: () => void;
   setSelectedProvider: (provider: "auto" | "deepl" | "mymemory") => void;
   swapLanguages: () => void;
@@ -47,6 +50,7 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
   defaultSourceLang: DEFAULT_TARGET_LANG,
   defaultTargetLang: DEFAULT_NATIVE_LANG,
   hasCustomLanguageSelection: false,
+  hasCustomProviderSelection: false,
   pendingAutoTranslateText: null,
   selectedProvider: "deepl",
   usedProvider: null,
@@ -55,32 +59,55 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
 
   open: (initialText = "") => {
     const text = initialText.trim().slice(0, 300);
+    const preferredProvider = readClientPreferences().translationEngine;
     if (text) {
       set({
         isOpen: true,
         sourceText: text,
         translatedText: "",
         usedProvider: null,
+        selectedProvider: preferredProvider,
+        hasCustomProviderSelection: false,
         pendingAutoTranslateText: text,
         error: null,
       });
     } else {
       set({
         isOpen: true,
+        usedProvider: null,
+        selectedProvider: preferredProvider,
+        hasCustomProviderSelection: false,
         pendingAutoTranslateText: null,
         error: null,
       });
     }
   },
 
-  close: () => set({ isOpen: false, pendingAutoTranslateText: null }),
+  close: () =>
+    set({
+      isOpen: false,
+      pendingAutoTranslateText: null,
+      hasCustomProviderSelection: false,
+    }),
 
   toggle: () => {
     const current = get().isOpen;
     if (current) {
-      set({ isOpen: false, pendingAutoTranslateText: null });
+      set({
+        isOpen: false,
+        pendingAutoTranslateText: null,
+        hasCustomProviderSelection: false,
+      });
     } else {
-      set({ isOpen: true, pendingAutoTranslateText: null, error: null });
+      const preferredProvider = readClientPreferences().translationEngine;
+      set({
+        isOpen: true,
+        usedProvider: null,
+        selectedProvider: preferredProvider,
+        hasCustomProviderSelection: false,
+        pendingAutoTranslateText: null,
+        error: null,
+      });
     }
   },
 
@@ -144,9 +171,16 @@ export const useTranslateStore = create<TranslateState>((set, get) => ({
     void get().translate();
   },
 
+  syncPreferredProvider: (provider: "deepl" | "mymemory") => {
+    if (!get().hasCustomProviderSelection) {
+      set({ selectedProvider: provider, usedProvider: null });
+    }
+  },
+
   setSelectedProvider: (selectedProvider: "auto" | "deepl" | "mymemory") =>
     set({
       selectedProvider,
+      hasCustomProviderSelection: true,
       usedProvider: selectedProvider === "auto" ? null : selectedProvider,
     }),
 

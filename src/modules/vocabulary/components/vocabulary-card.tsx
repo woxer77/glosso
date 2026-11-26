@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useClientPreferences } from "@/modules/settings";
 import { getCefrBadgeClass } from "../lib/cefr";
 import type { VocabularyItem } from "../types/vocabulary";
 import type { DragHandleAttributes } from "./dnd/draggable-card";
@@ -30,6 +31,7 @@ export function VocabularyCard({
   dragHandleProps,
 }: VocabularyCardProps) {
   const isWord = variant === "word";
+  const { showIpa } = useClientPreferences();
   const [isCopied, setIsCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState<"" | "copied" | "failed">("");
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -135,7 +137,7 @@ export function VocabularyCard({
                 </span>
               )}
             </div>
-            {isWord && item.ipa && (
+            {showIpa && isWord && item.ipa && (
               <div className="mt-0.5">
                 <span className="font-mono text-xs text-text-dim break-words">
                   {item.ipa.startsWith("/") || item.ipa.startsWith("[")

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Info, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useClientPreferences } from "@/modules/settings";
 import { PLAYER_HOTKEY_HINTS } from "../constants/hotkeys";
 import { usePlayerStore } from "../store/player-store";
 
@@ -18,6 +19,7 @@ export function TypingBar({
 }: TypingBarProps) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const { seekInterval } = useClientPreferences();
 
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
@@ -54,12 +56,12 @@ export function TypingBar({
             type="button"
             id="btn-replay-5"
             disabled={disabled}
-            onClick={() => rewind()}
+            onClick={() => rewind(seekInterval)}
             className="h-full px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-50 disabled:pointer-events-none text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-            title="Rewind 5 seconds (Ctrl+Alt+←)"
+            title={`Rewind ${seekInterval} seconds (Ctrl+Alt+←)`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span className="text-xs font-mono font-bold">-5s</span>
+            <span className="text-xs font-mono font-bold">-{seekInterval}s</span>
           </button>
 
           <button
@@ -82,12 +84,12 @@ export function TypingBar({
             type="button"
             id="btn-forward-5"
             disabled={disabled}
-            onClick={() => forward()}
+            onClick={() => forward(seekInterval)}
             className="h-full px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-50 disabled:pointer-events-none text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-            title="Forward 5 seconds (Ctrl+Alt+→)"
+            title={`Forward ${seekInterval} seconds (Ctrl+Alt+→)`}
           >
             <RotateCw className="w-3.5 h-3.5" />
-            <span className="text-xs font-mono font-bold">+5s</span>
+            <span className="text-xs font-mono font-bold">+{seekInterval}s</span>
           </button>
         </div>
 
@@ -142,7 +144,11 @@ export function TypingBar({
                       key={hint.id}
                       className="flex items-center justify-between gap-2 text-[11px]"
                     >
-                      <span className="text-text-muted">{hint.action}</span>
+                      <span className="text-text-muted">
+                        {hint.id === "seek-step"
+                          ? `Rewind / Forward ${seekInterval}s`
+                          : hint.action}
+                      </span>
                       <span className="flex items-center gap-0.5 shrink-0 font-mono text-[10px] font-semibold text-text">
                         {hint.keys.map((key, idx) => (
                           <span key={key} className="flex items-center gap-0.5">

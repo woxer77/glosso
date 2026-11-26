@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   Key,
+  Keyboard,
   Languages,
   Loader2,
   Minus,
@@ -22,12 +23,74 @@ import { cn } from "@/lib/utils";
 import {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
-  NATIVE_LANGUAGE_OPTIONS,
-  TARGET_LANGUAGE_OPTIONS,
+  PLATFORM_LANGUAGE_OPTIONS,
+  normalizeLegacyLanguageCode,
   type LanguageOption,
+  type PlatformLanguageCode,
 } from "../constants/languages";
+import { notifyClientPreferencesChanged } from "../lib/client-preferences";
 
-export type SettingsTab = "general" | "languages" | "typography" | "api";
+export type SettingsTab = "general" | "languages" | "typography" | "hotkeys" | "api";
+
+interface SettingsHotkeyEntry {
+  id: string;
+  keys: readonly string[];
+  alternateKeys?: readonly (readonly string[])[];
+  action: string;
+  description: string;
+}
+
+const SETTINGS_HOTKEY_REFERENCE: readonly SettingsHotkeyEntry[] = [
+  {
+    id: "play-pause",
+    keys: ["Ctrl", "Space"],
+    action: "Play / Pause",
+    description: "Toggle video playback",
+  },
+  {
+    id: "seek-step",
+    keys: ["Ctrl", "Alt", "← / →"],
+    action: "Rewind / Forward",
+    description: "Seek video backward or forward by configured interval",
+  },
+  {
+    id: "volume-step",
+    keys: ["Ctrl", "Alt", "↑ / ↓"],
+    action: "Volume Up / Down",
+    description: "Adjust player volume by 10%",
+  },
+  {
+    id: "add-expression",
+    keys: ["Ctrl", "Alt", "Q"],
+    action: "Add New Expression",
+    description: "Open modal to add a new expression",
+  },
+  {
+    id: "add-word",
+    keys: ["Ctrl", "Alt", "E"],
+    action: "Add New Word",
+    description: "Open modal to add a new word",
+  },
+  {
+    id: "quick-translate",
+    keys: ["Alt", "T"],
+    alternateKeys: [["Ctrl", "Alt", "T"]],
+    action: "Quick Translate",
+    description: "Toggle instant translation modal",
+  },
+  {
+    id: "submit-sentence",
+    keys: ["Enter"],
+    action: "Submit Translation",
+    description: "Submit typed sentence from typing bar to history",
+  },
+  {
+    id: "hotkeys-reference",
+    keys: ["?"],
+    action: "Hotkeys Reference",
+    description: "Toggle workspace keyboard shortcuts cheatsheet",
+  },
+];
 
 export interface SettingsModalProps {
   isOpen: boolean;
@@ -44,18 +107,11 @@ const SEEK_STEPS = [3, 5, 10, 15];
 function resolveEnabledLanguage(
   code: string | null | undefined,
   options: readonly LanguageOption[],
-  fallback: string
-): string {
-  if (!code) return fallback;
-  const match = options.find((option) => option.code === code && option.enabled);
+  fallback: PlatformLanguageCode
+): PlatformLanguageCode {
+  const normalized = normalizeLegacyLanguageCode(code, fallback);
+  const match = options.find((option) => option.code === normalized && option.enabled);
   return match ? match.code : fallback;
-}
-
-function formatLanguageOptionLabel(option: LanguageOption): string {
-  if (option.enabled || option.label.includes("Coming soon")) {
-    return option.label;
-  }
-  return `${option.label} — Coming soon`;
 }
 
 export function SettingsModal({
@@ -82,8 +138,8 @@ export function SettingsModal({
   const [themePreference, setThemePreference] = useState<ThemeOption>("system");
 
   // Languages tab state
-  const [nativeLang, setNativeLang] = useState<string>(DEFAULT_NATIVE_LANG);
-  const [targetLang, setTargetLang] = useState<string>(DEFAULT_TARGET_LANG);
+  const [nativeLang, setNativeLang] = useState<PlatformLanguageCode>(DEFAULT_NATIVE_LANG);
+  const [targetLang, setTargetLang] = useState<PlatformLanguageCode>(DEFAULT_TARGET_LANG);
   const [translationEngine, setTranslationEngine] = useState<"deepl" | "mymemory">("deepl");
 
   // Typography tab state
@@ -116,12 +172,12 @@ export function SettingsModal({
 
       const storedNative = localStorage.getItem("glosso_native_lang");
       setNativeLang(
-        resolveEnabledLanguage(storedNative, NATIVE_LANGUAGE_OPTIONS, DEFAULT_NATIVE_LANG)
+        resolveEnabledLanguage(storedNative, PLATFORM_LANGUAGE_OPTIONS, DEFAULT_NATIVE_LANG)
       );
 
       const storedTarget = localStorage.getItem("glosso_target_lang");
       setTargetLang(
-        resolveEnabledLanguage(storedTarget, TARGET_LANGUAGE_OPTIONS, DEFAULT_TARGET_LANG)
+        resolveEnabledLanguage(storedTarget, PLATFORM_LANGUAGE_OPTIONS, DEFAULT_TARGET_LANG)
       );
 
       const storedEngine = localStorage.getItem("glosso_translation_engine");
@@ -177,7 +233,7 @@ export function SettingsModal({
         if (data.nativeLang) {
           const resolvedNative = resolveEnabledLanguage(
             data.nativeLang,
-            NATIVE_LANGUAGE_OPTIONS,
+            PLATFORM_LANGUAGE_OPTIONS,
             DEFAULT_NATIVE_LANG
           );
           setNativeLang(resolvedNative);
@@ -190,7 +246,7 @@ export function SettingsModal({
         if (data.targetLang) {
           const resolvedTarget = resolveEnabledLanguage(
             data.targetLang,
-            TARGET_LANGUAGE_OPTIONS,
+            PLATFORM_LANGUAGE_OPTIONS,
             DEFAULT_TARGET_LANG
           );
           setTargetLang(resolvedTarget);
@@ -264,17 +320,17 @@ export function SettingsModal({
     setIsSaving(true);
     const validatedNativeLang = resolveEnabledLanguage(
       nativeLang,
-      NATIVE_LANGUAGE_OPTIONS,
+      PLATFORM_LANGUAGE_OPTIONS,
       DEFAULT_NATIVE_LANG
     );
     const validatedTargetLang = resolveEnabledLanguage(
       targetLang,
-      TARGET_LANGUAGE_OPTIONS,
+      PLATFORM_LANGUAGE_OPTIONS,
       DEFAULT_TARGET_LANG
     );
 
     try {
-      // 1. Save client preferences to localStorage
+      // 1. Save client preferences to localStorage and notify active subscribers
       localStorage.setItem("glosso_seek_interval", String(seekInterval));
       localStorage.setItem("glosso_show_ipa", String(showIpa));
       localStorage.setItem("glosso_native_lang", validatedNativeLang);
@@ -282,6 +338,7 @@ export function SettingsModal({
       localStorage.setItem("glosso_translation_engine", translationEngine);
       localStorage.setItem("glosso_font_scale", fontScale);
       localStorage.setItem("glosso_font_pair", fontPair);
+      notifyClientPreferencesChanged();
 
       // 2. Sync theme preference
       setTheme(themePreference);
@@ -395,7 +452,23 @@ export function SettingsModal({
               <span className="truncate">Typography</span>
             </button>
 
-            {/* Tab 4: API Keys */}
+            {/* Tab 4: Hotkeys */}
+            <button
+              type="button"
+              data-settings-tab="hotkeys"
+              onClick={() => setActiveTab("hotkeys")}
+              className={cn(
+                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
+                activeTab === "hotkeys"
+                  ? "bg-brand text-brand-fg shadow-xs"
+                  : "text-text-muted hover:text-text hover:bg-surface"
+              )}
+            >
+              <Keyboard className="w-4 h-4 shrink-0" />
+              <span className="truncate">Hotkeys</span>
+            </button>
+
+            {/* Tab 5: API Keys */}
             <button
               type="button"
               data-settings-tab="api"
@@ -585,20 +658,19 @@ export function SettingsModal({
                             setNativeLang(
                               resolveEnabledLanguage(
                                 e.target.value,
-                                NATIVE_LANGUAGE_OPTIONS,
+                                PLATFORM_LANGUAGE_OPTIONS,
                                 nativeLang
                               )
                             )
                           }
                           className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm font-medium focus:outline-none focus:border-brand cursor-pointer appearance-none pr-8"
                         >
-                          {NATIVE_LANGUAGE_OPTIONS.map((option) => (
+                          {PLATFORM_LANGUAGE_OPTIONS.map((option) => (
                             <option
                               key={option.code}
                               value={option.code}
-                              disabled={!option.enabled}
                             >
-                              {formatLanguageOptionLabel(option)}
+                              {option.label}
                             </option>
                           ))}
                         </select>
@@ -620,20 +692,19 @@ export function SettingsModal({
                             setTargetLang(
                               resolveEnabledLanguage(
                                 e.target.value,
-                                TARGET_LANGUAGE_OPTIONS,
+                                PLATFORM_LANGUAGE_OPTIONS,
                                 targetLang
                               )
                             )
                           }
                           className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm font-medium focus:outline-none focus:border-brand cursor-pointer appearance-none pr-8"
                         >
-                          {TARGET_LANGUAGE_OPTIONS.map((option) => (
+                          {PLATFORM_LANGUAGE_OPTIONS.map((option) => (
                             <option
                               key={option.code}
                               value={option.code}
-                              disabled={!option.enabled}
                             >
-                              {formatLanguageOptionLabel(option)}
+                              {option.label}
                             </option>
                           ))}
                         </select>
@@ -843,7 +914,67 @@ export function SettingsModal({
             )}
 
             {/* ================================================================= */}
-            {/* PANE 4: API INTEGRATIONS                                          */}
+            {/* PANE 4: HOTKEYS                                                   */}
+            {/* ================================================================= */}
+            {activeTab === "hotkeys" && (
+              <div id="settings-pane-hotkeys" className="settings-pane space-y-5">
+                <div>
+                  <h3 className="font-heading font-bold text-sm text-text">Keyboard Shortcuts</h3>
+                  <p className="text-xs text-text-dim">
+                    Quick reference for workspace player controls, modals, and typing shortcuts.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {SETTINGS_HOTKEY_REFERENCE.map((item) => (
+                    <div
+                      key={item.id}
+                      data-hotkey-id={item.id}
+                      className="flex items-center justify-between gap-4 p-3 rounded-xl bg-surface-subtle/30 border border-border/70"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-text">
+                          {item.id === "seek-step"
+                            ? `Rewind / Forward (${seekInterval}s)`
+                            : item.action}
+                        </div>
+                        <div className="text-[11px] text-text-dim">{item.description}</div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                        {item.keys.map((key, kIdx) => (
+                          <span key={`${item.id}-${key}`} className="flex items-center gap-1">
+                            <kbd className="px-2 py-1 rounded-md bg-bg border border-border font-mono text-[11px] font-bold text-text shadow-2xs">
+                              {key}
+                            </kbd>
+                            {kIdx < item.keys.length - 1 && (
+                              <span className="text-xs text-text-dim">+</span>
+                            )}
+                          </span>
+                        ))}
+                        {item.alternateKeys?.map((altCombo, altIdx) => (
+                          <span key={`${item.id}-alt-${altIdx}`} className="flex items-center gap-1">
+                            <span className="text-xs text-text-dim mx-0.5">/</span>
+                            {altCombo.map((key, kIdx) => (
+                              <span key={`${item.id}-alt-${altIdx}-${key}`} className="flex items-center gap-1">
+                                <kbd className="px-2 py-1 rounded-md bg-bg border border-border font-mono text-[11px] font-bold text-text shadow-2xs">
+                                  {key}
+                                </kbd>
+                                {kIdx < altCombo.length - 1 && (
+                                  <span className="text-xs text-text-dim">+</span>
+                                )}
+                              </span>
+                            ))}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ================================================================= */}
+            {/* PANE 5: API INTEGRATIONS                                          */}
             {/* ================================================================= */}
             {activeTab === "api" && (
               <div id="settings-pane-api" className="settings-pane space-y-6">

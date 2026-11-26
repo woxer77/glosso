@@ -7,7 +7,7 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { ExpressionsPanel, WordsPanel, useAddVocabularyMutation } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
-import { SettingsModal } from "@/modules/settings";
+import { SettingsModal, readClientPreferences } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
 import {
   resolveNativeTranslationLabel,
@@ -67,13 +67,13 @@ export function WorkspaceContent({
 
       if (isCtrlAltKeyHotkey(e, "ArrowLeft")) {
         e.preventDefault();
-        usePlayerStore.getState().rewind();
+        usePlayerStore.getState().rewind(readClientPreferences().seekInterval);
         return;
       }
 
       if (isCtrlAltKeyHotkey(e, "ArrowRight")) {
         e.preventDefault();
-        usePlayerStore.getState().forward();
+        usePlayerStore.getState().forward(readClientPreferences().seekInterval);
         return;
       }
 

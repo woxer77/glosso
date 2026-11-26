@@ -1,4 +1,17 @@
-export { SettingsModal, type SettingsModalProps } from "./components/settings-modal";
+export {
+  SettingsModal,
+  type SettingsModalProps,
+  type SettingsTab,
+} from "./components/settings-modal";
+export {
+  CLIENT_PREFERENCES_EVENT,
+  DEFAULT_CLIENT_PREFERENCES,
+  readClientPreferences,
+  notifyClientPreferencesChanged,
+  useClientPreferences,
+  type ClientPreferences,
+  type TranslationEnginePreference,
+} from "./lib/client-preferences";
 export {
   settingsService,
   DefaultSettingsService,

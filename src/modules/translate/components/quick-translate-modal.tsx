@@ -6,7 +6,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { PLATFORM_LANGUAGE_OPTIONS } from "@/modules/settings";
+import {
+  PLATFORM_LANGUAGE_OPTIONS,
+  useClientPreferences,
+} from "@/modules/settings";
 import { useTranslateStore } from "../store/translate-store";
 
 export interface TranslateLanguageOption {
@@ -49,6 +52,7 @@ export function QuickTranslateModal({
     setTargetLang,
     selectedProvider,
     setSelectedProvider,
+    syncPreferredProvider,
     usedProvider,
     swapLanguages,
     syncFromSettings,
@@ -64,6 +68,12 @@ export function QuickTranslateModal({
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageOptions = useMemo(() => buildTranslateLanguageOptions(), []);
+
+  const { translationEngine } = useClientPreferences();
+
+  useEffect(() => {
+    syncPreferredProvider(translationEngine);
+  }, [translationEngine, syncPreferredProvider]);
 
   useEffect(() => {
     return () => {
