@@ -59,6 +59,9 @@ export function normalizeDeepLTargetLang(targetLang: string): string {
   if (upper === "EN-UK" || upper === "EN-GB") {
     return "EN-GB";
   }
+  if (upper === "FR" || upper.startsWith("FR-")) {
+    return "FR";
+  }
   return upper;
 }
 

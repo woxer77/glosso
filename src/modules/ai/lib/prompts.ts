@@ -9,6 +9,7 @@ const LANGUAGE_PROMPT_NAMES: Record<string, string> = {
   ru: "Russian",
   uk: "Ukrainian",
   de: "German",
+  fr: "French",
 };
 
 /** Maps a language code (e.g. "en-US", "de") to a human-readable prompt language name. */
