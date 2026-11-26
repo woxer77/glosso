@@ -4,6 +4,7 @@ import { ValidationError } from "@/lib/errors";
 import {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
+  normalizeLegacyLanguageCode,
   validateNativeLanguage,
   validateTargetLanguage,
   type NativeLanguageCode,
@@ -48,8 +49,8 @@ function mapRecordToUserSettings(record: {
   return {
     userId: record.userId,
     theme: record.theme as "dark" | "light" | "system",
-    nativeLang: record.nativeLang,
-    targetLang: record.targetLang,
+    nativeLang: normalizeLegacyLanguageCode(record.nativeLang, DEFAULT_NATIVE_LANG),
+    targetLang: normalizeLegacyLanguageCode(record.targetLang, DEFAULT_TARGET_LANG),
     customYoutubeApiKey: safeDecrypt(record.customYoutubeApiKey),
     customDeeplApiKey: safeDecrypt(record.customDeeplApiKey),
     customGroqApiKey: safeDecrypt(record.customGroqApiKey),

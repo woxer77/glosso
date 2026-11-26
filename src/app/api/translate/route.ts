@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
         const studyBase = normalizeBaseLangCode(settings.targetLang);
 
         if (!targetLang) {
-          if (nativeBase === "ru" && /[а-яё]/i.test(text)) {
+          if ((nativeBase === "ru" || nativeBase === "uk") && /[а-яёіїєґ]/i.test(text)) {
             targetLang = settings.targetLang;
             sourceLang = sourceLang || settings.nativeLang;
           } else {

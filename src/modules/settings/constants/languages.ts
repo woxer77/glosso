@@ -1,54 +1,65 @@
 import { ValidationError } from "@/lib/errors";
 
-export type NativeLanguageCode = "ru" | "en" | "de" | "es" | "fr" | "it" | "zh" | "ja";
-export type TargetLanguageCode = "en-US" | "en-UK" | "de" | "es" | "fr";
+export type PlatformLanguageCode = "en" | "es" | "ru" | "uk" | "de";
+export type NativeLanguageCode = PlatformLanguageCode;
+export type TargetLanguageCode = PlatformLanguageCode;
 
 export interface LanguageOption {
-  code: string;
+  code: PlatformLanguageCode;
   label: string;
   promptName: string;
-  enabled: boolean;
+  speechLocale: string;
+  enabled: true;
 }
 
 export const DEFAULT_NATIVE_LANG: NativeLanguageCode = "ru";
-export const DEFAULT_TARGET_LANG: TargetLanguageCode = "en-US";
+export const DEFAULT_TARGET_LANG: TargetLanguageCode = "en";
 
-export const NATIVE_LANGUAGE_OPTIONS: readonly LanguageOption[] = [
-  { code: "ru", label: "Russian", promptName: "Russian", enabled: true },
-  { code: "en", label: "English (US)", promptName: "English", enabled: true },
-  { code: "de", label: "German (Deutsch)", promptName: "German", enabled: true },
-  { code: "es", label: "Spanish (Español)", promptName: "Spanish", enabled: true },
-  { code: "fr", label: "French (Français)", promptName: "French", enabled: true },
-  { code: "it", label: "Italian (Italiano)", promptName: "Italian", enabled: true },
-  { code: "zh", label: "Chinese (中文)", promptName: "Chinese", enabled: true },
-  { code: "ja", label: "Japanese (日本語)", promptName: "Japanese", enabled: true },
+export const PLATFORM_LANGUAGE_OPTIONS: readonly LanguageOption[] = [
+  { code: "en", label: "English", promptName: "English", speechLocale: "en-US", enabled: true },
+  { code: "es", label: "Spanish (Español)", promptName: "Spanish", speechLocale: "es-ES", enabled: true },
+  { code: "ru", label: "Russian (Русский)", promptName: "Russian", speechLocale: "ru-RU", enabled: true },
+  { code: "uk", label: "Ukrainian (Українська)", promptName: "Ukrainian", speechLocale: "uk-UA", enabled: true },
+  { code: "de", label: "German (Deutsch)", promptName: "German", speechLocale: "de-DE", enabled: true },
 ] as const;
 
-export const TARGET_LANGUAGE_OPTIONS: readonly LanguageOption[] = [
-  { code: "en-US", label: "English (US) — Native Video", promptName: "English", enabled: true },
-  { code: "en-UK", label: "English (UK) — BBC & Oxford", promptName: "English", enabled: true },
-  { code: "de", label: "German (Deutsch) — Coming soon", promptName: "German", enabled: false },
-  { code: "es", label: "Spanish (Español) — Coming soon", promptName: "Spanish", enabled: false },
-  { code: "fr", label: "French (Français) — Coming soon", promptName: "French", enabled: false },
-] as const;
+export const NATIVE_LANGUAGE_OPTIONS = PLATFORM_LANGUAGE_OPTIONS;
+export const TARGET_LANGUAGE_OPTIONS = PLATFORM_LANGUAGE_OPTIONS;
 
-/** Validates that a native language code is supported and enabled. */
-export function validateNativeLanguage(code: string): NativeLanguageCode {
-  const match = NATIVE_LANGUAGE_OPTIONS.find((option) => option.code === code && option.enabled);
-  if (!match) {
-    throw new ValidationError(`Unsupported native language: "${code}"`);
+const LEGACY_ENGLISH_CODES = new Set(["en", "en-us", "en-uk", "en-gb"]);
+
+/** Normalizes legacy DB codes (en-US/en-UK/en-GB -> en) and falls back for unsupported codes. */
+export function normalizeLegacyLanguageCode(
+  code: string | null | undefined,
+  fallback: PlatformLanguageCode
+): PlatformLanguageCode {
+  if (!code) return fallback;
+  const normalized = code.trim().toLowerCase();
+  if (LEGACY_ENGLISH_CODES.has(normalized)) {
+    return "en";
   }
-  return match.code as NativeLanguageCode;
+  const match = PLATFORM_LANGUAGE_OPTIONS.find((option) => option.code === normalized);
+  return match ? match.code : fallback;
 }
 
-/** Validates that a target language code exists and is currently enabled. */
-export function validateTargetLanguage(code: string): TargetLanguageCode {
-  const match = TARGET_LANGUAGE_OPTIONS.find((option) => option.code === code);
+function validatePlatformLanguage(code: string, role: "native" | "target"): PlatformLanguageCode {
+  const normalized = code.trim().toLowerCase();
+  if (LEGACY_ENGLISH_CODES.has(normalized)) {
+    return "en";
+  }
+  const match = PLATFORM_LANGUAGE_OPTIONS.find((option) => option.code === normalized);
   if (!match) {
-    throw new ValidationError(`Unsupported target language: "${code}"`);
+    throw new ValidationError(`Unsupported ${role} language: "${code}"`);
   }
-  if (!match.enabled) {
-    throw new ValidationError(`Target language "${match.label}" is not yet available`);
-  }
-  return match.code as TargetLanguageCode;
+  return match.code;
+}
+
+/** Validates that a native language code is one of the 5 supported platform languages. */
+export function validateNativeLanguage(code: string): NativeLanguageCode {
+  return validatePlatformLanguage(code, "native");
+}
+
+/** Validates that a target language code is one of the 5 supported platform languages. */
+export function validateTargetLanguage(code: string): TargetLanguageCode {
+  return validatePlatformLanguage(code, "target");
 }

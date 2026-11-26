@@ -51,19 +51,27 @@ function decodeHtmlEntities(str: string): string {
     });
 }
 
-function normalizeDeepLTargetLang(targetLang: string): string {
+export function normalizeDeepLTargetLang(targetLang: string): string {
   const upper = targetLang.trim().toUpperCase();
-  if (upper === "EN") {
+  if (upper === "EN" || upper === "EN-US") {
     return "EN-US";
   }
-  if (upper === "EN-UK") {
+  if (upper === "EN-UK" || upper === "EN-GB") {
     return "EN-GB";
   }
   return upper;
 }
 
+export function normalizeDeepLSourceLang(sourceLang: string): string {
+  return normalizeBaseLangCode(sourceLang).toUpperCase();
+}
+
 export function normalizeBaseLangCode(code: string): string {
-  return code.trim().toLowerCase().split("-")[0] || "en";
+  const lower = code.trim().toLowerCase();
+  if (lower === "en-us" || lower === "en-uk" || lower === "en-gb") {
+    return "en";
+  }
+  return lower.split("-")[0] || "en";
 }
 
 export function resolveTranslationLanguagePair(
@@ -71,7 +79,7 @@ export function resolveTranslationLanguagePair(
   targetLang?: string,
   sourceLang?: string
 ): { sourceLang: string; targetLang: string } {
-  const isCyrillic = /[а-яё]/i.test(text);
+  const isCyrillic = /[а-яёіїєґ]/i.test(text);
   const resolvedTarget = (targetLang?.trim() || (isCyrillic ? "en" : "ru")).toLowerCase();
   const targetBase = normalizeBaseLangCode(resolvedTarget);
 
@@ -128,7 +136,8 @@ export class DefaultTranslateService implements TranslateService {
         const deeplResult = await this.translateWithDeepL(
           trimmedText,
           resolvedTarget,
-          deeplKey
+          deeplKey,
+          sourceLang?.trim() ? resolvedSource : undefined
         );
         return deeplResult;
       } catch (error) {
@@ -150,7 +159,8 @@ export class DefaultTranslateService implements TranslateService {
   private async translateWithDeepL(
     text: string,
     targetLang: string,
-    apiKey: string
+    apiKey: string,
+    sourceLang?: string
   ): Promise<{
     translatedText: string;
     sourceLang: string;
@@ -165,16 +175,25 @@ export class DefaultTranslateService implements TranslateService {
     const timeoutId = setTimeout(() => controller.abort(), this.defaultTimeoutMs);
 
     try {
+      const requestBody: {
+        text: string[];
+        target_lang: string;
+        source_lang?: string;
+      } = {
+        text: [text],
+        target_lang: normalizeDeepLTargetLang(targetLang),
+      };
+      if (sourceLang) {
+        requestBody.source_lang = normalizeDeepLSourceLang(sourceLang);
+      }
+
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           Authorization: `DeepL-Auth-Key ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          text: [text],
-          target_lang: normalizeDeepLTargetLang(targetLang),
-        }),
+        body: JSON.stringify(requestBody),
         signal: controller.signal,
       });
 
