@@ -16,8 +16,7 @@ export function CourseCardSkeleton() {
       <div className="p-5 flex flex-col flex-1 justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded-sm bg-surface-subtle shrink-0" />
-            <div className="h-3.5 w-24 rounded bg-surface-subtle" />
+            <div className="h-3.5 w-52 rounded bg-surface-subtle" />
           </div>
           <div className="h-5 w-4/5 rounded-md bg-surface-hover mt-0.5" />
         </div>
@@ -33,9 +32,7 @@ export function CourseCardSkeleton() {
           </div>
         </div>
 
-        <div className="w-full py-2.5 px-4 rounded-xl bg-surface-subtle border border-border flex items-center justify-center">
-          <div className="h-4 sm:h-5 w-28 rounded bg-surface-hover" />
-        </div>
+        <div className="w-full py-5.5 px-4 rounded-xl bg-surface-subtle border border-border flex items-center justify-center"></div>
       </div>
     </div>
   );
