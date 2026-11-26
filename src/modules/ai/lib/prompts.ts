@@ -40,7 +40,14 @@ Respond with a strict JSON object matching this schema:
 {
   "word": "${cleanWord}",
   "ipa": "<IPA phonetic transcription, e.g. /juːˈbɪkwɪtəs/>",
-  "translation": "<Natural ${targetName} translation, multiple comma-separated variants if common>",
+  "translation": "<Best natural ${targetName} translation>",
+  "translations": [
+    {
+      "text": "<Natural ${targetName} translation variant>",
+      "popularity": 9,
+      "accuracy": 9
+    }
+  ],
   "cefr": "<CEFR level strictly one of: A1, A2, B1, B2, C1, C2>",
   "examples": [
     {
@@ -54,9 +61,10 @@ Respond with a strict JSON object matching this schema:
   ]
 }
 Requirements:
-1. Provide at least 2 distinct, high-quality context example sentences in ${sourceName} with ${targetName} translations.
-2. The "ipa" field MUST contain the standard IPA phonetic transcription between slashes.
-3. Return ONLY the raw JSON object without markdown fences, explanation, or extra whitespace.`;
+1. Provide 3 to 5 translation candidates in "translations" in ${targetName}, each rated from 1 to 10 for "popularity" (how common the translation is in everyday usage) and "accuracy" (how faithfully it conveys the meaning).
+2. Provide at least 2 distinct, high-quality context example sentences in ${sourceName} with ${targetName} translations.
+3. The "ipa" field MUST contain the standard IPA phonetic transcription between slashes.
+4. Return ONLY the raw JSON object without markdown fences, explanation, or extra whitespace.`;
 }
 
 export function buildExpressionPrompt(
@@ -72,7 +80,14 @@ Respond with a strict JSON object matching this schema:
 {
   "word": "${cleanExpr}",
   "ipa": null,
-  "translation": "<Natural ${targetName} translation of the entire phrase or expression>",
+  "translation": "<Best natural ${targetName} translation of the entire phrase or expression>",
+  "translations": [
+    {
+      "text": "<Natural ${targetName} translation variant>",
+      "popularity": 9,
+      "accuracy": 9
+    }
+  ],
   "cefr": "<CEFR level strictly one of: A1, A2, B1, B2, C1, C2>",
   "examples": [
     {
@@ -86,9 +101,10 @@ Respond with a strict JSON object matching this schema:
   ]
 }
 Requirements:
-1. Provide at least 2 distinct, high-quality context example sentences in ${sourceName} with ${targetName} translations.
-2. The "ipa" field must be null or omitted for multi-word expressions.
-3. Return ONLY the raw JSON object without markdown fences, explanation, or extra whitespace.`;
+1. Provide 3 to 5 translation candidates in "translations" in ${targetName}, each rated from 1 to 10 for "popularity" (how common the translation is in everyday usage) and "accuracy" (how faithfully it conveys the meaning).
+2. Provide at least 2 distinct, high-quality context example sentences in ${sourceName} with ${targetName} translations.
+3. The "ipa" field must be null or omitted for multi-word expressions.
+4. Return ONLY the raw JSON object without markdown fences, explanation, or extra whitespace.`;
 }
 
 export function buildEnrichmentPrompt(

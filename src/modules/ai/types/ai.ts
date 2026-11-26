@@ -7,10 +7,17 @@ export interface ContextExample {
   ru: string;
 }
 
+export interface TranslationCandidate {
+  text: string;
+  popularity: number;
+  accuracy: number;
+}
+
 export interface AIEnrichmentResult {
   word: string;
   ipa?: string;
   translation: string;
+  translations?: TranslationCandidate[];
   cefr: string;
   examples: ContextExample[];
   modelUsed: string;

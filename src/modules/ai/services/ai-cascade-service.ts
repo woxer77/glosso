@@ -3,6 +3,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { ValidationError, ExternalServiceError } from "@/lib/errors";
 import { buildEnrichmentPrompt, resolveLanguagePromptName } from "../lib/prompts";
+import { selectRankedTranslations } from "../lib/translation-ranking";
 import type {
   AIEnrichmentResult,
   AIServiceOptions,
@@ -55,6 +56,12 @@ const contextExampleSchema = z.object({
   ru: z.string().trim().min(1, "Translated sentence is required"),
 });
 
+const translationCandidateSchema = z.object({
+  text: z.string().trim().min(1),
+  popularity: z.coerce.number().min(1).max(10),
+  accuracy: z.coerce.number().min(1).max(10),
+});
+
 const cefrEnum = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
 
 export const aiEnrichmentResponseSchema = z.object({
@@ -65,7 +72,8 @@ export const aiEnrichmentResponseSchema = z.object({
     .nullable()
     .optional()
     .transform((val) => (val && val.length > 0 ? val : undefined)),
-  translation: z.string().trim().min(1),
+  translation: z.string().trim().optional(),
+  translations: z.array(translationCandidateSchema).optional(),
   cefr: z
     .string()
     .trim()
@@ -243,11 +251,19 @@ export async function enrichWordOrExpression(
 
       const parsedJson = cleanAndExtractJson(rawContent);
       const validated = aiEnrichmentResponseSchema.parse(parsedJson);
+      const rankedTranslation = selectRankedTranslations(
+        validated.translations,
+        validated.translation
+      );
+      if (!rankedTranslation) {
+        throw new Error("AI response did not include any usable translation");
+      }
 
       return {
         word: validated.word || trimmedText,
         ipa: type === "word" ? validated.ipa : undefined,
-        translation: validated.translation,
+        translation: rankedTranslation,
+        translations: validated.translations,
         cefr: validated.cefr,
         examples: validated.examples,
         modelUsed: `${candidate.model} (${candidate.provider})`,
