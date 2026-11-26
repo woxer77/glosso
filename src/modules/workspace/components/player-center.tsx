@@ -65,7 +65,9 @@ export function PlayerCenter({
   const [videoHeight, setVideoHeight] = useState(DEFAULT_VIDEO_HEIGHT);
   const videoHeightRef = useRef(DEFAULT_VIDEO_HEIGHT);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [hasResumed, setHasResumed] = useState(false);
   const hasMarkedCompletedRef = useRef(false);
+  const latestTimeRef = useRef(0);
 
   // Read persisted height only after mount so SSR and initial client markup match
   useEffect(() => {
@@ -79,8 +81,49 @@ export function PlayerCenter({
     setVideoHeight(storedHeight);
   }, []);
 
+  // Flush latest playback timecode via Beacon API on pagehide, tab hide, or SPA unmount
+  useEffect(() => {
+    const flushProgressBeacon = () => {
+      const livePlayer = usePlayerStore.getState().player;
+      let time = Math.max(usePlayerStore.getState().currentTime, latestTimeRef.current);
+      try {
+        const playerTime = livePlayer?.getCurrentTime?.();
+        if (typeof playerTime === "number" && Number.isFinite(playerTime)) {
+          time = playerTime;
+        }
+      } catch {
+        // Fall back to stored currentTime if YouTube iframe is already tearing down
+      }
+      const roundedTime = Math.floor(time);
+      if (roundedTime > 0) {
+        sendProgressBeacon(lesson.id, courseId, roundedTime);
+      }
+    };
+
+    const handlePageHide = () => {
+      flushProgressBeacon();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushProgressBeacon();
+      }
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      flushProgressBeacon();
+    };
+  }, [lesson.id, courseId]);
+
   useEffect(() => {
     hasMarkedCompletedRef.current = false;
+    latestTimeRef.current = 0;
+    setHasResumed(false);
     return () => {
       // Clear player instance and playback timers/state when switching lessons or leaving workspace
       usePlayerStore.getState().reset();
@@ -124,6 +167,7 @@ export function PlayerCenter({
       try {
         const time = player.getCurrentTime();
         if (typeof time === "number" && !Number.isNaN(time)) {
+          latestTimeRef.current = time;
           setCurrentTime(time);
           const storeDuration = usePlayerStore.getState().duration;
           const effectiveDuration = storeDuration > 0 ? storeDuration : lesson.duration;
@@ -150,44 +194,6 @@ export function PlayerCenter({
 
     return () => clearInterval(interval);
   }, [isPlaying]);
-
-  // Flush latest playback timecode via Beacon API on pagehide or tab hide
-  useEffect(() => {
-    const flushProgressBeacon = () => {
-      const livePlayer = usePlayerStore.getState().player;
-      let time = usePlayerStore.getState().currentTime;
-      try {
-        const playerTime = livePlayer?.getCurrentTime?.();
-        if (typeof playerTime === "number" && Number.isFinite(playerTime)) {
-          time = playerTime;
-        }
-      } catch {
-        // Fall back to stored currentTime if YouTube iframe is already tearing down
-      }
-      const roundedTime = Math.floor(time);
-      if (roundedTime > 0) {
-        sendProgressBeacon(lesson.id, courseId, roundedTime);
-      }
-    };
-
-    const handlePageHide = () => {
-      flushProgressBeacon();
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        flushProgressBeacon();
-      }
-    };
-
-    window.addEventListener("pagehide", handlePageHide);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("pagehide", handlePageHide);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [lesson.id, courseId]);
 
   const handlePlayerReady = (event: YouTubeEvent) => {
     const p = event.target;
@@ -216,6 +222,7 @@ export function PlayerCenter({
   const handleJumpToSavedTime = () => {
     if (lastTimecode > 0) {
       handleJumpToTime(lastTimecode);
+      setHasResumed(true);
     }
   };
 
@@ -318,6 +325,7 @@ export function PlayerCenter({
         speechLang={speechLang}
         deletingSentenceId={deletingId}
         savedTimecode={lastTimecode}
+        hasResumed={hasResumed}
         onJumpToSavedTime={handleJumpToSavedTime}
       />
 

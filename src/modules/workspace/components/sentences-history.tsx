@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Play, Quote } from "lucide-react";
 import type { Sentence } from "@prisma/client";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export interface SentencesHistoryProps {
   speechLang?: string;
   deletingSentenceId?: string | null;
   savedTimecode?: number;
+  hasResumed?: boolean;
   onJumpToSavedTime?: () => void;
 }
 
@@ -32,8 +34,12 @@ export function SentencesHistory({
   speechLang,
   deletingSentenceId,
   savedTimecode = 0,
+  hasResumed,
   onJumpToSavedTime,
 }: SentencesHistoryProps) {
+  const [localHasResumed, setLocalHasResumed] = useState(false);
+  const isResumed = hasResumed ?? localHasResumed;
+
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-bg overflow-hidden relative">
       <div className="px-4 py-2.5 border-b border-border bg-surface flex items-center justify-between gap-2 shrink-0">
@@ -43,12 +49,15 @@ export function SentencesHistory({
           </span>
         </div>
 
-        {savedTimecode > 0 && (
+        {savedTimecode > 0 && !isResumed && (
           <Button
             id="resume-timecode-btn"
             variant="outline"
             size="sm"
-            onClick={() => onJumpToSavedTime?.()}
+            onClick={() => {
+              setLocalHasResumed(true);
+              onJumpToSavedTime?.();
+            }}
             leftIcon={<Play className="w-3 h-3 fill-current text-brand" />}
             className="h-7 px-2.5 text-[11px] font-mono border-border hover:border-brand/50 hover:text-brand"
             title={`Resume lesson from ${formatDuration(savedTimecode)}`}
