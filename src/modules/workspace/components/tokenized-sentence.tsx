@@ -134,7 +134,10 @@ export function TokenizedSentence({
 
   const [dragRange, setDragRange] = useState<TokenRange | null>(null);
   const [hoveredMatchId, setHoveredMatchId] = useState<string | null>(null);
-  const [selectedInfoItem, setSelectedInfoItem] = useState<HighlightVocabularyItem | null>(null);
+  const [selectedInfo, setSelectedInfo] = useState<{
+    item: HighlightVocabularyItem;
+    anchorEl: HTMLElement;
+  } | null>(null);
 
   const tokens = useMemo(() => parseTokens(text), [text]);
   const tokenMatches = useMemo(
@@ -215,7 +218,7 @@ export function TokenizedSentence({
       event.preventDefault();
       const match = tokenMatches[token.index];
       if (match) {
-        setSelectedInfoItem(match.item);
+        setSelectedInfo({ item: match.item, anchorEl: event.currentTarget });
         return;
       }
 
@@ -239,16 +242,45 @@ export function TokenizedSentence({
     >
       {tokens.map((token) => {
         const match = tokenMatches[token.index] ?? null;
+        const prevMatch = tokenMatches[token.index - 1] ?? null;
+        const nextMatch = tokenMatches[token.index + 1] ?? null;
         const highlight = match?.item.mastery ?? null;
         const isMatchHovered = match !== null && hoveredMatchId === match.matchId;
 
-        if (token.isWord) {
-          const isSelected =
-            !match &&
-            activeRange !== null &&
-            token.index >= Math.min(activeRange.start, activeRange.end) &&
-            token.index <= Math.max(activeRange.start, activeRange.end);
+        const isMatchStart = match !== null && prevMatch?.matchId !== match.matchId;
+        const isMatchEnd = match !== null && nextMatch?.matchId !== match.matchId;
+        const matchRadiusClass =
+          isMatchStart && isMatchEnd
+            ? "rounded"
+            : isMatchStart
+              ? "rounded-l"
+              : isMatchEnd
+                ? "rounded-r"
+                : "rounded-none";
 
+        const minSelected =
+          activeRange !== null ? Math.min(activeRange.start, activeRange.end) : -1;
+        const maxSelected =
+          activeRange !== null ? Math.max(activeRange.start, activeRange.end) : -1;
+        const isSelected =
+          !match &&
+          activeRange !== null &&
+          token.index >= minSelected &&
+          token.index <= maxSelected;
+        const isSelectionStart =
+          isSelected && (token.index === minSelected || Boolean(prevMatch));
+        const isSelectionEnd =
+          isSelected && (token.index === maxSelected || Boolean(nextMatch));
+        const selectionRadiusClass =
+          isSelectionStart && isSelectionEnd
+            ? "rounded"
+            : isSelectionStart
+              ? "rounded-l"
+              : isSelectionEnd
+                ? "rounded-r"
+                : "rounded-none";
+
+        if (token.isWord) {
           return (
             <span
               key={token.id}
@@ -257,22 +289,27 @@ export function TokenizedSentence({
               onMouseDown={(e) => handleTokenMouseDown(token, e)}
               onMouseEnter={() => handleTokenMouseEnter(token)}
               onMouseLeave={() => handleTokenMouseLeave(token)}
-              onClick={match ? () => setSelectedInfoItem(match.item) : undefined}
+              onClick={
+                match
+                  ? (e) => setSelectedInfo({ item: match.item, anchorEl: e.currentTarget })
+                  : undefined
+              }
               onKeyDown={(e) => handleWordKeyDown(token, e)}
               data-word={token.text}
               data-token-index={token.index}
               data-highlight={highlight ?? undefined}
               data-vocabulary-saved={match ? "true" : undefined}
               className={cn(
-                "interactive-word cursor-pointer py-0.5 rounded transition-colors select-none",
+                "interactive-word cursor-pointer py-0.5 transition-colors select-none",
                 match
                   ? cn(
+                      matchRadiusClass,
                       MASTERY_HIGHLIGHT_CLASSES[match.item.mastery],
                       isMatchHovered && MASTERY_HOVER_BG_CLASSES[match.item.mastery]
                     )
                   : isSelected
-                    ? "bg-brand/15 text-brand hover:bg-brand/25"
-                    : "hover:bg-brand/20 hover:text-brand"
+                    ? cn(selectionRadiusClass, "bg-brand/15 text-brand hover:bg-brand/25")
+                    : "rounded hover:bg-brand/20 hover:text-brand"
               )}
               aria-label={t("workspace.selectWordAria", { word: token.text })}
             >
@@ -287,13 +324,18 @@ export function TokenizedSentence({
             onMouseDown={(e) => handleTokenMouseDown(token, e)}
             onMouseEnter={() => handleTokenMouseEnter(token)}
             onMouseLeave={() => handleTokenMouseLeave(token)}
-            onClick={match ? () => setSelectedInfoItem(match.item) : undefined}
+            onClick={
+              match
+                ? (e) => setSelectedInfo({ item: match.item, anchorEl: e.currentTarget })
+                : undefined
+            }
             data-token-index={token.index}
             className={cn(
               "text-text select-none",
-              match && "cursor-pointer py-0.5 transition-colors",
+              match && cn("cursor-pointer py-0.5 transition-colors", matchRadiusClass),
               highlight && MASTERY_HIGHLIGHT_CLASSES[highlight],
-              isMatchHovered && highlight && MASTERY_HOVER_BG_CLASSES[highlight]
+              isMatchHovered && highlight && MASTERY_HOVER_BG_CLASSES[highlight],
+              isSelected && cn("py-0.5 bg-brand/15 text-brand", selectionRadiusClass)
             )}
           >
             {token.text}
@@ -302,8 +344,9 @@ export function TokenizedSentence({
       })}
     </p>
     <VocabularyQuickInfoDialog
-      item={selectedInfoItem}
-      onClose={() => setSelectedInfoItem(null)}
+      item={selectedInfo?.item ?? null}
+      anchorEl={selectedInfo?.anchorEl ?? null}
+      onClose={() => setSelectedInfo(null)}
     />
     </>
   );

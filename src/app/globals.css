@@ -172,3 +172,17 @@
     border-radius: 9999px;
   }
 }
+
+.vocab-quick-info-popover::backdrop {
+  background: transparent;
+}
+
+@supports (position-area: block-start) {
+  .vocab-quick-info-popover {
+    inset: auto;
+    margin: 0;
+    margin-block-end: 0.5rem;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
