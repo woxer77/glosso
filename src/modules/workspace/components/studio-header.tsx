@@ -114,7 +114,7 @@ export function StudioHeader({
       </div>
 
       <div
-        className="inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-full sm:max-w-xl mx-auto shrink"
+        className="flex flex-1 sm:flex-initial sm:inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-full sm:max-w-xl mx-auto"
         aria-busy={isLessonLoading}
       >
         <button
@@ -131,7 +131,7 @@ export function StudioHeader({
 
         <div className="w-px h-4 bg-border/80 my-auto shrink-0 mx-0.5" />
 
-        <div className="relative min-w-0 w-[108px] min-[420px]:w-[136px] min-[480px]:w-[170px] sm:w-[190px] md:w-[240px] lg:w-[300px] xl:w-[320px] shrink" id="lesson-switcher-container">
+        <div className="relative min-w-0 flex-1 sm:flex-initial sm:w-[190px] md:w-[240px] lg:w-[300px] xl:w-[320px]" id="lesson-switcher-container">
           <button
             ref={switcherBtnRef}
             type="button"
@@ -239,7 +239,7 @@ export function StudioHeader({
           type="button"
           id="header-translate-btn"
           onClick={onOpenTranslate}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
+          className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text items-center justify-center transition-colors cursor-pointer"
           title="Quick Translate (Alt+T / Ctrl+Alt+T)"
           aria-label={t("profile.quickTranslate")}
         >
@@ -250,7 +250,7 @@ export function StudioHeader({
           type="button"
           id="header-history-btn"
           onClick={onOpenHistory}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
+          className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text items-center justify-center transition-colors cursor-pointer"
           title={t("profile.watchHistory")}
           aria-label={t("profile.watchHistory")}
         >
@@ -259,7 +259,12 @@ export function StudioHeader({
 
         <div className="h-5 w-[1px] bg-border mx-0.5 sm:mx-1 hidden sm:block" />
 
-        <StudioProfileMenu userEmail={userEmail} onOpenSettings={onOpenSettings} />
+        <StudioProfileMenu
+          userEmail={userEmail}
+          onOpenSettings={onOpenSettings}
+          onOpenTranslate={onOpenTranslate}
+          onOpenHistory={onOpenHistory}
+        />
       </div>
     </header>
   );

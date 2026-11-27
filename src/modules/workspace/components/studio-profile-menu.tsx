@@ -3,7 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { ChevronDown, ChevronRight, Globe, LogOut, Moon, Settings, Sun } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Globe,
+  Languages,
+  LogOut,
+  Moon,
+  Settings,
+  Sun,
+} from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { InterfaceLanguageMenu, useTranslation } from "@/modules/i18n";
@@ -11,11 +21,15 @@ import { InterfaceLanguageMenu, useTranslation } from "@/modules/i18n";
 interface StudioProfileMenuProps {
   userEmail?: string;
   onOpenSettings?: () => void;
+  onOpenTranslate?: () => void;
+  onOpenHistory?: () => void;
 }
 
 export function StudioProfileMenu({
   userEmail = "",
   onOpenSettings,
+  onOpenTranslate,
+  onOpenHistory,
 }: StudioProfileMenuProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -115,6 +129,34 @@ export function StudioProfileMenu({
               </div>
 
               <div className="px-1.5 space-y-0.5">
+                <button
+                  type="button"
+                  id="profile-translate-btn"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setMenuView("main");
+                    onOpenTranslate?.();
+                  }}
+                  className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                >
+                  <Languages className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                  <span className="font-medium">{t("profile.quickTranslate")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="profile-history-btn"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setMenuView("main");
+                    onOpenHistory?.();
+                  }}
+                  className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                >
+                  <Clock className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                  <span className="font-medium">{t("drawers.recentlyWatched")}</span>
+                </button>
+
                 <button
                   type="button"
                   id="profile-settings-btn"
