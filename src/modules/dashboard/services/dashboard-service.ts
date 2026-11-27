@@ -16,6 +16,14 @@ export interface CourseLessonDuration {
   duration: number;
 }
 
+export function calculateLessonProgressPercent(timecode: number, duration: number): number {
+  if (duration <= 0 || timecode <= 0) {
+    return 0;
+  }
+
+  return Math.min(100, Math.round((timecode / duration) * 100));
+}
+
 export function calculateCourseProgressPercent(
   totalLessons: number,
   lessons: readonly CourseLessonDuration[],
@@ -95,19 +103,10 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
     orderBy: { updatedAt: "desc" },
   });
 
-  const progressEntriesByCourse = new Map<string, CourseProgressEntry[]>();
   const progressByCourseLesson = new Map<string, number>();
   const latestProgressLessonIdByCourse = new Map<string, string>();
 
   for (const progress of progressRecords) {
-    const entries = progressEntriesByCourse.get(progress.courseId) || [];
-    entries.push({
-      lessonId: progress.lessonId,
-      timecode: progress.timecode,
-      isCompleted: progress.isCompleted,
-    });
-    progressEntriesByCourse.set(progress.courseId, entries);
-
     const key = `${progress.courseId}:${progress.lessonId}`;
     if (!progressByCourseLesson.has(key)) {
       progressByCourseLesson.set(key, progress.timecode);
@@ -121,12 +120,6 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
   return userCourses.map((userCourse) => {
     const course = userCourse.course;
     const totalLessons = course.totalLessons > 0 ? course.totalLessons : course.lessons.length;
-    const courseEntries = progressEntriesByCourse.get(userCourse.courseId) || [];
-    const progressPercent = calculateCourseProgressPercent(
-      totalLessons,
-      course.lessons,
-      courseEntries
-    );
 
     // Resolve the active lesson: explicitly saved pointer -> most recently watched -> first lesson
     let activeLesson = userCourse.lastWatchedLesson;
@@ -154,6 +147,10 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
       const key = `${userCourse.courseId}:${activeLesson.id}`;
       lastWatchedTimecode = progressByCourseLesson.get(key) || 0;
     }
+
+    const progressPercent = lastWatchedLesson
+      ? calculateLessonProgressPercent(lastWatchedTimecode, lastWatchedLesson.duration)
+      : 0;
 
     return {
       id: userCourse.id,
