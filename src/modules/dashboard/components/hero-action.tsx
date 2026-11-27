@@ -125,7 +125,7 @@ export function HeroAction({
                 id="btn-add-course"
                 disabled={isSubmitting}
                 isLoading={isSubmitting}
-                className="h-11 px-5"
+                className="h-9 sm:h-11 px-4 sm:px-5 self-start sm:self-auto text-xs sm:text-sm"
               >
                 <span>{t("dashboard.addCourseButton")}</span>
               </Button>
@@ -146,16 +146,18 @@ export function HeroAction({
                     type="button"
                     onClick={() => handleSelectRecommendation(chip.url)}
                     disabled={isSubmitting}
-                    className="recommendation-chip group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border hover:border-brand/40 text-xs text-text transition-all cursor-pointer whitespace-nowrap shrink-0 shadow-2xs disabled:opacity-50"
+                    className="recommendation-chip group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-border hover:border-brand/40 text-xs text-text transition-all cursor-pointer whitespace-nowrap min-w-0 max-w-full sm:max-w-none shrink-0 shadow-2xs disabled:opacity-50"
                   >
                     <span
-                      className={`w-2 h-2 rounded-full ${chip.dotClass} group-hover:scale-125 transition-transform`}
+                      className={`w-2 h-2 rounded-full shrink-0 ${chip.dotClass} group-hover:scale-125 transition-transform`}
                     />
-                    <span className="font-medium text-text">{chip.title}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-surface text-text-dim border border-border">
+                    <span className="font-medium text-text min-w-0 truncate sm:overflow-visible sm:text-clip">
+                      {chip.title}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-surface text-text-dim border border-border shrink-0">
                       {chip.channel}
                     </span>
-                    <Plus className="w-3.5 h-3.5 text-text-dim group-hover:text-text transition-colors" />
+                    <Plus className="w-3.5 h-3.5 text-text-dim group-hover:text-text transition-colors shrink-0" />
                   </button>
                 ))}
               </div>
