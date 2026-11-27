@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   NotFoundError,
@@ -14,9 +15,43 @@ import type {
   AddVocabularyInput,
   UpdateVocabularyInput,
   MasteryLevel,
+  TranslationRatingItem,
 } from "../types/vocabulary";
 
 const VALID_MASTERY_LEVELS: readonly MasteryLevel[] = ["weak", "medium", "strong"];
+
+function parseTranslationDetails(raw: unknown): TranslationRatingItem[] | null {
+  if (!Array.isArray(raw)) return null;
+
+  const parsed: TranslationRatingItem[] = [];
+  for (const entry of raw) {
+    if (
+      typeof entry === "object" &&
+      entry !== null &&
+      "text" in entry &&
+      "score" in entry &&
+      typeof (entry as { text: unknown }).text === "string" &&
+      typeof (entry as { score: unknown }).score === "number" &&
+      Number.isFinite((entry as { score: unknown }).score)
+    ) {
+      parsed.push({
+        text: (entry as { text: string }).text,
+        score: (entry as { score: number }).score,
+      });
+    }
+  }
+
+  return parsed.length > 0 ? parsed : null;
+}
+
+function mapVocabularyItem(
+  record: Prisma.VocabularyItemGetPayload<{ include: { examples: true } }>
+): VocabularyItem {
+  return {
+    ...record,
+    translationDetails: parseTranslationDetails(record.translationDetails),
+  };
+}
 
 export async function getVocabulary(
   userId: string,
@@ -54,7 +89,7 @@ export async function getVocabulary(
     }
   }
 
-  return prisma.vocabularyItem.findMany({
+  const records = await prisma.vocabularyItem.findMany({
     where,
     include: {
       examples: true,
@@ -63,6 +98,8 @@ export async function getVocabulary(
       createdAt: "desc",
     },
   });
+
+  return records.map(mapVocabularyItem);
 }
 
 export async function getVocabularyItemById(
@@ -92,7 +129,7 @@ export async function getVocabularyItemById(
     throw new ForbiddenError("Access to vocabulary item forbidden");
   }
 
-  return item;
+  return mapVocabularyItem(item);
 }
 
 export async function resolveContextSentenceTranslation(
@@ -159,6 +196,7 @@ export async function addVocabularyItem(
   }
 
   let enrichedTranslation = input.translation?.trim();
+  let translationDetails: TranslationRatingItem[] | undefined = undefined;
   let enrichedIpa: string | null = input.ipa?.trim() ?? null;
   let enrichedCefr = input.cefr?.trim() || "B1";
   const examplesToCreate: Array<{ en: string; ru: string }> = [];
@@ -221,6 +259,9 @@ export async function addVocabularyItem(
 
     if (!enrichedTranslation && aiResult.translation) {
       enrichedTranslation = aiResult.translation;
+      if (Array.isArray(aiResult.translationDetails) && aiResult.translationDetails.length > 0) {
+        translationDetails = aiResult.translationDetails;
+      }
     }
     if (!enrichedIpa && input.type === "word" && aiResult.ipa) {
       enrichedIpa = aiResult.ipa;
@@ -259,12 +300,15 @@ export async function addVocabularyItem(
   const finalTranslation = enrichedTranslation || trimmedText;
 
   try {
-    return await prisma.vocabularyItem.create({
+    const created = await prisma.vocabularyItem.create({
       data: {
         userId,
         type: input.type,
         text: trimmedText,
         translation: finalTranslation,
+        ...(translationDetails
+          ? { translationDetails: translationDetails as unknown as Prisma.InputJsonValue }
+          : {}),
         // IPA is semantically meaningful only for single words per contracts
         ipa: input.type === "word" ? enrichedIpa : null,
         cefr: enrichedCefr,
@@ -280,6 +324,7 @@ export async function addVocabularyItem(
         examples: true,
       },
     });
+    return mapVocabularyItem(created);
   } catch (error) {
     // Catch database-level unique collision under concurrent duplicate submissions
     if (
@@ -321,13 +366,14 @@ export async function updateMastery(
     throw new ForbiddenError("Cannot modify vocabulary item belonging to another user");
   }
 
-  return prisma.vocabularyItem.update({
+  const updated = await prisma.vocabularyItem.update({
     where: { id },
     data: { mastery },
     include: {
       examples: true,
     },
   });
+  return mapVocabularyItem(updated);
 }
 
 export async function updateVocabularyItem(
@@ -387,13 +433,14 @@ export async function updateVocabularyItem(
     updateData.mastery = data.mastery;
   }
 
-  return prisma.vocabularyItem.update({
+  const updated = await prisma.vocabularyItem.update({
     where: { id },
     data: updateData,
     include: {
       examples: true,
     },
   });
+  return mapVocabularyItem(updated);
 }
 
 export async function deleteVocabularyItem(

@@ -13,11 +13,17 @@ export interface TranslationCandidate {
   accuracy: number;
 }
 
+export interface TranslationRatingItem {
+  text: string;
+  score: number;
+}
+
 export interface AIEnrichmentResult {
   word: string;
   ipa?: string;
   translation: string;
   translations?: TranslationCandidate[];
+  translationDetails?: TranslationRatingItem[];
   cefr: string;
   examples: ContextExample[];
   modelUsed: string;

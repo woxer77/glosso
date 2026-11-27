@@ -1,7 +1,19 @@
-import type { TranslationCandidate } from "../types/ai";
+import type { TranslationCandidate, TranslationRatingItem } from "../types/ai";
 
 export const MIN_TRANSLATION_RATING = 7;
 export const MAX_TRANSLATION_VARIANTS = 3;
+
+export interface RankedTranslationsResult {
+  translation: string;
+  details: TranslationRatingItem[];
+}
+
+function computeIntegralScore(candidate: TranslationCandidate): number {
+  return Math.min(
+    100,
+    Math.max(0, Math.round(((candidate.accuracy + candidate.popularity) / 2) * 10))
+  );
+}
 
 function deduplicateCandidates(
   candidates: readonly TranslationCandidate[]
@@ -43,16 +55,19 @@ function compareByRatingDesc(a: TranslationCandidate, b: TranslationCandidate): 
 
 /**
  * Selects up to 3 translation variants meeting the >= 7 popularity and accuracy threshold,
- * or falls back to the single highest-rated candidate / fallback translation.
+ * returning both the formatted string and integral 0-100 rating details per variant.
  */
-export function selectRankedTranslations(
+export function selectRankedTranslationsWithDetails(
   candidates: readonly TranslationCandidate[] | undefined,
   fallbackTranslation?: string
-): string {
+): RankedTranslationsResult {
   const unique = candidates ? deduplicateCandidates(candidates) : [];
 
   if (unique.length === 0) {
-    return fallbackTranslation?.trim() ?? "";
+    return {
+      translation: fallbackTranslation?.trim() ?? "",
+      details: [],
+    };
   }
 
   const strong = unique
@@ -61,13 +76,34 @@ export function selectRankedTranslations(
     )
     .sort(compareByRatingDesc);
 
-  if (strong.length > 0) {
-    return strong
-      .slice(0, MAX_TRANSLATION_VARIANTS)
-      .map((c) => c.text)
-      .join(", ");
+  const selected =
+    strong.length > 0
+      ? strong.slice(0, MAX_TRANSLATION_VARIANTS)
+      : [...unique].sort(compareByRatingDesc).slice(0, 1);
+
+  if (selected.length === 0) {
+    return {
+      translation: fallbackTranslation?.trim() ?? "",
+      details: [],
+    };
   }
 
-  const best = [...unique].sort(compareByRatingDesc)[0];
-  return best ? best.text : (fallbackTranslation?.trim() ?? "");
+  return {
+    translation: selected.map((c) => c.text).join(", "),
+    details: selected.map((c) => ({
+      text: c.text,
+      score: computeIntegralScore(c),
+    })),
+  };
+}
+
+/**
+ * Selects up to 3 translation variants meeting the >= 7 popularity and accuracy threshold,
+ * or falls back to the single highest-rated candidate / fallback translation.
+ */
+export function selectRankedTranslations(
+  candidates: readonly TranslationCandidate[] | undefined,
+  fallbackTranslation?: string
+): string {
+  return selectRankedTranslationsWithDetails(candidates, fallbackTranslation).translation;
 }

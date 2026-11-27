@@ -13,6 +13,8 @@ export type {
   VocabularyType,
   CefrLevel,
   ContextExample,
+  TranslationCandidate,
+  TranslationRatingItem,
   AIEnrichmentResult,
   AIProvider,
   ModelCandidate,

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { ValidationError, ExternalServiceError } from "@/lib/errors";
 import { buildEnrichmentPrompt, resolveLanguagePromptName } from "../lib/prompts";
-import { selectRankedTranslations } from "../lib/translation-ranking";
+import { selectRankedTranslationsWithDetails } from "../lib/translation-ranking";
 import type {
   AIEnrichmentResult,
   AIServiceOptions,
@@ -251,19 +251,20 @@ export async function enrichWordOrExpression(
 
       const parsedJson = cleanAndExtractJson(rawContent);
       const validated = aiEnrichmentResponseSchema.parse(parsedJson);
-      const rankedTranslation = selectRankedTranslations(
+      const ranked = selectRankedTranslationsWithDetails(
         validated.translations,
         validated.translation
       );
-      if (!rankedTranslation) {
+      if (!ranked.translation) {
         throw new Error("AI response did not include any usable translation");
       }
 
       return {
         word: validated.word || trimmedText,
         ipa: type === "word" ? validated.ipa : undefined,
-        translation: rankedTranslation,
+        translation: ranked.translation,
         translations: validated.translations,
+        translationDetails: ranked.details.length > 0 ? ranked.details : undefined,
         cefr: validated.cefr,
         examples: validated.examples,
         modelUsed: `${candidate.model} (${candidate.provider})`,

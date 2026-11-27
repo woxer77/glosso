@@ -129,17 +129,18 @@ model Sentence {
 }
 
 model VocabularyItem {
-  id          String           @id @default(cuid())
-  userId      String
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type        VocabularyType
-  text        String
-  translation String
-  ipa         String?
-  cefr        String?          @default("B1")
-  mastery     MasteryLevel     @default(weak)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id                 String           @id @default(cuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type               VocabularyType
+  text               String
+  translation        String
+  translationDetails Json?
+  ipa                String?
+  cefr               String?          @default("B1")
+  mastery            MasteryLevel     @default(weak)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   examples    ContextExample[]
 

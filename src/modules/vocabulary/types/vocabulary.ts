@@ -14,12 +14,18 @@ export interface ContextExample {
   ru: string;
 }
 
+export interface TranslationRatingItem {
+  text: string;
+  score: number;
+}
+
 export interface VocabularyItem {
   id: string;
   userId: string;
   type: VocabularyType;
   text: string;
   translation: string;
+  translationDetails?: TranslationRatingItem[] | null;
   ipa?: string | null;
   cefr?: string | null;
   mastery: MasteryLevel;
