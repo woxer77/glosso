@@ -102,11 +102,11 @@ export function QuickSwitcherPopover({
       id="lesson-switcher-popover"
       role="dialog"
       aria-label={t("workspace.quickSwitcher")}
-      className="absolute left-1/2 -translate-x-1/2 mt-2 w-[calc(100vw-24px)] sm:w-[400px] max-w-[420px] rounded-xl border border-border bg-surface/98 backdrop-blur-xl shadow-2xl shadow-black/60 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 overflow-hidden"
+      className="fixed inset-x-3 top-16 mx-auto w-auto max-w-[420px] max-h-[calc(100dvh-5rem)] sm:absolute sm:inset-x-auto sm:top-full sm:left-1/2 sm:-translate-x-1/2 sm:mt-2 sm:w-[400px] md:w-[420px] sm:max-w-[calc(100vw-2rem)] sm:max-h-[calc(100dvh-5.5rem)] flex flex-col rounded-xl border border-border bg-surface/98 backdrop-blur-xl shadow-2xl shadow-black/60 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 overflow-hidden"
     >
-      <div className="px-3.5 py-2.5 border-b border-border/70 bg-surface-subtle/30 flex items-center justify-between">
-        <span className="font-semibold text-xs text-text">{t("workspace.playlistVideos")}</span>
-        <span className="text-[11px] font-mono text-text-dim">
+      <div className="shrink-0 px-3 py-2 sm:px-3.5 sm:py-2.5 border-b border-border/70 bg-surface-subtle/30 flex items-center justify-between gap-2">
+        <span className="font-semibold text-xs text-text truncate">{t("workspace.playlistVideos")}</span>
+        <span className="text-[11px] font-mono text-text-dim shrink-0 whitespace-nowrap">
           {total > windowedLessons.length
             ? t("workspace.lessonsWindowCount", { shown: windowedLessons.length, total })
             : t("workspace.lessonsTotalCount", { total })}
@@ -115,7 +115,7 @@ export function QuickSwitcherPopover({
 
       <div
         ref={listRef}
-        className="max-h-72 overflow-y-scroll glosso-always-scrollbar p-1.5 space-y-0.5"
+        className="flex-1 min-h-0 max-h-64 sm:max-h-72 overflow-y-scroll glosso-always-scrollbar p-1.5 space-y-0.5"
         id="lessons-quick-list"
       >
         {windowedLessons.map((lesson) => {
@@ -131,11 +131,11 @@ export function QuickSwitcherPopover({
               onClick={() => handleSelectLesson(lesson.id)}
               className={
                 isCurrent
-                  ? "lesson-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-border/80 bg-surface-subtle shadow-xs text-left cursor-pointer group"
-                  : "lesson-item w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-transparent hover:bg-surface-hover/70 transition-colors text-left cursor-pointer group"
+                  ? "lesson-item w-full flex items-center justify-between px-2.5 py-2.5 sm:py-2 rounded-lg border border-border/80 bg-surface-subtle shadow-xs text-left cursor-pointer group"
+                  : "lesson-item w-full flex items-center justify-between px-2.5 py-2.5 sm:py-2 rounded-lg border border-transparent hover:bg-surface-hover/70 transition-colors text-left cursor-pointer group"
               }
             >
-              <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 pr-2">
                 {isCurrent ? (
                   <div className="w-4 h-4 flex items-center justify-center shrink-0 text-text-dim">
                     <Play className="w-3 h-3 fill-current text-text-dim" />
@@ -177,12 +177,12 @@ export function QuickSwitcherPopover({
         })}
       </div>
 
-      <div className="p-1.5 border-t border-border/70 bg-surface-subtle/30">
+      <div className="shrink-0 p-1.5 border-t border-border/70 bg-surface-subtle/30">
         <button
           type="button"
           id="open-course-drawer-btn"
           onClick={handleOpenDrawer}
-          className="w-full py-1.5 px-3 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="w-full py-2 sm:py-1.5 px-3 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <span>{t("workspace.viewAll", { total })}</span>
           <ArrowRight className="w-3.5 h-3.5" />
