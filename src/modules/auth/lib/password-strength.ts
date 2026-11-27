@@ -1,6 +1,7 @@
 import type { PasswordStrengthResult, PasswordStrengthStatus } from "../types/password-strength";
 
 export type { PasswordStrengthStatus, PasswordStrengthResult };
+export type PasswordStrengthLevel = Exclude<PasswordStrengthResult["status"], "idle">;
 
 export function calculatePasswordStrength(password: string): PasswordStrengthResult {
   if (!password) {
@@ -35,7 +36,7 @@ export function calculatePasswordStrength(password: string): PasswordStrengthRes
     score = 5;
   }
 
-  const status: "weak" | "medium" | "strong" = score <= 2 ? "weak" : score <= 4 ? "medium" : "strong";
+  const status: PasswordStrengthLevel = score <= 2 ? "weak" : score <= 4 ? "medium" : "strong";
   const label: PasswordStrengthStatus = score <= 2 ? "Weak" : score <= 4 ? "Medium" : "Strong";
   const colorClass =
     status === "weak"

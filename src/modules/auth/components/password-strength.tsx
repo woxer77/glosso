@@ -3,25 +3,25 @@
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation, type TranslationKey } from "@/modules/i18n";
-import { calculatePasswordStrength } from "../lib/password-strength";
+import { calculatePasswordStrength, type PasswordStrengthLevel } from "../lib/password-strength";
 import {
   PASSWORD_SEGMENT_COLORS,
   PASSWORD_TEXT_COLORS,
   PASSWORD_REQUIREMENTS_CONFIG,
+  type PasswordRequirementKey,
 } from "../constants/password-strength";
 
-const STRENGTH_LABEL_KEYS: Record<string, TranslationKey> = {
+const STRENGTH_LABEL_KEYS: Record<PasswordStrengthLevel, TranslationKey> = {
   weak: "auth.strengthWeak",
-  fair: "auth.strengthFair",
-  good: "auth.strengthGood",
+  medium: "auth.strengthMedium",
   strong: "auth.strengthStrong",
 };
 
-const REQUIREMENT_LABEL_KEYS: Record<string, TranslationKey> = {
-  length: "auth.reqLength",
-  uppercase: "auth.reqUppercase",
+const REQUIREMENT_LABEL_KEYS: Record<PasswordRequirementKey, TranslationKey> = {
+  minLength: "auth.reqLength",
+  mixedCase: "auth.reqUppercase",
   number: "auth.reqNumber",
-  special: "auth.reqSpecial",
+  specialChar: "auth.reqSpecial",
 };
 
 interface PasswordStrengthProps {
@@ -31,7 +31,7 @@ interface PasswordStrengthProps {
 export function PasswordStrength({ password }: PasswordStrengthProps) {
   const { t } = useTranslation();
   const { score, label, status, requirements } = calculatePasswordStrength(password);
-  const translatedLabel = STRENGTH_LABEL_KEYS[status] ? t(STRENGTH_LABEL_KEYS[status]) : label;
+  const translatedLabel = status !== "idle" ? t(STRENGTH_LABEL_KEYS[status]) : label;
 
   return (
     <div className="mt-2.5 space-y-1.5">
@@ -42,8 +42,8 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
             id={`meter-${index}`}
             className={cn(
               "h-1 rounded-full transition-colors duration-200",
-              index <= score
-                ? PASSWORD_SEGMENT_COLORS[status as keyof typeof PASSWORD_SEGMENT_COLORS]
+              status !== "idle" && index <= score
+                ? PASSWORD_SEGMENT_COLORS[status]
                 : "bg-border dark:bg-[#2e2823] bg-[#e2e8f0]"
             )}
           />
@@ -56,7 +56,7 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
           className={cn(
             "font-medium transition-colors",
             status !== "idle"
-              ? PASSWORD_TEXT_COLORS[status as keyof typeof PASSWORD_TEXT_COLORS]
+              ? PASSWORD_TEXT_COLORS[status]
               : "invisible"
           )}
         >
@@ -80,11 +80,10 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
             <ul className="text-[10px] text-text-muted dark:text-[#c2b9ac] text-[#64748b] space-y-1">
               {PASSWORD_REQUIREMENTS_CONFIG.map((item) => {
                 const isMet = requirements[item.key];
-                const reqKey = REQUIREMENT_LABEL_KEYS[item.key];
                 return (
                   <li key={item.id} className={cn("flex items-center gap-1.5", isMet && "text-[#34d399]")}>
                     <span className={cn("w-1.5 h-1.5 rounded-full", isMet ? "bg-[#34d399]" : "bg-text-dim dark:bg-[#9e9485] bg-[#94a3b8]")} />
-                    <span>{reqKey ? t(reqKey) : item.text}</span>
+                    <span>{t(REQUIREMENT_LABEL_KEYS[item.key])}</span>
                   </li>
                 );
               })}

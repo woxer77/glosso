@@ -1,4 +1,5 @@
 import { apiClient, getApiErrorMessage } from "@/lib/api-client";
+import { tCurrent } from "@/modules/i18n";
 import type { AuthInput, AuthResponseUser } from "../types/auth";
 
 export interface AuthSuccessResponse {
@@ -18,7 +19,7 @@ export async function signInApi(input: AuthInput): Promise<AuthSuccessResponse> 
     });
     return response.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, "Failed to sign in. Please check your credentials."));
+    throw new Error(getApiErrorMessage(error, tCurrent("auth.signInFailed")));
   }
 }
 
@@ -30,6 +31,6 @@ export async function signUpApi(input: AuthInput): Promise<AuthSuccessResponse> 
     });
     return response.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, "Failed to create account. Please try again."));
+    throw new Error(getApiErrorMessage(error, tCurrent("auth.signUpFailed")));
   }
 }

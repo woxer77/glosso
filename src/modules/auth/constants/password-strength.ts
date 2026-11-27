@@ -16,3 +16,5 @@ export const PASSWORD_REQUIREMENTS_CONFIG = [
   { id: "req-num", key: "number", text: "At least one number" },
   { id: "req-spec", key: "specialChar", text: "At least one special symbol" },
 ] as const;
+
+export type PasswordRequirementKey = (typeof PASSWORD_REQUIREMENTS_CONFIG)[number]["key"];
