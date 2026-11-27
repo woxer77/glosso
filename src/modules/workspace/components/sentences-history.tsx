@@ -8,6 +8,7 @@ import { useTranslation } from "@/modules/i18n";
 import { isOptimisticSentenceId } from "../api/workspace-api";
 import { formatDuration } from "../lib/format";
 import { SentenceItem } from "./sentence-item";
+import type { HighlightVocabularyItem } from "../lib/vocabulary-highlight";
 
 export interface SentencesHistoryProps {
   sentences: Sentence[];
@@ -18,6 +19,7 @@ export interface SentencesHistoryProps {
     type: "word" | "expression";
     contextSentence: string;
   }) => void;
+  vocabularyItems?: readonly HighlightVocabularyItem[];
   nativeLangLabel?: string;
   speechLang?: string;
   deletingSentenceId?: string | null;
@@ -31,6 +33,7 @@ export function SentencesHistory({
   onJumpToTime,
   onDeleteSentence,
   onAddVocabulary,
+  vocabularyItems,
   nativeLangLabel,
   speechLang,
   deletingSentenceId,
@@ -89,6 +92,7 @@ export function SentencesHistory({
               onJump={onJumpToTime}
               onDelete={onDeleteSentence}
               onAddVocabulary={onAddVocabulary}
+              vocabularyItems={vocabularyItems}
               nativeLangLabel={nativeLangLabel}
               speechLang={speechLang}
               isDeleting={deletingSentenceId === sentence.id}

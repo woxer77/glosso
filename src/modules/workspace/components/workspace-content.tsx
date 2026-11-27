@@ -8,6 +8,7 @@ import { apiClient } from "@/lib/api-client";
 import {
   ExpressionsPanel,
   WordsPanel,
+  useVocabularyQuery,
   type VocabularyModalInitialValues,
 } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
@@ -41,6 +42,17 @@ export function WorkspaceContent({
 }: WorkspaceContentProps) {
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useWorkspaceLessonQuery(lessonId, courseId);
+  const { data: wordItems = [] } = useVocabularyQuery({ type: "word" });
+  const { data: expressionItems = [] } = useVocabularyQuery({ type: "expression" });
+  const vocabularyItems = useMemo(
+    () =>
+      [...expressionItems, ...wordItems].map((item) => ({
+        text: item.text,
+        type: item.type,
+        mastery: item.mastery,
+      })),
+    [expressionItems, wordItems]
+  );
   const { data: userSettings } = useQuery({
     queryKey: ["user-settings"],
     queryFn: async () => {
@@ -226,6 +238,7 @@ export function WorkspaceContent({
         onOpenSettings={() => setIsSettingsOpen(true)}
         nativeLangLabel={nativeLangLabel}
         speechLang={speechLang}
+        vocabularyItems={vocabularyItems}
         onAddVocabulary={handleAddVocabulary}
       />
       <HistoryDrawer

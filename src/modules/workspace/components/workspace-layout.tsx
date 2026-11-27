@@ -21,6 +21,7 @@ import {
   DEFAULT_PANEL_WIDTH,
 } from "../constants/layout";
 import type { WorkspaceLessonData } from "../types/workspace";
+import type { HighlightVocabularyItem } from "../lib/vocabulary-highlight";
 
 interface WorkspaceLayoutProps {
   courseId: string;
@@ -37,6 +38,7 @@ interface WorkspaceLayoutProps {
   onOpenSettings?: () => void;
   nativeLangLabel?: string;
   speechLang?: string;
+  vocabularyItems?: readonly HighlightVocabularyItem[];
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -59,6 +61,7 @@ export function WorkspaceLayout({
   onOpenSettings,
   nativeLangLabel,
   speechLang,
+  vocabularyItems,
   onAddVocabulary,
 }: WorkspaceLayoutProps) {
   const [leftWidth, setLeftWidth] = useState(DEFAULT_PANEL_WIDTH);
@@ -220,6 +223,7 @@ export function WorkspaceLayout({
                 lastTimecode={data?.lastTimecode}
                 nativeLangLabel={nativeLangLabel}
                 speechLang={speechLang}
+                vocabularyItems={vocabularyItems}
                 onAddVocabulary={onAddVocabulary}
               />
             ) : (

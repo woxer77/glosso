@@ -3,6 +3,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
+import type { MasteryLevel } from "@/modules/vocabulary";
+import {
+  resolveTokenHighlights,
+  type HighlightVocabularyItem,
+} from "../lib/vocabulary-highlight";
+
+const MASTERY_HIGHLIGHT_CLASSES: Record<MasteryLevel, string> = {
+  weak: "text-status-weak underline decoration-status-weak/80 underline-offset-4 decoration-2",
+  medium: "text-status-medium underline decoration-status-medium/80 underline-offset-4 decoration-2",
+  strong: "text-status-strong underline decoration-status-strong/80 underline-offset-4 decoration-2",
+};
 
 export interface TokenizedSentenceProps {
   text: string;
@@ -10,6 +21,7 @@ export interface TokenizedSentenceProps {
   className?: string;
   nativeLangLabel?: string;
   speechLang?: string;
+  vocabularyItems?: readonly HighlightVocabularyItem[];
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -105,6 +117,7 @@ export function TokenizedSentence({
   text,
   sentenceId,
   className,
+  vocabularyItems = [],
   onAddVocabulary,
 }: TokenizedSentenceProps) {
   const { t } = useTranslation();
@@ -115,6 +128,10 @@ export function TokenizedSentence({
   const [dragRange, setDragRange] = useState<TokenRange | null>(null);
 
   const tokens = useMemo(() => parseTokens(text), [text]);
+  const tokenHighlights = useMemo(
+    () => resolveTokenHighlights(tokens, vocabularyItems),
+    [tokens, vocabularyItems]
+  );
   const activeRange = dragRange;
 
   useEffect(() => {
@@ -190,6 +207,8 @@ export function TokenizedSentence({
       data-sentence-id={sentenceId}
     >
       {tokens.map((token) => {
+        const highlight = tokenHighlights[token.index] ?? null;
+
         if (token.isWord) {
           const isSelected =
             activeRange !== null &&
@@ -206,11 +225,15 @@ export function TokenizedSentence({
               onKeyDown={(e) => handleWordKeyDown(token, e)}
               data-word={token.text}
               data-token-index={token.index}
+              data-highlight={highlight ?? undefined}
               className={cn(
                 "interactive-word cursor-pointer py-0.5 rounded transition-colors select-none",
                 isSelected
                   ? "bg-brand/15 text-brand hover:bg-brand/25"
-                  : "hover:bg-brand/20 hover:text-brand"
+                  : cn(
+                      "hover:bg-brand/20 hover:text-brand",
+                      highlight && MASTERY_HIGHLIGHT_CLASSES[highlight]
+                    )
               )}
               aria-label={t("workspace.selectWordAria", { word: token.text })}
             >
@@ -225,7 +248,10 @@ export function TokenizedSentence({
             onMouseDown={(e) => handleTokenMouseDown(token, e)}
             onMouseEnter={() => handleTokenMouseEnter(token)}
             data-token-index={token.index}
-            className="text-text select-none"
+            className={cn(
+              "text-text select-none",
+              highlight && MASTERY_HIGHLIGHT_CLASSES[highlight]
+            )}
           >
             {token.text}
           </span>

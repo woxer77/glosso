@@ -7,6 +7,7 @@ import { useTranslation } from "@/modules/i18n";
 import { isOptimisticSentenceId } from "../api/workspace-api";
 import { formatDuration } from "../lib/format";
 import { TokenizedSentence } from "./tokenized-sentence";
+import type { HighlightVocabularyItem } from "../lib/vocabulary-highlight";
 
 interface SentenceItemProps {
   sentence: Sentence;
@@ -18,6 +19,7 @@ interface SentenceItemProps {
     type: "word" | "expression";
     contextSentence: string;
   }) => void;
+  vocabularyItems?: readonly HighlightVocabularyItem[];
   nativeLangLabel?: string;
   speechLang?: string;
   isDeleting?: boolean;
@@ -30,6 +32,7 @@ export function SentenceItem({
   onJump,
   onDelete,
   onAddVocabulary,
+  vocabularyItems,
   nativeLangLabel,
   speechLang,
   isDeleting = false,
@@ -57,6 +60,7 @@ export function SentenceItem({
           sentenceId={sentence.id}
           nativeLangLabel={nativeLangLabel}
           speechLang={speechLang}
+          vocabularyItems={vocabularyItems}
           onAddVocabulary={onAddVocabulary}
         />
       </div>

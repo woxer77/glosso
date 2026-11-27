@@ -28,6 +28,7 @@ import {
 } from "@/modules/workspace/lib/layout-storage";
 import { sendProgressBeacon } from "@/modules/workspace/lib/progress-beacon";
 import { useTranslation } from "@/modules/i18n";
+import type { HighlightVocabularyItem } from "../lib/vocabulary-highlight";
 
 export const LESSON_COMPLETION_THRESHOLD = 0.9;
 
@@ -46,6 +47,7 @@ export interface PlayerCenterProps {
   lastTimecode?: number;
   nativeLangLabel?: string;
   speechLang?: string;
+  vocabularyItems?: readonly HighlightVocabularyItem[];
   onAddVocabulary?: (item: {
     text: string;
     type: "word" | "expression";
@@ -60,6 +62,7 @@ export function PlayerCenter({
   lastTimecode = 0,
   nativeLangLabel,
   speechLang,
+  vocabularyItems,
   onAddVocabulary,
 }: PlayerCenterProps) {
   const { t } = useTranslation();
@@ -322,6 +325,7 @@ export function PlayerCenter({
         onJumpToTime={handleJumpToTime}
         onDeleteSentence={handleDeleteSentence}
         onAddVocabulary={onAddVocabulary}
+        vocabularyItems={vocabularyItems}
         nativeLangLabel={nativeLangLabel}
         speechLang={speechLang}
         deletingSentenceId={deletingId}
