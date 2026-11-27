@@ -7,9 +7,14 @@ import { useTranslation } from "@/modules/i18n";
 interface EmptyStateProps {
   onLoadRecommended?: () => void;
   onFocusInput?: () => void;
+  isAddingRecommended?: boolean;
 }
 
-export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps) {
+export function EmptyState({
+  onLoadRecommended,
+  onFocusInput,
+  isAddingRecommended = false,
+}: EmptyStateProps) {
   const { t } = useTranslation();
 
   return (
@@ -34,16 +39,23 @@ export function EmptyState({ onLoadRecommended, onFocusInput }: EmptyStateProps)
           type="button"
           id="btn-restore-samples"
           onClick={onLoadRecommended}
+          disabled={isAddingRecommended}
+          isLoading={isAddingRecommended}
           variant="primary"
           className="w-full sm:w-auto px-5"
         >
-          <span>{t("dashboard.loadRecommended")}</span>
+          <span>
+            {isAddingRecommended
+              ? t("dashboard.addingRecommended")
+              : t("dashboard.loadRecommended")}
+          </span>
         </Button>
 
         <Button
           type="button"
           id="btn-focus-url-input"
           onClick={onFocusInput}
+          disabled={isAddingRecommended}
           variant="secondary"
           className="w-full sm:w-auto px-5"
         >

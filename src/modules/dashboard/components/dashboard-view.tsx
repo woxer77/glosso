@@ -98,6 +98,7 @@ function DashboardContent({ userEmail = "" }: { userEmail?: string }) {
         <PlaylistsGrid
           courses={courses}
           isLoading={isLoading}
+          isAddingRecommended={addCourseMutation.isPending}
           onDeleteRequest={(course) => setCourseToDelete(course)}
           onLoadRecommended={() =>
             handleAddCourse("https://www.youtube.com/playlist?list=PLD6SPjEPomaustGSgYNsn3V62BTQeH85X")

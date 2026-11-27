@@ -9,6 +9,7 @@ import { EmptyState } from "./empty-state";
 interface PlaylistsGridProps {
   courses: UserCourseCardData[];
   isLoading?: boolean;
+  isAddingRecommended?: boolean;
   onDeleteRequest: (course: UserCourseCardData) => void;
   onLoadRecommended: () => void;
   onFocusInput: () => void;
@@ -17,6 +18,7 @@ interface PlaylistsGridProps {
 export function PlaylistsGrid({
   courses,
   isLoading = false,
+  isAddingRecommended = false,
   onDeleteRequest,
   onLoadRecommended,
   onFocusInput,
@@ -46,6 +48,7 @@ export function PlaylistsGrid({
           <EmptyState
             onLoadRecommended={onLoadRecommended}
             onFocusInput={onFocusInput}
+            isAddingRecommended={isAddingRecommended}
           />
         ) : (
           <div
