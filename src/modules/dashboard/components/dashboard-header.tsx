@@ -102,12 +102,11 @@ export function DashboardHeader({
             type="button"
             id="header-history-btn"
             onClick={onOpenHistory}
-            className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer relative"
+            className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
             title="Watch History"
             aria-label="Watch History"
           >
             <History className="w-4 h-4" />
-            <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />
           </button>
 
           <div className="h-5 w-[1px] bg-border mx-1 hidden sm:block" />

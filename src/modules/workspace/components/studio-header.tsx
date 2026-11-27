@@ -190,7 +190,7 @@ export function StudioHeader({
               className="flex items-center gap-1.5"
               aria-hidden="true"
             >
-              <span className="w-11 sm:w-12 h-6 rounded bg-surface-subtle animate-pulse inline-block" />
+              <span className="w-14 sm:w-16 h-6 rounded bg-surface-subtle animate-pulse inline-block" />
               <span className="w-8 h-3.5 rounded bg-surface-subtle animate-pulse inline-block" />
             </div>
           ) : (
@@ -200,7 +200,7 @@ export function StudioHeader({
                 id="lesson-number-input"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                maxLength={3}
+                maxLength={4}
                 value={inputLessonNumber}
                 onChange={(e) => setInputLessonNumber(e.target.value.replace(/\D/g, ""))}
                 onKeyDown={handleInputKeyDown}
@@ -208,7 +208,7 @@ export function StudioHeader({
                   const parsed = parseInt(inputLessonNumber, 10);
                   if (!Number.isNaN(parsed)) handleJumpToLesson(parsed);
                 }}
-                className="w-11 sm:w-12 h-6 text-center rounded bg-transparent hover:bg-surface-hover/60 focus:bg-surface-hover/80 text-text text-xs font-bold border border-border/70 hover:border-border focus:border-brand focus:outline-none tracking-wide transition-colors"
+                className="w-14 sm:w-16 h-6 text-center rounded bg-transparent hover:bg-surface-hover/60 focus:bg-surface-hover/80 text-text text-xs font-bold border border-border/70 hover:border-border focus:border-brand focus:outline-none tracking-wide transition-colors"
                 aria-label={t("workspace.currentLessonNumber")}
                 title={t("workspace.jumpToLessonNumber")}
               />
@@ -250,12 +250,11 @@ export function StudioHeader({
           type="button"
           id="header-history-btn"
           onClick={onOpenHistory}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer relative"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
           title={t("profile.watchHistory")}
           aria-label={t("profile.watchHistory")}
         >
           <Clock className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />
         </button>
 
         <div className="h-5 w-[1px] bg-border mx-0.5 sm:mx-1 hidden sm:block" />
