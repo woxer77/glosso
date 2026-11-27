@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
-import { ExpressionsPanel, WordsPanel, useAddVocabularyMutation } from "@/modules/vocabulary";
+import {
+  ExpressionsPanel,
+  WordsPanel,
+  type VocabularyModalInitialValues,
+} from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
 import { SettingsModal, readClientPreferences } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
@@ -48,13 +52,16 @@ export function WorkspaceContent({
       return res.data?.settings ?? res.data;
     },
   });
-  const { mutate: addVocabulary } = useAddVocabularyMutation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHotkeysOpen, setIsHotkeysOpen] = useState(false);
   const [isAddExpressionOpen, setIsAddExpressionOpen] = useState(false);
   const [isAddWordOpen, setIsAddWordOpen] = useState(false);
+  const [wordModalInitialValues, setWordModalInitialValues] =
+    useState<VocabularyModalInitialValues | null>(null);
+  const [expressionModalInitialValues, setExpressionModalInitialValues] =
+    useState<VocabularyModalInitialValues | null>(null);
 
   // Global studio hotkeys work regardless of input focus (except '?' cheatsheet toggle)
   useEffect(() => {
@@ -92,6 +99,7 @@ export function WorkspaceContent({
       if (isCtrlAltKeyHotkey(e, "KeyQ")) {
         e.preventDefault();
         setIsAddWordOpen(false);
+        setExpressionModalInitialValues(null);
         setIsAddExpressionOpen((prev) => !prev);
         return;
       }
@@ -99,6 +107,7 @@ export function WorkspaceContent({
       if (isCtrlAltKeyHotkey(e, "KeyE")) {
         e.preventDefault();
         setIsAddExpressionOpen(false);
+        setWordModalInitialValues(null);
         setIsAddWordOpen((prev) => !prev);
         return;
       }
@@ -139,9 +148,23 @@ export function WorkspaceContent({
 
   const handleAddVocabulary = useCallback(
     (item: { text: string; type: "word" | "expression"; contextSentence: string }) => {
-      addVocabulary(item);
+      const prefill: VocabularyModalInitialValues = {
+        text: item.text,
+        contextSentence: item.contextSentence,
+        mastery: "weak",
+      };
+
+      if (item.type === "word") {
+        setIsAddExpressionOpen(false);
+        setWordModalInitialValues(prefill);
+        setIsAddWordOpen(true);
+      } else {
+        setIsAddWordOpen(false);
+        setExpressionModalInitialValues(prefill);
+        setIsAddExpressionOpen(true);
+      }
     },
-    [addVocabulary]
+    []
   );
 
   if (!isLoading && (error || !data)) {
@@ -180,13 +203,21 @@ export function WorkspaceContent({
         leftPanel={
           <ExpressionsPanel
             isAddModalOpen={isAddExpressionOpen}
-            onAddModalOpenChange={setIsAddExpressionOpen}
+            onAddModalOpenChange={(open) => {
+              setIsAddExpressionOpen(open);
+              if (!open) setExpressionModalInitialValues(null);
+            }}
+            initialAddValues={expressionModalInitialValues}
           />
         }
         rightPanel={
           <WordsPanel
             isAddModalOpen={isAddWordOpen}
-            onAddModalOpenChange={setIsAddWordOpen}
+            onAddModalOpenChange={(open) => {
+              setIsAddWordOpen(open);
+              if (!open) setWordModalInitialValues(null);
+            }}
+            initialAddValues={wordModalInitialValues}
           />
         }
         onOpenTranslate={() => useTranslateStore.getState().open()}

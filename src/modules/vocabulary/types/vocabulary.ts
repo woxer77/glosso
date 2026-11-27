@@ -1,6 +1,12 @@
 export type VocabularyType = "word" | "expression";
 export type MasteryLevel = "weak" | "medium" | "strong";
 
+export interface VocabularyModalInitialValues {
+  text?: string;
+  contextSentence?: string;
+  mastery?: MasteryLevel;
+}
+
 export interface ContextExample {
   id: string;
   vocabularyItemId: string;

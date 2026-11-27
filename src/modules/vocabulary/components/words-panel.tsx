@@ -16,16 +16,18 @@ import { DeleteVocabularyDialog } from "./delete-vocabulary-dialog";
 import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
 import { DroppableColumn } from "./dnd/droppable-column";
 import { DraggableCard } from "./dnd/draggable-card";
-import type { MasteryLevel, VocabularyItem } from "../types/vocabulary";
+import type { MasteryLevel, VocabularyItem, VocabularyModalInitialValues } from "../types/vocabulary";
 
 export interface WordsPanelProps {
   isAddModalOpen?: boolean;
   onAddModalOpenChange?: (open: boolean) => void;
+  initialAddValues?: VocabularyModalInitialValues | null;
 }
 
 export function WordsPanel({
   isAddModalOpen: controlledAddModalOpen,
   onAddModalOpenChange,
+  initialAddValues,
 }: WordsPanelProps = {}) {
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<MasteryLevel>("weak");
@@ -366,6 +368,7 @@ export function WordsPanel({
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddWord}
         isSubmitting={addMutation.isPending}
+        initialValues={initialAddValues}
       />
 
       <DeleteVocabularyDialog

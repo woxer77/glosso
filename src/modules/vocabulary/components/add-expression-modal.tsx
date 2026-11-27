@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { cn } from "@/lib/utils";
 import { useTranslation, type TranslationKey } from "@/modules/i18n";
-import type { MasteryLevel } from "../types/vocabulary";
+import type { MasteryLevel, VocabularyModalInitialValues } from "../types/vocabulary";
 
 const MASTERY_OPTIONS: ReadonlyArray<{
   value: MasteryLevel;
@@ -41,6 +41,7 @@ export interface AddExpressionModalProps {
     mastery?: MasteryLevel;
   }) => Promise<void> | void;
   isSubmitting?: boolean;
+  initialValues?: VocabularyModalInitialValues | null;
 }
 
 export function AddExpressionModal({
@@ -48,6 +49,7 @@ export function AddExpressionModal({
   onClose,
   onAdd,
   isSubmitting = false,
+  initialValues,
 }: AddExpressionModalProps) {
   const { t } = useTranslation();
   const backdropProps = useBackdropClose(onClose, { disabled: isSubmitting });
@@ -73,15 +75,23 @@ export function AddExpressionModal({
     return () => cancelAnimationFrame(frameId);
   }, [isOpen, mounted]);
 
-  // Reset inputs when modal opens or closes
+  // Sync prefilled values on open and reset inputs when modal closes
   useEffect(() => {
-    if (!isOpen) {
-      setPhrase("");
-      setTranslation("");
-      setExample("");
-      setMastery(undefined);
+    if (isOpen) {
+      if (initialValues) {
+        setPhrase(initialValues.text ?? "");
+        setTranslation("");
+        setExample(initialValues.contextSentence ?? "");
+        setMastery(initialValues.mastery);
+      }
+      return;
     }
-  }, [isOpen]);
+
+    setPhrase("");
+    setTranslation("");
+    setExample("");
+    setMastery(undefined);
+  }, [isOpen, initialValues]);
 
   // Handle Escape key to dismiss dialog
   useEffect(() => {

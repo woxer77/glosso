@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
-import { WordPopover, type WordPopoverTargetRect } from "./word-popover";
 
 export interface TokenizedSentenceProps {
   text: string;
@@ -29,12 +28,6 @@ export interface SentenceToken {
 interface TokenRange {
   start: number;
   end: number;
-}
-
-interface ActivePopoverState {
-  text: string;
-  type: "word" | "expression";
-  targetRect: WordPopoverTargetRect;
 }
 
 const UNICODE_TOKEN_REGEX =
@@ -108,18 +101,10 @@ export function resolveSelectionPayload(
   };
 }
 
-function getSentenceCardRect(container: HTMLElement | null): WordPopoverTargetRect | null {
-  if (!container) return null;
-  const card = container.closest(".sentence-card") ?? container;
-  return card.getBoundingClientRect();
-}
-
 export function TokenizedSentence({
   text,
   sentenceId,
   className,
-  nativeLangLabel,
-  speechLang,
   onAddVocabulary,
 }: TokenizedSentenceProps) {
   const { t } = useTranslation();
@@ -128,16 +113,9 @@ export function TokenizedSentence({
   const dragRangeRef = useRef<TokenRange | null>(null);
 
   const [dragRange, setDragRange] = useState<TokenRange | null>(null);
-  const [selectedRange, setSelectedRange] = useState<TokenRange | null>(null);
-  const [popoverState, setPopoverState] = useState<ActivePopoverState | null>(null);
 
   const tokens = useMemo(() => parseTokens(text), [text]);
-  const activeRange = dragRange ?? selectedRange;
-
-  const handleClosePopover = () => {
-    setPopoverState(null);
-    setSelectedRange(null);
-  };
+  const activeRange = dragRange;
 
   useEffect(() => {
     const handleWindowMouseUp = () => {
@@ -153,20 +131,16 @@ export function TokenizedSentence({
       const payload = resolveSelectionPayload(tokens, currentRange.start, currentRange.end);
       if (!payload) return;
 
-      const targetRect = getSentenceCardRect(containerRef.current);
-      if (!targetRect) return;
-
-      setSelectedRange(currentRange);
-      setPopoverState({
+      onAddVocabulary?.({
         text: payload.text,
         type: payload.type,
-        targetRect,
+        contextSentence: text,
       });
     };
 
     window.addEventListener("mouseup", handleWindowMouseUp);
     return () => window.removeEventListener("mouseup", handleWindowMouseUp);
-  }, [tokens]);
+  }, [tokens, text, onAddVocabulary]);
 
   const handleTokenMouseDown = (
     token: SentenceToken,
@@ -198,86 +172,65 @@ export function TokenizedSentence({
   ) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      const targetRect = getSentenceCardRect(containerRef.current);
-      if (!targetRect) return;
-
-      const range: TokenRange = { start: token.index, end: token.index };
-      setSelectedRange(range);
-      setPopoverState({
+      onAddVocabulary?.({
         text: token.text,
         type: "word",
-        targetRect,
+        contextSentence: text,
       });
     }
   };
 
   return (
-    <>
-      <p
-        ref={containerRef}
-        className={cn(
-          "sentence-content text-xs sm:text-sm text-text font-body min-w-0 flex-1 leading-relaxed break-words select-none",
-          className
-        )}
-        data-sentence-id={sentenceId}
-      >
-        {tokens.map((token) => {
-          if (token.isWord) {
-            const isSelected =
-              activeRange !== null &&
-              token.index >= Math.min(activeRange.start, activeRange.end) &&
-              token.index <= Math.max(activeRange.start, activeRange.end);
-
-            return (
-              <span
-                key={token.id}
-                role="button"
-                tabIndex={0}
-                onMouseDown={(e) => handleTokenMouseDown(token, e)}
-                onMouseEnter={() => handleTokenMouseEnter(token)}
-                onKeyDown={(e) => handleWordKeyDown(token, e)}
-                data-word={token.text}
-                data-token-index={token.index}
-                className={cn(
-                  "interactive-word cursor-pointer py-0.5 rounded transition-colors select-none",
-                  isSelected
-                    ? "bg-brand/15 text-brand font-semibold hover:bg-brand/25"
-                    : "hover:bg-brand/20 hover:text-brand"
-                )}
-                aria-label={t("workspace.selectWordAria", { word: token.text })}
-              >
-                {token.text}
-              </span>
-            );
-          }
+    <p
+      ref={containerRef}
+      className={cn(
+        "sentence-content text-xs sm:text-sm text-text font-body min-w-0 flex-1 leading-relaxed break-words select-none",
+        className
+      )}
+      data-sentence-id={sentenceId}
+    >
+      {tokens.map((token) => {
+        if (token.isWord) {
+          const isSelected =
+            activeRange !== null &&
+            token.index >= Math.min(activeRange.start, activeRange.end) &&
+            token.index <= Math.max(activeRange.start, activeRange.end);
 
           return (
             <span
               key={token.id}
+              role="button"
+              tabIndex={0}
               onMouseDown={(e) => handleTokenMouseDown(token, e)}
               onMouseEnter={() => handleTokenMouseEnter(token)}
+              onKeyDown={(e) => handleWordKeyDown(token, e)}
+              data-word={token.text}
               data-token-index={token.index}
-              className="text-text select-none"
+              className={cn(
+                "interactive-word cursor-pointer py-0.5 rounded transition-colors select-none",
+                isSelected
+                  ? "bg-brand/15 text-brand hover:bg-brand/25"
+                  : "hover:bg-brand/20 hover:text-brand"
+              )}
+              aria-label={t("workspace.selectWordAria", { word: token.text })}
             >
               {token.text}
             </span>
           );
-        })}
-      </p>
+        }
 
-      {popoverState && (
-        <WordPopover
-          isOpen={Boolean(popoverState)}
-          text={popoverState.text}
-          type={popoverState.type}
-          contextSentence={text}
-          targetRect={popoverState.targetRect}
-          nativeLangLabel={nativeLangLabel}
-          speechLang={speechLang}
-          onClose={handleClosePopover}
-          onAdd={onAddVocabulary}
-        />
-      )}
-    </>
+        return (
+          <span
+            key={token.id}
+            onMouseDown={(e) => handleTokenMouseDown(token, e)}
+            onMouseEnter={() => handleTokenMouseEnter(token)}
+            data-token-index={token.index}
+            className="text-text select-none"
+          >
+            {token.text}
+          </span>
+        );
+      })}
+    </p>
   );
 }

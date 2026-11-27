@@ -1,6 +1,7 @@
 export type {
   VocabularyType,
   MasteryLevel,
+  VocabularyModalInitialValues,
   ContextExample,
   VocabularyItem,
   VocabularyItemWithExamples,
