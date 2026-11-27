@@ -299,7 +299,7 @@ export function QuickTranslateModal({
                   aria-label={t("translate.targetLangAria")}
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer text-right max-w-[180px] sm:max-w-[220px] truncate"
+                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate"
                 >
                   {languageOptions.map((option) => (
                     <option key={option.code} value={option.code} className="bg-surface text-text">
