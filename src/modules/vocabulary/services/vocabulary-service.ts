@@ -7,6 +7,7 @@ import {
 } from "@/lib/errors";
 import { enrichWordOrExpression, type AIServiceOptions } from "@/modules/ai";
 import { getSettings } from "@/modules/settings/server";
+import { translateService } from "@/modules/translate/services/translate-service";
 import type {
   VocabularyItem,
   VocabularyFilter,
@@ -94,6 +95,30 @@ export async function getVocabularyItemById(
   return item;
 }
 
+export async function resolveContextSentenceTranslation(
+  contextSentence: string,
+  targetLang?: string,
+  sourceLang?: string,
+  customDeeplKey?: string,
+  translator: (
+    text: string,
+    targetLang?: string,
+    customKey?: string,
+    providerPreference?: "auto" | "deepl" | "mymemory",
+    sourceLang?: string
+  ) => Promise<{ translatedText: string }> = (t, tgt, key, pref, src) =>
+    translateService.translateText(t, tgt, key, pref, src)
+): Promise<string> {
+  const trimmed = contextSentence.trim();
+  if (!trimmed) return "";
+  try {
+    const result = await translator(trimmed, targetLang, customDeeplKey, "auto", sourceLang);
+    return result.translatedText?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 export async function addVocabularyItem(
   userId: string,
   input: AddVocabularyInput
@@ -138,12 +163,24 @@ export async function addVocabularyItem(
   let enrichedCefr = input.cefr?.trim() || "B1";
   const examplesToCreate: Array<{ en: string; ru: string }> = [];
 
-  if (input.contextSentence?.trim()) {
-    examplesToCreate.push({
-      en: input.contextSentence.trim(),
-      ru: enrichedTranslation || "",
-    });
+  let userSettings: Awaited<ReturnType<typeof getSettings>> | null = null;
+  if (userId) {
+    try {
+      userSettings = await getSettings(userId);
+    } catch {
+      // Fallback to default language pair and env keys
+    }
   }
+
+  const trimmedContext = input.contextSentence?.trim();
+  const contextTranslationPromise = trimmedContext
+    ? resolveContextSentenceTranslation(
+        trimmedContext,
+        userSettings?.nativeLang,
+        userSettings?.targetLang,
+        userSettings?.customDeeplApiKey ?? undefined
+      )
+    : Promise.resolve("");
 
   // Enrich via AI cascade; failures fallback to defaults so card creation is never blocked
   try {
@@ -157,31 +194,30 @@ export async function addVocabularyItem(
       }
     }
 
-    if (userId) {
-      try {
-        const userSettings = await getSettings(userId);
-        if (userSettings) {
-          aiOptions.sourceLang = userSettings.targetLang;
-          aiOptions.targetLang = userSettings.nativeLang;
-          if (!input.customApiKey) {
-            if (userSettings.customGroqApiKey) {
-              aiOptions.customGroqApiKey = userSettings.customGroqApiKey;
-            }
-            if (userSettings.customGeminiApiKey) {
-              aiOptions.customGeminiApiKey = userSettings.customGeminiApiKey;
-            }
-          }
+    if (userSettings) {
+      aiOptions.sourceLang = userSettings.targetLang;
+      aiOptions.targetLang = userSettings.nativeLang;
+      if (!input.customApiKey) {
+        if (userSettings.customGroqApiKey) {
+          aiOptions.customGroqApiKey = userSettings.customGroqApiKey;
         }
-      } catch {
-        // Fallback to default language pair and env keys
+        if (userSettings.customGeminiApiKey) {
+          aiOptions.customGeminiApiKey = userSettings.customGeminiApiKey;
+        }
       }
     }
 
-    const aiResult = await enrichWordOrExpression(
-      trimmedText,
-      input.type,
-      aiOptions
-    );
+    const [aiResult, contextTranslation] = await Promise.all([
+      enrichWordOrExpression(trimmedText, input.type, aiOptions),
+      contextTranslationPromise,
+    ]);
+
+    if (trimmedContext) {
+      examplesToCreate.push({
+        en: trimmedContext,
+        ru: contextTranslation,
+      });
+    }
 
     if (!enrichedTranslation && aiResult.translation) {
       enrichedTranslation = aiResult.translation;
@@ -211,13 +247,16 @@ export async function addVocabularyItem(
     }
   } catch {
     // External AI provider outage should not degrade card persistence
+    if (trimmedContext && examplesToCreate.length === 0) {
+      const contextTranslation = await contextTranslationPromise;
+      examplesToCreate.push({
+        en: trimmedContext,
+        ru: contextTranslation,
+      });
+    }
   }
 
   const finalTranslation = enrichedTranslation || trimmedText;
-
-  if (examplesToCreate.length > 0 && !examplesToCreate[0].ru) {
-    examplesToCreate[0].ru = finalTranslation;
-  }
 
   try {
     return await prisma.vocabularyItem.create({
