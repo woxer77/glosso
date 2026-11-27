@@ -350,6 +350,7 @@ export const frDictionary: TranslationDictionary = {
   "settings.personalApiRevoke": "Révoquer",
   "settings.personalApiCopy": "Copier",
   "settings.personalApiCopied": "Copié",
+  "settings.personalApiCopyFailed": "Impossible de copier la clé. Veuillez la copier manuellement.",
   "settings.personalApiOnceWarning":
     "Copiez cette clé maintenant — par sécurité, elle ne sera plus affichée après fermeture.",
   "settings.personalApiStatusActive": "Active",

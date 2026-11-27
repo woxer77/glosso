@@ -348,6 +348,7 @@ export const enDictionary = {
   'settings.personalApiRevoke': 'Revoke',
   'settings.personalApiCopy': 'Copy',
   'settings.personalApiCopied': 'Copied',
+  'settings.personalApiCopyFailed': 'Failed to copy API key. Please copy it manually.',
   'settings.personalApiOnceWarning':
     'Copy this key now — for your security, it will not be shown again after you close or refresh.',
   'settings.personalApiStatusActive': 'Active',

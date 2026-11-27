@@ -341,6 +341,7 @@ export const ruDictionary: TranslationDictionary = {
   "settings.personalApiRevoke": "Отозвать",
   "settings.personalApiCopy": "Копировать",
   "settings.personalApiCopied": "Скопировано",
+  "settings.personalApiCopyFailed": "Не удалось скопировать ключ. Скопируйте его вручную.",
   "settings.personalApiOnceWarning":
     "Скопируйте ключ сейчас — в целях безопасности он больше не будет показан после закрытия окна.",
   "settings.personalApiStatusActive": "Активен",

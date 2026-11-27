@@ -350,6 +350,7 @@ export const deDictionary: TranslationDictionary = {
   "settings.personalApiRevoke": "Widerrufen",
   "settings.personalApiCopy": "Kopieren",
   "settings.personalApiCopied": "Kopiert",
+  "settings.personalApiCopyFailed": "Schlüssel konnte nicht kopiert werden. Bitte manuell kopieren.",
   "settings.personalApiOnceWarning":
     "Kopiere diesen Schlüssel jetzt — aus Sicherheitsgründen wird er nach dem Schließen nicht erneut angezeigt.",
   "settings.personalApiStatusActive": "Aktiv",

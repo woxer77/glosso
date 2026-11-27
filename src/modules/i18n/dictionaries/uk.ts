@@ -341,6 +341,7 @@ export const ukDictionary: TranslationDictionary = {
   "settings.personalApiRevoke": "Відкликати",
   "settings.personalApiCopy": "Копіювати",
   "settings.personalApiCopied": "Скопійовано",
+  "settings.personalApiCopyFailed": "Не вдалося скопіювати ключ. Скопіюйте його вручну.",
   "settings.personalApiOnceWarning":
     "Скопіюйте ключ зараз — з міркувань безпеки його більше не буде показано після закриття вікна.",
   "settings.personalApiStatusActive": "Активний",
