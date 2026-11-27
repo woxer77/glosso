@@ -2,18 +2,27 @@ import type { MasteryLevel, VocabularyType } from "@/modules/vocabulary";
 import { parseTokens, type SentenceToken } from "../components/tokenized-sentence";
 
 export interface HighlightVocabularyItem {
+  id?: string;
   text: string;
   type: VocabularyType;
   mastery: MasteryLevel;
+  translation?: string;
+  ipa?: string | null;
+  cefr?: string | null;
 }
 
-export function resolveTokenHighlights(
+export interface TokenHighlightMatch {
+  matchId: string;
+  item: HighlightVocabularyItem;
+}
+
+export function resolveTokenHighlightMatches(
   tokens: readonly SentenceToken[],
   items: readonly HighlightVocabularyItem[]
-): Array<MasteryLevel | null> {
-  const highlights: Array<MasteryLevel | null> = new Array(tokens.length).fill(null);
+): Array<TokenHighlightMatch | null> {
+  const matches: Array<TokenHighlightMatch | null> = new Array(tokens.length).fill(null);
   if (tokens.length === 0 || items.length === 0) {
-    return highlights;
+    return matches;
   }
 
   const wordEntries = tokens
@@ -24,8 +33,10 @@ export function resolveTokenHighlights(
     }));
 
   if (wordEntries.length === 0) {
-    return highlights;
+    return matches;
   }
+
+  let matchCounter = 0;
 
   // Match multi-word expressions first so they take precedence over individual words
   for (const item of items) {
@@ -45,30 +56,51 @@ export function resolveTokenHighlights(
 
       const startTokenIndex = wordEntries[i]!.index;
       const endTokenIndex = wordEntries[i + exprWords.length - 1]!.index;
+      const hasConflict = matches
+        .slice(startTokenIndex, endTokenIndex + 1)
+        .some((entry) => entry !== null);
+      if (hasConflict) continue;
+
+      matchCounter += 1;
+      const matchEntry: TokenHighlightMatch = {
+        matchId: `expr-${matchCounter}`,
+        item,
+      };
       for (let tokIdx = startTokenIndex; tokIdx <= endTokenIndex; tokIdx += 1) {
-        if (highlights[tokIdx] === null) {
-          highlights[tokIdx] = item.mastery;
-        }
+        matches[tokIdx] = matchEntry;
       }
     }
   }
 
-  const wordMasteryMap = new Map<string, MasteryLevel>();
+  const wordItemMap = new Map<string, HighlightVocabularyItem>();
   for (const item of items) {
     if (item.type !== "word") continue;
     const normalized = item.text.trim().toLowerCase();
-    if (normalized && !wordMasteryMap.has(normalized)) {
-      wordMasteryMap.set(normalized, item.mastery);
+    if (normalized && !wordItemMap.has(normalized)) {
+      wordItemMap.set(normalized, item);
     }
   }
 
   for (const entry of wordEntries) {
-    if (highlights[entry.index] !== null) continue;
-    const mastery = wordMasteryMap.get(entry.lower);
-    if (mastery) {
-      highlights[entry.index] = mastery;
+    if (matches[entry.index] !== null) continue;
+    const matchedItem = wordItemMap.get(entry.lower);
+    if (matchedItem) {
+      matchCounter += 1;
+      matches[entry.index] = {
+        matchId: `word-${matchCounter}`,
+        item: matchedItem,
+      };
     }
   }
 
-  return highlights;
+  return matches;
+}
+
+export function resolveTokenHighlights(
+  tokens: readonly SentenceToken[],
+  items: readonly HighlightVocabularyItem[]
+): Array<MasteryLevel | null> {
+  return resolveTokenHighlightMatches(tokens, items).map(
+    (match) => match?.item.mastery ?? null
+  );
 }

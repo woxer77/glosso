@@ -5,14 +5,21 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
 import type { MasteryLevel } from "@/modules/vocabulary";
 import {
-  resolveTokenHighlights,
+  resolveTokenHighlightMatches,
   type HighlightVocabularyItem,
 } from "../lib/vocabulary-highlight";
+import { VocabularyQuickInfoDialog } from "./vocabulary-quick-info-dialog";
 
 const MASTERY_HIGHLIGHT_CLASSES: Record<MasteryLevel, string> = {
   weak: "text-status-weak underline decoration-status-weak/80 underline-offset-4 decoration-2",
   medium: "text-status-medium underline decoration-status-medium/80 underline-offset-4 decoration-2",
   strong: "text-status-strong underline decoration-status-strong/80 underline-offset-4 decoration-2",
+};
+
+const MASTERY_HOVER_BG_CLASSES: Record<MasteryLevel, string> = {
+  weak: "bg-status-weak/15",
+  medium: "bg-status-medium/15",
+  strong: "bg-status-strong/15",
 };
 
 export interface TokenizedSentenceProps {
@@ -126,10 +133,12 @@ export function TokenizedSentence({
   const dragRangeRef = useRef<TokenRange | null>(null);
 
   const [dragRange, setDragRange] = useState<TokenRange | null>(null);
+  const [hoveredMatchId, setHoveredMatchId] = useState<string | null>(null);
+  const [selectedInfoItem, setSelectedInfoItem] = useState<HighlightVocabularyItem | null>(null);
 
   const tokens = useMemo(() => parseTokens(text), [text]);
-  const tokenHighlights = useMemo(
-    () => resolveTokenHighlights(tokens, vocabularyItems),
+  const tokenMatches = useMemo(
+    () => resolveTokenHighlightMatches(tokens, vocabularyItems),
     [tokens, vocabularyItems]
   );
   const activeRange = dragRange;
@@ -166,6 +175,9 @@ export function TokenizedSentence({
     if (event.button !== 0) return;
     event.preventDefault();
 
+    // Already-saved vocabulary cannot be re-selected for adding
+    if (tokenMatches[token.index]) return;
+
     const initialRange: TokenRange = { start: token.index, end: token.index };
     isDraggingRef.current = true;
     dragRangeRef.current = initialRange;
@@ -173,7 +185,13 @@ export function TokenizedSentence({
   };
 
   const handleTokenMouseEnter = (token: SentenceToken) => {
+    const match = tokenMatches[token.index];
+    if (match) {
+      setHoveredMatchId(match.matchId);
+    }
+
     if (!isDraggingRef.current || !dragRangeRef.current) return;
+    if (match) return;
 
     const nextRange: TokenRange = {
       start: dragRangeRef.current.start,
@@ -183,12 +201,24 @@ export function TokenizedSentence({
     setDragRange(nextRange);
   };
 
+  const handleTokenMouseLeave = (token: SentenceToken) => {
+    const match = tokenMatches[token.index];
+    if (!match) return;
+    setHoveredMatchId((prev) => (prev === match.matchId ? null : prev));
+  };
+
   const handleWordKeyDown = (
     token: SentenceToken,
     event: React.KeyboardEvent<HTMLSpanElement>
   ) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      const match = tokenMatches[token.index];
+      if (match) {
+        setSelectedInfoItem(match.item);
+        return;
+      }
+
       onAddVocabulary?.({
         text: token.text,
         type: "word",
@@ -198,6 +228,7 @@ export function TokenizedSentence({
   };
 
   return (
+    <>
     <p
       ref={containerRef}
       className={cn(
@@ -207,10 +238,13 @@ export function TokenizedSentence({
       data-sentence-id={sentenceId}
     >
       {tokens.map((token) => {
-        const highlight = tokenHighlights[token.index] ?? null;
+        const match = tokenMatches[token.index] ?? null;
+        const highlight = match?.item.mastery ?? null;
+        const isMatchHovered = match !== null && hoveredMatchId === match.matchId;
 
         if (token.isWord) {
           const isSelected =
+            !match &&
             activeRange !== null &&
             token.index >= Math.min(activeRange.start, activeRange.end) &&
             token.index <= Math.max(activeRange.start, activeRange.end);
@@ -222,18 +256,23 @@ export function TokenizedSentence({
               tabIndex={0}
               onMouseDown={(e) => handleTokenMouseDown(token, e)}
               onMouseEnter={() => handleTokenMouseEnter(token)}
+              onMouseLeave={() => handleTokenMouseLeave(token)}
+              onClick={match ? () => setSelectedInfoItem(match.item) : undefined}
               onKeyDown={(e) => handleWordKeyDown(token, e)}
               data-word={token.text}
               data-token-index={token.index}
               data-highlight={highlight ?? undefined}
+              data-vocabulary-saved={match ? "true" : undefined}
               className={cn(
                 "interactive-word cursor-pointer py-0.5 rounded transition-colors select-none",
-                isSelected
-                  ? "bg-brand/15 text-brand hover:bg-brand/25"
-                  : cn(
-                      "hover:bg-brand/20 hover:text-brand",
-                      highlight && MASTERY_HIGHLIGHT_CLASSES[highlight]
+                match
+                  ? cn(
+                      MASTERY_HIGHLIGHT_CLASSES[match.item.mastery],
+                      isMatchHovered && MASTERY_HOVER_BG_CLASSES[match.item.mastery]
                     )
+                  : isSelected
+                    ? "bg-brand/15 text-brand hover:bg-brand/25"
+                    : "hover:bg-brand/20 hover:text-brand"
               )}
               aria-label={t("workspace.selectWordAria", { word: token.text })}
             >
@@ -247,10 +286,14 @@ export function TokenizedSentence({
             key={token.id}
             onMouseDown={(e) => handleTokenMouseDown(token, e)}
             onMouseEnter={() => handleTokenMouseEnter(token)}
+            onMouseLeave={() => handleTokenMouseLeave(token)}
+            onClick={match ? () => setSelectedInfoItem(match.item) : undefined}
             data-token-index={token.index}
             className={cn(
               "text-text select-none",
-              highlight && MASTERY_HIGHLIGHT_CLASSES[highlight]
+              match && "cursor-pointer py-0.5 transition-colors",
+              highlight && MASTERY_HIGHLIGHT_CLASSES[highlight],
+              isMatchHovered && highlight && MASTERY_HOVER_BG_CLASSES[highlight]
             )}
           >
             {token.text}
@@ -258,5 +301,10 @@ export function TokenizedSentence({
         );
       })}
     </p>
+    <VocabularyQuickInfoDialog
+      item={selectedInfoItem}
+      onClose={() => setSelectedInfoItem(null)}
+    />
+    </>
   );
 }

@@ -47,9 +47,13 @@ export function WorkspaceContent({
   const vocabularyItems = useMemo(
     () =>
       [...expressionItems, ...wordItems].map((item) => ({
+        id: item.id,
         text: item.text,
         type: item.type,
         mastery: item.mastery,
+        translation: item.translation,
+        ipa: item.ipa,
+        cefr: item.cefr,
       })),
     [expressionItems, wordItems]
   );
