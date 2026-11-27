@@ -107,9 +107,14 @@ export function QuickSwitcherPopover({
       <div className="shrink-0 px-3 py-2 sm:px-3.5 sm:py-2.5 border-b border-border/70 bg-surface-subtle/30 flex items-center justify-between gap-2">
         <span className="font-semibold text-xs text-text truncate">{t("workspace.playlistVideos")}</span>
         <span className="text-[11px] font-mono text-text-dim shrink-0 whitespace-nowrap">
-          {total > windowedLessons.length
-            ? t("workspace.lessonsWindowCount", { shown: windowedLessons.length, total })
-            : t("workspace.lessonsTotalCount", { total })}
+          <span className="sm:hidden">
+            {windowedLessons.length}/{total}
+          </span>
+          <span className="hidden sm:inline">
+            {total > windowedLessons.length
+              ? t("workspace.lessonsWindowCount", { shown: windowedLessons.length, total })
+              : t("workspace.lessonsTotalCount", { total })}
+          </span>
         </span>
       </div>
 
