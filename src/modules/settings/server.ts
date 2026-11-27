@@ -10,7 +10,10 @@ export {
   type UserSettings,
   type GeneratedPersonalApiKey,
 } from "./services/settings-service";
-export { isPersonalApiKeyFormat } from "./lib/personal-api-key";
+export {
+  isPersonalApiKeyFormat,
+  PERSONAL_API_KEY_PREFIX,
+} from "./lib/personal-api-key";
 export {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,

@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { formatErrorResponse, UnauthorizedError, ValidationError } from "@/lib/errors";
-import { verifySessionToken, SESSION_COOKIE_NAME } from "@/modules/auth/server";
+import { requireSessionFromRequest } from "@/modules/auth/server";
+import {
+  PERSONAL_API_KEY_PREFIX,
+  resolveUserIdByPersonalApiKey,
+} from "@/modules/settings/server";
 import { getVocabulary, addVocabularyItem } from "@/modules/vocabulary/server";
 
 const addVocabularySchema = z.object({
@@ -22,38 +25,35 @@ const getVocabularyQuerySchema = z.object({
   search: z.string().trim().optional(),
 });
 
-async function extractSessionToken(request: NextRequest): Promise<string | null> {
-  const cookieValue = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (cookieValue) {
-    return cookieValue;
-  }
-
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (token) {
-      return token;
+async function resolveVocabularyPostUserId(request: NextRequest): Promise<string> {
+  const xApiKey = request.headers.get("x-api-key")?.trim();
+  if (xApiKey) {
+    const userId = await resolveUserIdByPersonalApiKey(xApiKey);
+    if (!userId) {
+      throw new UnauthorizedError("Invalid API key");
     }
-  } catch {
-    // cookies() may throw outside Next.js request lifecycle
+    return userId;
   }
 
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7);
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken.startsWith(PERSONAL_API_KEY_PREFIX)) {
+      const userId = await resolveUserIdByPersonalApiKey(bearerToken);
+      if (!userId) {
+        throw new UnauthorizedError("Invalid API key");
+      }
+      return userId;
+    }
   }
 
-  return null;
+  const session = await requireSessionFromRequest(request);
+  return session.userId;
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await extractSessionToken(request);
-    if (!token) {
-      throw new UnauthorizedError("Authentication required");
-    }
-
-    const session = await verifySessionToken(token);
+    const session = await requireSessionFromRequest(request);
     const searchParams = request.nextUrl.searchParams;
 
     const rawQuery = {
@@ -78,12 +78,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = await extractSessionToken(request);
-    if (!token) {
-      throw new UnauthorizedError("Authentication required");
-    }
-
-    const session = await verifySessionToken(token);
+    const userId = await resolveVocabularyPostUserId(request);
     const body = await request.json().catch(() => ({}));
 
     const parsed = addVocabularySchema.safeParse(body);
@@ -91,7 +86,7 @@ export async function POST(request: NextRequest) {
       throw new ValidationError("Invalid vocabulary payload", parsed.error.flatten());
     }
 
-    const item = await addVocabularyItem(session.userId, parsed.data);
+    const item = await addVocabularyItem(userId, parsed.data);
 
     return NextResponse.json({ ...item, item }, { status: 201 });
   } catch (error) {
