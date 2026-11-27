@@ -361,21 +361,23 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
         {/* Modal Body: 2-Column Layout */}
         <div className="flex-1 min-h-0 flex flex-row overflow-hidden">
           {/* Left Column: Navigation Tabs */}
-          <div className="w-32 min-[420px]:w-36 sm:w-44 md:w-52 border-r border-border bg-surface-subtle/20 p-2 sm:p-2.5 md:p-3 shrink-0 flex flex-col gap-1.5 overflow-y-auto">
+          <div className="w-14 sm:w-44 md:w-52 border-r border-border bg-surface-subtle/20 p-1.5 sm:p-2.5 md:p-3 shrink-0 flex flex-col gap-1.5 overflow-y-auto">
             {/* Tab 1: General */}
             <button
               type="button"
               data-settings-tab="general"
               onClick={() => setActiveTab('general')}
+              title={t('settings.tabGeneral')}
+              aria-label={t('settings.tabGeneral')}
               className={cn(
-                'w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
+                'w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 md:gap-3 px-2 sm:px-3 md:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
                 activeTab === 'general'
                   ? 'bg-brand text-brand-fg shadow-xs'
                   : 'text-text-muted hover:text-text hover:bg-surface'
               )}
             >
               <SlidersHorizontal className="w-4 h-4 shrink-0" />
-              <span className="truncate">{t('settings.tabGeneral')}</span>
+              <span className="hidden sm:inline truncate">{t('settings.tabGeneral')}</span>
             </button>
 
             {/* Tab 2: Languages */}
@@ -383,15 +385,17 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
               type="button"
               data-settings-tab="languages"
               onClick={() => setActiveTab('languages')}
+              title={t('settings.tabLanguages')}
+              aria-label={t('settings.tabLanguages')}
               className={cn(
-                'w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
+                'w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 md:gap-3 px-2 sm:px-3 md:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
                 activeTab === 'languages'
                   ? 'bg-brand text-brand-fg shadow-xs'
                   : 'text-text-muted hover:text-text hover:bg-surface'
               )}
             >
               <Languages className="w-4 h-4 shrink-0" />
-              <span className="truncate">{t('settings.tabLanguages')}</span>
+              <span className="hidden sm:inline truncate">{t('settings.tabLanguages')}</span>
             </button>
 
             {/* Tab 3: Hotkeys */}
@@ -399,15 +403,17 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
               type="button"
               data-settings-tab="hotkeys"
               onClick={() => setActiveTab('hotkeys')}
+              title={t('settings.tabHotkeys')}
+              aria-label={t('settings.tabHotkeys')}
               className={cn(
-                'w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
+                'w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 md:gap-3 px-2 sm:px-3 md:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
                 activeTab === 'hotkeys'
                   ? 'bg-brand text-brand-fg shadow-xs'
                   : 'text-text-muted hover:text-text hover:bg-surface'
               )}
             >
               <Keyboard className="w-4 h-4 shrink-0" />
-              <span className="truncate">{t('settings.tabHotkeys')}</span>
+              <span className="hidden sm:inline truncate">{t('settings.tabHotkeys')}</span>
             </button>
 
             {/* Tab 4: API Keys */}
@@ -415,15 +421,17 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
               type="button"
               data-settings-tab="api"
               onClick={() => setActiveTab('api')}
+              title={t('settings.tabApi')}
+              aria-label={t('settings.tabApi')}
               className={cn(
-                'w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
+                'w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 md:gap-3 px-2 sm:px-3 md:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer',
                 activeTab === 'api'
                   ? 'bg-brand text-brand-fg shadow-xs'
                   : 'text-text-muted hover:text-text hover:bg-surface'
               )}
             >
               <Key className="w-4 h-4 shrink-0" />
-              <span className="truncate">{t('settings.tabApi')}</span>
+              <span className="hidden sm:inline truncate">{t('settings.tabApi')}</span>
             </button>
           </div>
 
