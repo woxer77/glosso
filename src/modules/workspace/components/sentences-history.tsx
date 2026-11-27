@@ -44,7 +44,7 @@ export function SentencesHistory({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-bg overflow-hidden relative">
-      <div className="px-4 py-2.5 border-b border-border bg-surface flex items-center justify-between gap-2 shrink-0">
+      <div className="px-4 h-12 border-b border-border bg-surface flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <span className="font-heading font-bold text-xs sm:text-sm text-text">
             {t("workspace.sentencesHistory")}
