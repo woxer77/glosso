@@ -144,6 +144,7 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
   const [generatedPersonalApiKey, setGeneratedPersonalApiKey] = useState<string | null>(null);
   const [isGeneratingPersonalKey, setIsGeneratingPersonalKey] = useState(false);
   const [isRevokingPersonalKey, setIsRevokingPersonalKey] = useState(false);
+  const personalKeyMutationEpochRef = useRef(0);
 
   // Key visibility toggles
   const [showYoutubeKey, setShowYoutubeKey] = useState(false);
@@ -186,6 +187,7 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
 
     // Fetch server settings from /api/settings
     let isCancelled = false;
+    const loadEpoch = personalKeyMutationEpochRef.current;
     setIsLoading(true);
     apiClient
       .get<{
@@ -241,8 +243,10 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
         if (data.customDeeplApiKey) setDeeplKey(data.customDeeplApiKey);
         if (data.customGroqApiKey) setGroqKey(data.customGroqApiKey);
         if (data.customGeminiApiKey) setGeminiKey(data.customGeminiApiKey);
-        setHasPersonalApiKey(Boolean(data.hasPersonalApiKey));
-        setPersonalApiKeyPrefix(data.personalApiKeyPrefix ?? null);
+        if (personalKeyMutationEpochRef.current === loadEpoch) {
+          setHasPersonalApiKey(Boolean(data.hasPersonalApiKey));
+          setPersonalApiKeyPrefix(data.personalApiKeyPrefix ?? null);
+        }
       })
       .catch(() => {
         // Silently tolerate if settings couldn't be loaded (e.g. offline/mock)
@@ -300,6 +304,8 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
   };
 
   const handleGeneratePersonalApiKey = async () => {
+    if (isLoading) return;
+    personalKeyMutationEpochRef.current += 1;
     setIsGeneratingPersonalKey(true);
     try {
       const res = await apiClient.post<{
@@ -319,6 +325,8 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
   };
 
   const handleRevokePersonalApiKey = async () => {
+    if (isLoading) return;
+    personalKeyMutationEpochRef.current += 1;
     setIsRevokingPersonalKey(true);
     try {
       await apiClient.delete('/api/settings/api-key');
@@ -834,6 +842,7 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
                   hasPersonalApiKey={hasPersonalApiKey}
                   personalApiKeyPrefix={personalApiKeyPrefix}
                   generatedApiKey={generatedPersonalApiKey}
+                  isLoading={isLoading}
                   isGenerating={isGeneratingPersonalKey}
                   isRevoking={isRevokingPersonalKey}
                   onGenerate={handleGeneratePersonalApiKey}
