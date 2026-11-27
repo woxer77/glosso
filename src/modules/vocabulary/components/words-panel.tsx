@@ -141,9 +141,9 @@ export function WordsPanel({
       </div>
 
       <div className="p-3 border-b border-border bg-surface shrink-0">
-        <div className="w-full max-w-3xl mx-auto flex flex-col sm:flex-row xl:flex-col items-stretch sm:items-center xl:items-stretch justify-between gap-2.5">
+        <div className="w-full max-w-3xl mx-auto flex flex-col items-stretch justify-between gap-2.5">
           <div
-            className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-surface-subtle border border-border text-xs font-medium w-full min-w-0 sm:w-auto xl:w-full"
+            className="grid grid-cols-3 gap-1.5 xl:gap-1 p-1 xl:p-0.5 rounded-xl xl:rounded-lg bg-surface-subtle border border-border text-xs font-medium w-full min-w-0"
             id="word-filter-tabs"
           >
             <DroppableColumn
@@ -157,7 +157,7 @@ export function WordsPanel({
                 data-filter="weak"
                 onClick={() => setActiveFilter("weak")}
                 className={cn(
-                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "weak"
                     ? "bg-status-weak/15 text-status-weak hover:bg-status-weak/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
@@ -189,7 +189,7 @@ export function WordsPanel({
                 data-filter="medium"
                 onClick={() => setActiveFilter("medium")}
                 className={cn(
-                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "medium"
                     ? "bg-status-medium/15 text-status-medium hover:bg-status-medium/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
@@ -221,7 +221,7 @@ export function WordsPanel({
                 data-filter="strong"
                 onClick={() => setActiveFilter("strong")}
                 className={cn(
-                  "word-filter-tab group w-full py-1.5 px-1 rounded-md text-center font-medium transition-all cursor-pointer flex items-center justify-center gap-1 min-w-0",
+                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "strong"
                     ? "bg-status-strong/15 text-status-strong hover:bg-status-strong/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
