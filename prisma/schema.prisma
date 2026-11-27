@@ -49,9 +49,11 @@ model UserSettings {
   targetLang          String          @default("en-US")
   customYoutubeApiKey String?
   customDeeplApiKey   String?
-  customGroqApiKey    String?
-  customGeminiApiKey  String?
-  updatedAt           DateTime        @updatedAt
+  customGroqApiKey     String?
+  customGeminiApiKey   String?
+  personalApiKeyHash   String? @unique
+  personalApiKeyPrefix String?
+  updatedAt            DateTime        @updatedAt
 }
 
 // Global courses catalog (YouTube playlists cache)

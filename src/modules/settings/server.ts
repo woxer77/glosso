@@ -3,9 +3,14 @@ export {
   DefaultSettingsService,
   getSettings,
   updateSettings,
+  generateUserPersonalApiKey,
+  revokeUserPersonalApiKey,
+  resolveUserIdByPersonalApiKey,
   type SettingsService,
   type UserSettings,
+  type GeneratedPersonalApiKey,
 } from "./services/settings-service";
+export { isPersonalApiKeyFormat } from "./lib/personal-api-key";
 export {
   DEFAULT_NATIVE_LANG,
   DEFAULT_TARGET_LANG,
