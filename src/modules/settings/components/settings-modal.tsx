@@ -29,6 +29,7 @@ import {
   type PlatformLanguageCode
 } from '../constants/languages';
 import { notifyClientPreferencesChanged } from '../lib/client-preferences';
+import { PersonalApiKeySection } from './personal-api-key-section';
 
 export type SettingsTab = 'general' | 'languages' | 'hotkeys' | 'api';
 
@@ -138,6 +139,11 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
   const [deeplKey, setDeeplKey] = useState<string>('');
   const [groqKey, setGroqKey] = useState<string>('');
   const [geminiKey, setGeminiKey] = useState<string>('');
+  const [hasPersonalApiKey, setHasPersonalApiKey] = useState(false);
+  const [personalApiKeyPrefix, setPersonalApiKeyPrefix] = useState<string | null>(null);
+  const [generatedPersonalApiKey, setGeneratedPersonalApiKey] = useState<string | null>(null);
+  const [isGeneratingPersonalKey, setIsGeneratingPersonalKey] = useState(false);
+  const [isRevokingPersonalKey, setIsRevokingPersonalKey] = useState(false);
 
   // Key visibility toggles
   const [showYoutubeKey, setShowYoutubeKey] = useState(false);
@@ -147,7 +153,10 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
 
   // Load preferences from localStorage and database on open
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setGeneratedPersonalApiKey(null);
+      return;
+    }
 
     // Load local client preferences
     try {
@@ -187,6 +196,8 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
           customDeeplApiKey?: string | null;
           customGroqApiKey?: string | null;
           customGeminiApiKey?: string | null;
+          hasPersonalApiKey?: boolean;
+          personalApiKeyPrefix?: string | null;
         };
         nativeLang?: string;
         targetLang?: string;
@@ -194,6 +205,8 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
         customDeeplApiKey?: string | null;
         customGroqApiKey?: string | null;
         customGeminiApiKey?: string | null;
+        hasPersonalApiKey?: boolean;
+        personalApiKeyPrefix?: string | null;
       }>('/api/settings')
       .then(res => {
         if (isCancelled) return;
@@ -228,6 +241,8 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
         if (data.customDeeplApiKey) setDeeplKey(data.customDeeplApiKey);
         if (data.customGroqApiKey) setGroqKey(data.customGroqApiKey);
         if (data.customGeminiApiKey) setGeminiKey(data.customGeminiApiKey);
+        setHasPersonalApiKey(Boolean(data.hasPersonalApiKey));
+        setPersonalApiKeyPrefix(data.personalApiKeyPrefix ?? null);
       })
       .catch(() => {
         // Silently tolerate if settings couldn't be loaded (e.g. offline/mock)
@@ -282,6 +297,40 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
         toast.success(t('settings.toastKeyValid', { name }));
       }
     }, 400);
+  };
+
+  const handleGeneratePersonalApiKey = async () => {
+    setIsGeneratingPersonalKey(true);
+    try {
+      const res = await apiClient.post<{
+        apiKey: string;
+        prefix: string;
+        hasPersonalApiKey: boolean;
+      }>('/api/settings/api-key');
+      setGeneratedPersonalApiKey(res.data.apiKey);
+      setHasPersonalApiKey(true);
+      setPersonalApiKeyPrefix(res.data.prefix);
+      toast.success(t('settings.personalApiGeneratedToast'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('settings.personalApiActionFailed')));
+    } finally {
+      setIsGeneratingPersonalKey(false);
+    }
+  };
+
+  const handleRevokePersonalApiKey = async () => {
+    setIsRevokingPersonalKey(true);
+    try {
+      await apiClient.delete('/api/settings/api-key');
+      setGeneratedPersonalApiKey(null);
+      setHasPersonalApiKey(false);
+      setPersonalApiKeyPrefix(null);
+      toast.success(t('settings.personalApiRevokedToast'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('settings.personalApiActionFailed')));
+    } finally {
+      setIsRevokingPersonalKey(false);
+    }
   };
 
   const handleSaveChanges = async () => {
@@ -779,6 +828,17 @@ export function SettingsModal({ isOpen, onClose, initialTab = 'general' }: Setti
                   </h3>
                   <p className="text-xs text-text-dim">{t('settings.apiSubtitle')}</p>
                 </div>
+
+                {/* Section 4.0: Personal Glosso API Key */}
+                <PersonalApiKeySection
+                  hasPersonalApiKey={hasPersonalApiKey}
+                  personalApiKeyPrefix={personalApiKeyPrefix}
+                  generatedApiKey={generatedPersonalApiKey}
+                  isGenerating={isGeneratingPersonalKey}
+                  isRevoking={isRevokingPersonalKey}
+                  onGenerate={handleGeneratePersonalApiKey}
+                  onRevoke={handleRevokePersonalApiKey}
+                />
 
                 {/* Section 4.1: YouTube API */}
                 <div className="space-y-3 p-4 rounded-2xl bg-surface-subtle/30 border border-border/70">
