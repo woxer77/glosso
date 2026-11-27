@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useBackdropClose } from "@/hooks/use-backdrop-close";
 import { cn } from "@/lib/utils";
 import { useTranslation, type TranslationKey } from "@/modules/i18n";
+import { CEFR_LEVELS, getCefrBadgeClass } from "../lib/cefr";
 import type { MasteryLevel, VocabularyModalInitialValues } from "../types/vocabulary";
 
 const MASTERY_OPTIONS: ReadonlyArray<{
@@ -38,6 +39,7 @@ export interface AddExpressionModalProps {
     text: string;
     translation?: string;
     contextSentence?: string;
+    cefr?: string;
     mastery?: MasteryLevel;
   }) => Promise<void> | void;
   isSubmitting?: boolean;
@@ -56,6 +58,7 @@ export function AddExpressionModal({
   const [phrase, setPhrase] = useState("");
   const [translation, setTranslation] = useState("");
   const [example, setExample] = useState("");
+  const [cefr, setCefr] = useState<string | undefined>(undefined);
   const [mastery, setMastery] = useState<MasteryLevel | undefined>(undefined);
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -82,6 +85,7 @@ export function AddExpressionModal({
         setPhrase(initialValues.text ?? "");
         setTranslation("");
         setExample(initialValues.contextSentence ?? "");
+        setCefr(undefined);
         setMastery(initialValues.mastery);
       }
       return;
@@ -90,6 +94,7 @@ export function AddExpressionModal({
     setPhrase("");
     setTranslation("");
     setExample("");
+    setCefr(undefined);
     setMastery(undefined);
   }, [isOpen, initialValues]);
 
@@ -118,6 +123,7 @@ export function AddExpressionModal({
       text: trimmedPhrase,
       translation: translation.trim() || undefined,
       contextSentence: example.trim() || undefined,
+      ...(cefr ? { cefr } : {}),
       ...(mastery ? { mastery } : {}),
     });
   };
@@ -210,34 +216,65 @@ export function AddExpressionModal({
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-text mb-1.5">
-              {t("vocabulary.proficiencyLabel")}
-            </label>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
-              {MASTERY_OPTIONS.map((option) => {
-                const isSelected = mastery === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    data-mastery={option.value}
-                    aria-pressed={isSelected}
-                    onClick={() =>
-                      setMastery((prev) => (prev === option.value ? undefined : option.value))
-                    }
-                    disabled={isSubmitting}
-                    className={cn(
-                      "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
-                      isSelected
-                        ? option.activeClass
-                        : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
-                    )}
-                  >
-                    {t(option.labelKey)}
-                  </button>
-                );
-              })}
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-text mb-1.5">
+                {t("vocabulary.cefrLabel")}
+              </label>
+              <div className="grid grid-cols-6 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
+                {CEFR_LEVELS.map((lvl) => {
+                  const isSelected = cefr === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      data-cefr={lvl}
+                      aria-pressed={isSelected}
+                      onClick={() => setCefr((prev) => (prev === lvl ? undefined : lvl))}
+                      disabled={isSubmitting}
+                      className={cn(
+                        "py-2 px-1.5 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer disabled:opacity-50",
+                        isSelected
+                          ? cn(getCefrBadgeClass(lvl), "scale-[1.03] shadow-xs")
+                          : "border-transparent text-text-muted hover:text-text hover:bg-surface-hover"
+                      )}
+                    >
+                      {lvl}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-text mb-1.5">
+                {t("vocabulary.proficiencyLabel")}
+              </label>
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-bg border border-border/80">
+                {MASTERY_OPTIONS.map((option) => {
+                  const isSelected = mastery === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      data-mastery={option.value}
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        setMastery((prev) => (prev === option.value ? undefined : option.value))
+                      }
+                      disabled={isSubmitting}
+                      className={cn(
+                        "py-2 px-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer disabled:opacity-50",
+                        isSelected
+                          ? option.activeClass
+                          : "text-text-muted hover:text-text hover:bg-surface-hover border border-transparent"
+                      )}
+                    >
+                      {t(option.labelKey)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

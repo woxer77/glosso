@@ -95,6 +95,7 @@ export function ExpressionsPanel({
     text: string;
     translation?: string;
     contextSentence?: string;
+    cefr?: string;
     mastery?: MasteryLevel;
   }) => {
     const createdItem = await addMutation.mutateAsync({
@@ -102,6 +103,7 @@ export function ExpressionsPanel({
       type: "expression",
       translation: data.translation,
       contextSentence: data.contextSentence,
+      ...(data.cefr ? { cefr: data.cefr } : {}),
       ...(data.mastery ? { mastery: data.mastery } : {}),
     });
     // Align active filter with newly added item stage for immediate visibility
