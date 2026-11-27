@@ -5,6 +5,58 @@ import type {
   DashboardSummary,
 } from "../types/dashboard";
 
+export interface CourseProgressEntry {
+  lessonId: string;
+  timecode: number;
+  isCompleted: boolean;
+}
+
+export interface CourseLessonDuration {
+  id: string;
+  duration: number;
+}
+
+export function calculateCourseProgressPercent(
+  totalLessons: number,
+  lessons: readonly CourseLessonDuration[],
+  progressEntries: readonly CourseProgressEntry[]
+): number {
+  if (totalLessons <= 0 || progressEntries.length === 0) {
+    return 0;
+  }
+
+  const durationByLessonId = new Map<string, number>();
+  for (const lesson of lessons) {
+    durationByLessonId.set(lesson.id, lesson.duration);
+  }
+
+  let totalFraction = 0;
+  const seenLessons = new Set<string>();
+
+  for (const entry of progressEntries) {
+    if (seenLessons.has(entry.lessonId)) continue;
+    seenLessons.add(entry.lessonId);
+
+    if (entry.isCompleted) {
+      totalFraction += 1;
+      continue;
+    }
+
+    if (entry.timecode > 0) {
+      const duration = durationByLessonId.get(entry.lessonId) ?? 0;
+      totalFraction += duration > 0 ? Math.min(1, entry.timecode / duration) : 0.01;
+    }
+  }
+
+  if (totalFraction <= 0) {
+    return 0;
+  }
+
+  const rounded = Math.round((totalFraction / totalLessons) * 100);
+  // Guarantee at least 1% when non-zero watch progress exists in large playlists
+  return Math.min(100, Math.max(1, rounded));
+}
+
 /**
  * Retrieves all courses user is enrolled in with aggregated progress and last watched lesson info.
  */
@@ -43,17 +95,18 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
     orderBy: { updatedAt: "desc" },
   });
 
-  const completedCountByCourse = new Map<string, number>();
+  const progressEntriesByCourse = new Map<string, CourseProgressEntry[]>();
   const progressByCourseLesson = new Map<string, number>();
   const latestProgressLessonIdByCourse = new Map<string, string>();
 
   for (const progress of progressRecords) {
-    if (progress.isCompleted) {
-      completedCountByCourse.set(
-        progress.courseId,
-        (completedCountByCourse.get(progress.courseId) || 0) + 1
-      );
-    }
+    const entries = progressEntriesByCourse.get(progress.courseId) || [];
+    entries.push({
+      lessonId: progress.lessonId,
+      timecode: progress.timecode,
+      isCompleted: progress.isCompleted,
+    });
+    progressEntriesByCourse.set(progress.courseId, entries);
 
     const key = `${progress.courseId}:${progress.lessonId}`;
     if (!progressByCourseLesson.has(key)) {
@@ -68,10 +121,12 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
   return userCourses.map((userCourse) => {
     const course = userCourse.course;
     const totalLessons = course.totalLessons > 0 ? course.totalLessons : course.lessons.length;
-    const completedCount = completedCountByCourse.get(userCourse.courseId) || 0;
-    const progressPercent = totalLessons > 0
-      ? Math.min(100, Math.round((completedCount / totalLessons) * 100))
-      : 0;
+    const courseEntries = progressEntriesByCourse.get(userCourse.courseId) || [];
+    const progressPercent = calculateCourseProgressPercent(
+      totalLessons,
+      course.lessons,
+      courseEntries
+    );
 
     // Resolve the active lesson: explicitly saved pointer -> most recently watched -> first lesson
     let activeLesson = userCourse.lastWatchedLesson;
