@@ -11,7 +11,7 @@ import {
   useUpdateMasteryMutation,
 } from "../api/vocabulary-api";
 import { WordCard } from "./word-card";
-import { AddWordModal } from "./add-word-modal";
+import { AddVocabularyModal } from "./add-vocabulary-modal";
 import { DeleteVocabularyDialog } from "./delete-vocabulary-dialog";
 import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
 import { DroppableColumn } from "./dnd/droppable-column";
@@ -81,6 +81,7 @@ export function WordsPanel({
   };
 
   const handleAddWord = async (data: {
+    type?: "word" | "expression";
     text: string;
     translation?: string;
     contextSentence?: string;
@@ -89,7 +90,7 @@ export function WordsPanel({
   }) => {
     const createdItem = await addMutation.mutateAsync({
       text: data.text,
-      type: "word",
+      type: data.type ?? "word",
       translation: data.translation,
       contextSentence: data.contextSentence,
       ...(data.cefr ? { cefr: data.cefr } : {}),
@@ -374,8 +375,9 @@ export function WordsPanel({
 
       </VocabularyDndContext>
 
-      <AddWordModal
+      <AddVocabularyModal
         isOpen={isAddModalOpen}
+        type="word"
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddWord}
         isSubmitting={addMutation.isPending}

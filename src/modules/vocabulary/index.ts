@@ -12,6 +12,10 @@ export type {
   VocabularyService,
 } from "./types/vocabulary";
 
+export {
+  AddVocabularyModal,
+  type AddVocabularyModalProps,
+} from "./components/add-vocabulary-modal";
 export { ExpressionsPanel } from "./components/expressions-panel";
 export { ExpressionCard } from "./components/expression-card";
 export { AddExpressionModal } from "./components/add-expression-modal";

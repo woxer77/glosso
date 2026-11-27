@@ -11,7 +11,7 @@ import {
   useUpdateMasteryMutation
 } from '../api/vocabulary-api';
 import { ExpressionCard } from './expression-card';
-import { AddExpressionModal } from './add-expression-modal';
+import { AddVocabularyModal } from './add-vocabulary-modal';
 import { DeleteVocabularyDialog } from './delete-vocabulary-dialog';
 import { VocabularyDndContext } from './dnd/vocabulary-dnd-context';
 import { DroppableColumn } from './dnd/droppable-column';
@@ -95,6 +95,7 @@ export function ExpressionsPanel({
   };
 
   const handleAddExpression = async (data: {
+    type?: 'word' | 'expression';
     text: string;
     translation?: string;
     contextSentence?: string;
@@ -103,7 +104,7 @@ export function ExpressionsPanel({
   }) => {
     const createdItem = await addMutation.mutateAsync({
       text: data.text,
-      type: 'expression',
+      type: data.type ?? 'expression',
       translation: data.translation,
       contextSentence: data.contextSentence,
       ...(data.cefr ? { cefr: data.cefr } : {}),
@@ -378,8 +379,9 @@ export function ExpressionsPanel({
         </div>
       </VocabularyDndContext>
 
-      <AddExpressionModal
+      <AddVocabularyModal
         isOpen={isAddModalOpen}
+        type="expression"
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddExpression}
         isSubmitting={addMutation.isPending}
