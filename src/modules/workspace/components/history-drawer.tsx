@@ -34,6 +34,9 @@ const DATE_LOCALES: Record<InterfaceLanguageCode, string> = {
   en: "en-US",
   ru: "ru-RU",
   uk: "uk-UA",
+  es: "es-ES",
+  de: "de-DE",
+  fr: "fr-FR",
 };
 
 function groupHistoryByDate(

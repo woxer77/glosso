@@ -12,11 +12,17 @@ import {
 import { enDictionary, type TranslationDictionary, type TranslationKey } from "../dictionaries/en";
 import { ruDictionary } from "../dictionaries/ru";
 import { ukDictionary } from "../dictionaries/uk";
+import { esDictionary } from "../dictionaries/es";
+import { deDictionary } from "../dictionaries/de";
+import { frDictionary } from "../dictionaries/fr";
 
 const DICTIONARIES: Record<InterfaceLanguageCode, TranslationDictionary> = {
   en: enDictionary,
   ru: ruDictionary,
   uk: ukDictionary,
+  es: esDictionary,
+  de: deDictionary,
+  fr: frDictionary,
 };
 
 function readStoredInterfaceLanguage(): PlatformLanguageCode {

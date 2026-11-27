@@ -76,6 +76,7 @@ export const enDictionary = {
   'dashboard.emptyDescription':
     'Paste a YouTube playlist or video link in the bar above or pick one of our recommended topics to start learning immediately.',
   'dashboard.loadRecommended': 'Load Recommended Courses',
+  'dashboard.addingRecommended': 'Adding course...',
   'dashboard.pasteUrl': 'Paste URL',
   'dashboard.lessonCountOne': '{count} lesson',
   'dashboard.lessonCountMany': '{count} lessons',
@@ -191,6 +192,9 @@ export const enDictionary = {
   'vocabulary.nextExample': 'Next example',
   'vocabulary.exampleCounter': '{current} of {total}',
   'vocabulary.noExamples': 'No context examples available.',
+  'vocabulary.modalAddNewPrefix': 'Add New',
+  'vocabulary.modalWordTab': 'Word',
+  'vocabulary.modalExpressionTab': 'Expression',
   'vocabulary.modalAddWordTitle': 'Add New Word',
   'vocabulary.modalAddExpressionTitle': 'Add New Expression',
   'vocabulary.wordLabel': 'Word',
