@@ -133,21 +133,6 @@ export function WorkspaceLayout({
         <nav className="grid grid-cols-3 gap-1.5 w-full max-w-3xl p-1 rounded-xl bg-surface-subtle border border-border text-xs font-semibold" aria-label="Mobile Studio Sections">
           <button
             type="button"
-            id="mobile-tab-center"
-            onClick={() => setActiveMobileTab("center")}
-            className={cn(
-              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
-              activeMobileTab === "center"
-                ? "bg-brand text-brand-fg shadow-xs"
-                : "text-text-muted hover:text-text hover:bg-surface"
-            )}
-          >
-            <PlayCircle className="w-4 h-4" />
-            <span>Studio</span>
-          </button>
-
-          <button
-            type="button"
             id="mobile-tab-expressions"
             onClick={() => setActiveMobileTab("expressions")}
             className={cn(
@@ -159,6 +144,21 @@ export function WorkspaceLayout({
           >
             <Quote className="w-4 h-4" />
             <span>Expressions</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-tab-center"
+            onClick={() => setActiveMobileTab("center")}
+            className={cn(
+              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              activeMobileTab === "center"
+                ? "bg-brand text-brand-fg shadow-xs"
+                : "text-text-muted hover:text-text hover:bg-surface"
+            )}
+          >
+            <PlayCircle className="w-4 h-4" />
+            <span>Studio</span>
           </button>
 
           <button
@@ -181,10 +181,10 @@ export function WorkspaceLayout({
       <main className="flex-1 min-h-0 flex w-full overflow-hidden relative">
         <div
           id="expressions-col"
-          style={{ width: `${leftWidth}px` }}
+          style={{ "--panel-width": `${leftWidth}px` } as React.CSSProperties}
           className={cn(
-            "h-full min-w-[240px] max-w-[500px] shrink-0 grow-0 overflow-hidden relative",
-            activeMobileTab === "expressions" ? "flex flex-1 w-full xl:w-auto" : "hidden xl:flex"
+            "h-full min-w-0 xl:min-w-[240px] xl:max-w-[500px] xl:w-[var(--panel-width)] xl:shrink-0 xl:grow-0 overflow-hidden relative",
+            activeMobileTab === "expressions" ? "flex flex-1 w-full max-w-none" : "hidden xl:flex"
           )}
         >
           {leftPanel || <ExpressionsPlaceholder />}
@@ -239,10 +239,10 @@ export function WorkspaceLayout({
 
         <div
           id="words-col"
-          style={{ width: `${rightWidth}px` }}
+          style={{ "--panel-width": `${rightWidth}px` } as React.CSSProperties}
           className={cn(
-            "h-full min-w-[240px] max-w-[500px] shrink-0 grow-0 overflow-hidden relative",
-            activeMobileTab === "words" ? "flex flex-1 w-full xl:w-auto" : "hidden xl:flex"
+            "h-full min-w-0 xl:min-w-[240px] xl:max-w-[500px] xl:w-[var(--panel-width)] xl:shrink-0 xl:grow-0 overflow-hidden relative",
+            activeMobileTab === "words" ? "flex flex-1 w-full max-w-none" : "hidden xl:flex"
           )}
         >
           {rightPanel || <WordsPlaceholder />}
