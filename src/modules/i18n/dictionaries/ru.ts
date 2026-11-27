@@ -182,6 +182,7 @@ export const ruDictionary: TranslationDictionary = {
   "vocabulary.deleteWord": "Удалить слово",
   "vocabulary.removeExpression": "Удалить выражение",
   "vocabulary.noTranslation": "Нет перевода",
+  "vocabulary.translationRating": "Рейтинг перевода: {score}/100",
   "vocabulary.examples": "Примеры",
   "vocabulary.previousExample": "Предыдущий пример",
   "vocabulary.nextExample": "Следующий пример",

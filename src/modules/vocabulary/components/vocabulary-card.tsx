@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
 import { useClientPreferences } from "@/modules/settings";
 import { getCefrBadgeClass } from "../lib/cefr";
-import type { VocabularyItem } from "../types/vocabulary";
+import type { TranslationRatingItem, VocabularyItem } from "../types/vocabulary";
 import type { DragHandleAttributes } from "./dnd/draggable-card";
 import { VocabularyCardExamples } from "./vocabulary-card-examples";
 
@@ -45,6 +45,18 @@ export function VocabularyCard({
       }
     };
   }, []);
+
+  const translationScoreMap = useMemo(() => {
+    const map = new Map<string, number>();
+    if (!Array.isArray(item.translationDetails)) return map;
+
+    for (const detail of item.translationDetails) {
+      if (detail?.text && typeof detail.score === "number" && Number.isFinite(detail.score)) {
+        map.set(detail.text.trim().toLowerCase(), Math.min(100, Math.max(0, Math.round(detail.score))));
+      }
+    }
+    return map;
+  }, [item.translationDetails]);
 
   const translations = useMemo(() => {
     if (!item.translation) return [];
@@ -225,14 +237,26 @@ export function VocabularyCard({
         >
           {translations.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
-              {translations.map((trans, i) => (
-                <span
-                  key={i}
-                  className="inline-flex items-center text-xs font-semibold text-text leading-snug px-2 py-0.5 rounded-md bg-surface-subtle border border-border/60"
-                >
-                  {trans}
-                </span>
-              ))}
+              {translations.map((trans, i) => {
+                const score = translationScoreMap.get(trans.toLowerCase());
+                const ratingTitle =
+                  score !== undefined
+                    ? t("vocabulary.translationRating", { score })
+                    : undefined;
+                return (
+                  <span
+                    key={i}
+                    title={ratingTitle}
+                    data-rating={score}
+                    className={cn(
+                      "inline-flex items-center text-xs font-semibold text-text leading-snug px-2 py-0.5 rounded-md bg-surface-subtle border border-border/60",
+                      score !== undefined && "cursor-help hover:border-brand/50 transition-colors"
+                    )}
+                  >
+                    {trans}
+                  </span>
+                );
+              })}
             </div>
           ) : (
             <p className="text-xs font-semibold text-text leading-snug break-words">

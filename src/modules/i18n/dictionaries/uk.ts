@@ -182,6 +182,7 @@ export const ukDictionary: TranslationDictionary = {
   "vocabulary.deleteWord": "Видалити слово",
   "vocabulary.removeExpression": "Видалити вираз",
   "vocabulary.noTranslation": "Немає перекладу",
+  "vocabulary.translationRating": "Рейтинг перекладу: {score}/100",
   "vocabulary.examples": "Приклади",
   "vocabulary.previousExample": "Попередній приклад",
   "vocabulary.nextExample": "Наступний приклад",

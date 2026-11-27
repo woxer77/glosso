@@ -180,6 +180,7 @@ export const enDictionary = {
   "vocabulary.deleteWord": "Delete word",
   "vocabulary.removeExpression": "Remove expression",
   "vocabulary.noTranslation": "No translation",
+  "vocabulary.translationRating": "Translation rating: {score}/100",
   "vocabulary.examples": "Examples",
   "vocabulary.previousExample": "Previous example",
   "vocabulary.nextExample": "Next example",
