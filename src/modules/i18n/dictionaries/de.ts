@@ -341,5 +341,22 @@ export const deDictionary: TranslationDictionary = {
   "settings.toastKeyTooShort": "Der Schlüssel für {name} scheint zu kurz zu sein.",
   "settings.toastKeyValid": "Das Token für {name} scheint gültig zu sein.",
   "settings.toastSaved": "Einstellungen erfolgreich gespeichert",
-  "settings.toastSaveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen."
+  "settings.toastSaveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
+  "settings.personalApiTitle": "Persönlicher Glosso API-Schlüssel",
+  "settings.personalApiDesc":
+    "Ermöglicht externen Apps das Hinzufügen von Wörtern und Ausdrücken über POST /api/vocabulary ohne Browser-Sitzung.",
+  "settings.personalApiGenerate": "API-Schlüssel generieren",
+  "settings.personalApiRegenerate": "Neu generieren",
+  "settings.personalApiRevoke": "Widerrufen",
+  "settings.personalApiCopy": "Kopieren",
+  "settings.personalApiCopied": "Kopiert",
+  "settings.personalApiOnceWarning":
+    "Kopiere diesen Schlüssel jetzt — aus Sicherheitsgründen wird er nach dem Schließen nicht erneut angezeigt.",
+  "settings.personalApiStatusActive": "Aktiv",
+  "settings.personalApiStatusNone": "Nicht erstellt",
+  "settings.personalApiUsageHint":
+    "Sende POST /api/vocabulary mit Header Authorization: Bearer <key> oder X-API-Key: <key> und JSON { text, type, contextSentence }.",
+  "settings.personalApiGeneratedToast": "Persönlicher API-Schlüssel generiert. Jetzt kopieren und speichern.",
+  "settings.personalApiRevokedToast": "Persönlicher API-Schlüssel widerrufen.",
+  "settings.personalApiActionFailed": "Persönlicher API-Schlüssel konnte nicht aktualisiert werden. Bitte erneut versuchen."
 };

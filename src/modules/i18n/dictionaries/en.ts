@@ -339,7 +339,24 @@ export const enDictionary = {
   'settings.toastKeyTooShort': 'Key for {name} appears too short.',
   'settings.toastKeyValid': '{name} token appears valid.',
   'settings.toastSaved': 'Settings saved successfully',
-  'settings.toastSaveFailed': 'Failed to save settings. Please try again.'
+  'settings.toastSaveFailed': 'Failed to save settings. Please try again.',
+  'settings.personalApiTitle': 'Glosso Personal API Key',
+  'settings.personalApiDesc':
+    'Allow external apps to add words and expressions to your vocabulary via POST /api/vocabulary without a browser session.',
+  'settings.personalApiGenerate': 'Generate API Key',
+  'settings.personalApiRegenerate': 'Regenerate',
+  'settings.personalApiRevoke': 'Revoke',
+  'settings.personalApiCopy': 'Copy',
+  'settings.personalApiCopied': 'Copied',
+  'settings.personalApiOnceWarning':
+    'Copy this key now — for your security, it will not be shown again after you close or refresh.',
+  'settings.personalApiStatusActive': 'Active',
+  'settings.personalApiStatusNone': 'Not generated',
+  'settings.personalApiUsageHint':
+    'Send POST /api/vocabulary with header Authorization: Bearer <key> or X-API-Key: <key> and JSON { text, type, contextSentence }.',
+  'settings.personalApiGeneratedToast': 'Personal API key generated. Copy and save it now.',
+  'settings.personalApiRevokedToast': 'Personal API key revoked.',
+  'settings.personalApiActionFailed': 'Failed to update personal API key. Please try again.'
 } as const;
 
 export type TranslationKey = keyof typeof enDictionary;

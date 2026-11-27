@@ -333,4 +333,21 @@ export const ukDictionary: TranslationDictionary = {
   "settings.toastKeyValid": "Формат токена {name} коректний.",
   "settings.toastSaved": "Налаштування успішно збережено",
   "settings.toastSaveFailed": "Не вдалося зберегти налаштування. Спробуйте ще раз.",
+  "settings.personalApiTitle": "Персональний API-ключ Glosso",
+  "settings.personalApiDesc":
+    "Дозволяє стороннім застосункам додавати слова та вирази до вашого словника через POST /api/vocabulary без сесії браузера.",
+  "settings.personalApiGenerate": "Згенерувати API-ключ",
+  "settings.personalApiRegenerate": "Перевипустити",
+  "settings.personalApiRevoke": "Відкликати",
+  "settings.personalApiCopy": "Копіювати",
+  "settings.personalApiCopied": "Скопійовано",
+  "settings.personalApiOnceWarning":
+    "Скопіюйте ключ зараз — з міркувань безпеки його більше не буде показано після закриття вікна.",
+  "settings.personalApiStatusActive": "Активний",
+  "settings.personalApiStatusNone": "Не створено",
+  "settings.personalApiUsageHint":
+    "Надсилайте POST /api/vocabulary із заголовком Authorization: Bearer <key> або X-API-Key: <key> та JSON { text, type, contextSentence }.",
+  "settings.personalApiGeneratedToast": "Персональний API-ключ згенеровано. Скопіюйте та збережіть його.",
+  "settings.personalApiRevokedToast": "Персональний API-ключ відкликано.",
+  "settings.personalApiActionFailed": "Не вдалося оновити персональний API-ключ. Спробуйте ще раз."
 };

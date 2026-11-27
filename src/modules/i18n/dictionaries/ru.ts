@@ -333,4 +333,21 @@ export const ruDictionary: TranslationDictionary = {
   "settings.toastKeyValid": "Формат токена {name} корректен.",
   "settings.toastSaved": "Настройки успешно сохранены",
   "settings.toastSaveFailed": "Не удалось сохранить настройки. Попробуйте ещё раз.",
+  "settings.personalApiTitle": "Персональный API-ключ Glosso",
+  "settings.personalApiDesc":
+    "Позволяет сторонним приложениям добавлять слова и выражения в ваш словарь через POST /api/vocabulary без сессии браузера.",
+  "settings.personalApiGenerate": "Сгенерировать API-ключ",
+  "settings.personalApiRegenerate": "Перевыпустить",
+  "settings.personalApiRevoke": "Отозвать",
+  "settings.personalApiCopy": "Копировать",
+  "settings.personalApiCopied": "Скопировано",
+  "settings.personalApiOnceWarning":
+    "Скопируйте ключ сейчас — в целях безопасности он больше не будет показан после закрытия окна.",
+  "settings.personalApiStatusActive": "Активен",
+  "settings.personalApiStatusNone": "Не создан",
+  "settings.personalApiUsageHint":
+    "Отправляйте POST /api/vocabulary с заголовком Authorization: Bearer <key> или X-API-Key: <key> и JSON { text, type, contextSentence }.",
+  "settings.personalApiGeneratedToast": "Персональный API-ключ сгенерирован. Скопируйте и сохраните его.",
+  "settings.personalApiRevokedToast": "Персональный API-ключ отозван.",
+  "settings.personalApiActionFailed": "Не удалось обновить персональный API-ключ. Попробуйте ещё раз."
 };

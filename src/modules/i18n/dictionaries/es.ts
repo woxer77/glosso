@@ -341,5 +341,22 @@ export const esDictionary: TranslationDictionary = {
   "settings.toastKeyTooShort": "La clave para {name} parece demasiado corta.",
   "settings.toastKeyValid": "El token de {name} parece válido.",
   "settings.toastSaved": "Ajustes guardados con éxito",
-  "settings.toastSaveFailed": "No se pudieron guardar los ajustes. Inténtalo de nuevo."
+  "settings.toastSaveFailed": "No se pudieron guardar los ajustes. Inténtalo de nuevo.",
+  "settings.personalApiTitle": "Clave API personal de Glosso",
+  "settings.personalApiDesc":
+    "Permite que aplicaciones externas añadan palabras y expresiones a tu vocabulario mediante POST /api/vocabulary sin sesión de navegador.",
+  "settings.personalApiGenerate": "Generar clave API",
+  "settings.personalApiRegenerate": "Regenerar",
+  "settings.personalApiRevoke": "Revocar",
+  "settings.personalApiCopy": "Copiar",
+  "settings.personalApiCopied": "Copiado",
+  "settings.personalApiOnceWarning":
+    "Copia esta clave ahora — por seguridad no volverá a mostrarse tras cerrar o recargar.",
+  "settings.personalApiStatusActive": "Activa",
+  "settings.personalApiStatusNone": "No generada",
+  "settings.personalApiUsageHint":
+    "Envía POST /api/vocabulary con el encabezado Authorization: Bearer <key> o X-API-Key: <key> y JSON { text, type, contextSentence }.",
+  "settings.personalApiGeneratedToast": "Clave API personal generada. Cópiala y guárdala ahora.",
+  "settings.personalApiRevokedToast": "Clave API personal revocada.",
+  "settings.personalApiActionFailed": "No se pudo actualizar la clave API personal. Inténtalo de nuevo."
 };

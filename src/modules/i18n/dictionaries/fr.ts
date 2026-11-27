@@ -341,5 +341,22 @@ export const frDictionary: TranslationDictionary = {
   "settings.toastKeyTooShort": "La clé pour {name} semble trop courte.",
   "settings.toastKeyValid": "Le jeton {name} semble valide.",
   "settings.toastSaved": "Paramètres enregistrés avec succès",
-  "settings.toastSaveFailed": "Impossible d'enregistrer les paramètres. Veuillez réessayer."
+  "settings.toastSaveFailed": "Impossible d'enregistrer les paramètres. Veuillez réessayer.",
+  "settings.personalApiTitle": "Clé API personnelle Glosso",
+  "settings.personalApiDesc":
+    "Permet aux applications externes d'ajouter des mots et expressions à votre vocabulaire via POST /api/vocabulary sans session navigateur.",
+  "settings.personalApiGenerate": "Générer une clé API",
+  "settings.personalApiRegenerate": "Régénérer",
+  "settings.personalApiRevoke": "Révoquer",
+  "settings.personalApiCopy": "Copier",
+  "settings.personalApiCopied": "Copié",
+  "settings.personalApiOnceWarning":
+    "Copiez cette clé maintenant — par sécurité, elle ne sera plus affichée après fermeture.",
+  "settings.personalApiStatusActive": "Active",
+  "settings.personalApiStatusNone": "Non générée",
+  "settings.personalApiUsageHint":
+    "Envoyez POST /api/vocabulary avec l'en-tête Authorization: Bearer <key> ou X-API-Key: <key> et JSON { text, type, contextSentence }.",
+  "settings.personalApiGeneratedToast": "Clé API personnelle générée. Copiez-la et conservez-la maintenant.",
+  "settings.personalApiRevokedToast": "Clé API personnelle révoquée.",
+  "settings.personalApiActionFailed": "Impossible de mettre à jour la clé API personnelle. Veuillez réessayer."
 };
