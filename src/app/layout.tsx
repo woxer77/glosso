@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/providers/app-toaster";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import "./globals.css";
 
@@ -46,21 +46,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster
-            position="bottom-right"
-            richColors
-            closeButton
-            toastOptions={{
-              classNames: {
-                toast: "font-body border shadow-lg rounded-xl",
-                success:
-                  "border-status-strong/40 bg-surface text-text [&_[data-icon]]:text-status-strong",
-                error:
-                  "border-status-weak/40 bg-surface text-text [&_[data-icon]]:text-status-weak",
-                info: "border-brand/40 bg-surface text-text [&_[data-icon]]:text-brand",
-              },
-            }}
-          />
+          <AppToaster />
         </ThemeProvider>
       </body>
     </html>
