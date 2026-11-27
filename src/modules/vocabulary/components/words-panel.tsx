@@ -122,24 +122,6 @@ export function WordsPanel({
         onUpdateMastery={handleUpdateMastery}
         items={items}
       >
-      <div className="p-3.5 border-b border-border shrink-0 bg-surface">
-        <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="font-heading font-bold text-sm text-text">{t("vocabulary.words")}</h2>
-          </div>
-
-          <button
-            type="button"
-            id="add-word-btn"
-            onClick={() => setIsAddModalOpen(true)}
-            className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
-            title={t("vocabulary.addWordTitle")}
-          >
-            {t("vocabulary.add")}
-          </button>
-        </div>
-      </div>
-
       <div className="p-3 border-b border-border bg-surface shrink-0">
         <div className="w-full max-w-3xl mx-auto flex flex-col items-stretch justify-between gap-2.5">
           <div
@@ -157,7 +139,7 @@ export function WordsPanel({
                 data-filter="weak"
                 onClick={() => setActiveFilter("weak")}
                 className={cn(
-                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
+                  "word-filter-tab group w-full xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "weak"
                     ? "bg-status-weak/15 text-status-weak hover:bg-status-weak/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
@@ -189,7 +171,7 @@ export function WordsPanel({
                 data-filter="medium"
                 onClick={() => setActiveFilter("medium")}
                 className={cn(
-                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
+                  "word-filter-tab group w-full xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "medium"
                     ? "bg-status-medium/15 text-status-medium hover:bg-status-medium/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
@@ -221,7 +203,7 @@ export function WordsPanel({
                 data-filter="strong"
                 onClick={() => setActiveFilter("strong")}
                 className={cn(
-                  "word-filter-tab group w-full min-h-[56px] sm:min-h-[64px] xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
+                  "word-filter-tab group w-full xl:min-h-0 py-3 px-2.5 xl:py-1.5 xl:px-1 rounded-lg xl:rounded-md text-center text-sm xl:text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 xl:gap-1 min-w-0",
                   activeFilter === "strong"
                     ? "bg-status-strong/15 text-status-strong hover:bg-status-strong/25 active"
                     : "text-text-muted hover:text-text hover:bg-surface-hover"
@@ -243,27 +225,38 @@ export function WordsPanel({
             </DroppableColumn>
           </div>
 
-          <div className="relative w-full sm:flex-1 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
-            <input
-              type="text"
-              id="word-search-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t("vocabulary.searchWordsPlaceholder")}
-              className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-border bg-bg text-text text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                id="word-search-clear"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
-                aria-label={t("vocabulary.clearSearch")}
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
+          <div className="flex justify-between">
+            <div className="relative w-full sm:flex-1 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
+              <input
+                type="text"
+                id="word-search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t("vocabulary.searchWordsPlaceholder")}
+                className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-border bg-bg text-text text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  id="word-search-clear"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
+                  aria-label={t("vocabulary.clearSearch")}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              id="add-word-btn"
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+              title={t("vocabulary.addWordTitle")}
+            >
+              {t("vocabulary.add")}
+            </button>
           </div>
         </div>
       </div>
