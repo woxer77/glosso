@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search, SearchX, X } from 'lucide-react';
+import { Plus, Search, SearchX, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/modules/i18n';
 import {
@@ -146,8 +146,8 @@ export function ExpressionsPanel({
           </div>
         </div>
 
-        <div className="p-3 border-b border-border bg-surface shrink-0">
-          <div className="w-full max-w-3xl mx-auto flex flex-col items-stretch justify-between gap-2.5">
+        <div className="p-3 sm:p-4 xl:p-3 border-b border-border bg-surface shrink-0">
+          <div className="w-full max-w-3xl mx-auto flex flex-col-reverse xl:flex-col items-stretch justify-between gap-3 xl:gap-2.5">
             <div
               className="grid grid-cols-3 gap-1.5 xl:gap-1 p-1 xl:p-0.5 rounded-xl xl:rounded-lg bg-surface-subtle border border-border text-xs font-medium w-full min-w-0"
               id="expression-filter-tabs"
@@ -249,16 +249,16 @@ export function ExpressionsPanel({
               </DroppableColumn>
             </div>
 
-            <div className="flex items-center justify-between gap-2 xl:block">
-              <div className="relative flex-1 min-w-0 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
+            <div className="flex items-stretch gap-2.5 xl:block">
+              <div className="relative flex-1 min-w-0 xl:w-full shrink-0">
+                <Search className="w-4 h-4 xl:w-3.5 xl:h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
                 <input
                   type="text"
                   id="expression-search-input"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder={t('vocabulary.searchExpressionsPlaceholder')}
-                  className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-border bg-bg text-text text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
+                  className="w-full h-10 xl:h-auto pl-9 xl:pl-8 pr-8 xl:pr-7 py-2 xl:py-1.5 rounded-xl xl:rounded-lg border border-border bg-bg text-text text-sm xl:text-xs placeholder:text-text-dim focus:outline-none focus:border-brand transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -268,7 +268,7 @@ export function ExpressionsPanel({
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-dim hover:text-text cursor-pointer"
                     aria-label={t('vocabulary.clearSearch')}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5 xl:w-3 xl:h-3" />
                   </button>
                 )}
               </div>
@@ -276,10 +276,11 @@ export function ExpressionsPanel({
                 type="button"
                 id="add-expression-mobile-btn"
                 onClick={() => setIsAddModalOpen(true)}
-                className="xl:hidden shrink-0 px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+                className="xl:hidden shrink-0 min-h-10 px-4 py-2 rounded-xl bg-brand hover:bg-brand/90 text-brand-fg text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all enabled:active:scale-[0.98] cursor-pointer"
                 title={t('vocabulary.addExpressionTitle')}
               >
-                {t('vocabulary.add')}
+                <Plus className="w-4 h-4 shrink-0" />
+                <span>{t('vocabulary.add')}</span>
               </button>
             </div>
           </div>

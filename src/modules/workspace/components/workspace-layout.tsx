@@ -139,14 +139,14 @@ export function WorkspaceLayout({
             id="mobile-tab-expressions"
             onClick={() => setActiveMobileTab("expressions")}
             className={cn(
-              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              "py-2 px-1.5 sm:px-3 min-w-0 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2",
               activeMobileTab === "expressions"
                 ? "bg-brand text-brand-fg shadow-xs"
                 : "text-text-muted hover:text-text hover:bg-surface"
             )}
           >
-            <Quote className="w-4 h-4" />
-            <span>Expressions</span>
+            <Quote className="w-4 h-4 shrink-0" />
+            <span className="truncate">Expressions</span>
           </button>
 
           <button
@@ -154,14 +154,14 @@ export function WorkspaceLayout({
             id="mobile-tab-center"
             onClick={() => setActiveMobileTab("center")}
             className={cn(
-              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              "py-2 px-1.5 sm:px-3 min-w-0 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2",
               activeMobileTab === "center"
                 ? "bg-brand text-brand-fg shadow-xs"
                 : "text-text-muted hover:text-text hover:bg-surface"
             )}
           >
-            <PlayCircle className="w-4 h-4" />
-            <span>Studio</span>
+            <PlayCircle className="w-4 h-4 shrink-0" />
+            <span className="truncate">Studio</span>
           </button>
 
           <button
@@ -169,14 +169,14 @@ export function WorkspaceLayout({
             id="mobile-tab-words"
             onClick={() => setActiveMobileTab("words")}
             className={cn(
-              "py-2 px-3 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-2",
+              "py-2 px-1.5 sm:px-3 min-w-0 rounded-lg text-center font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2",
               activeMobileTab === "words"
                 ? "bg-brand text-brand-fg shadow-xs"
                 : "text-text-muted hover:text-text hover:bg-surface"
             )}
           >
-            <BookOpen className="w-4 h-4" />
-            <span>Words</span>
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span className="truncate">Words</span>
           </button>
         </nav>
       </div>
