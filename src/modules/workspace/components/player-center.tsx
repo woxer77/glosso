@@ -243,7 +243,6 @@ export function PlayerCenter({
     setDeletingId(sentenceId);
     try {
       await deleteSentenceMutation.mutateAsync(sentenceId);
-      toast.success(t("workspace.sentenceRemoved"));
     } catch {
       toast.error(t("workspace.failedDeleteSentence"));
     } finally {

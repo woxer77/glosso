@@ -46,7 +46,21 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster position="bottom-right" />
+          <Toaster
+            position="bottom-right"
+            richColors
+            closeButton
+            toastOptions={{
+              classNames: {
+                toast: "font-body border shadow-lg rounded-xl",
+                success:
+                  "border-status-strong/40 bg-surface text-text [&_[data-icon]]:text-status-strong",
+                error:
+                  "border-status-weak/40 bg-surface text-text [&_[data-icon]]:text-status-weak",
+                info: "border-brand/40 bg-surface text-text [&_[data-icon]]:text-brand",
+              },
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>
