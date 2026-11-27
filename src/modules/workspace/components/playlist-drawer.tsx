@@ -301,12 +301,15 @@ function VirtualizedPlaylistList({
     return () => cancelAnimationFrame(frameId);
   }, [currentLessonId, filterKey, lessons, rowVirtualizer]);
 
-  // Reset scroll offset when search query or status tab changes to avoid landing past filtered results
+  // Reset scroll offset on non-all filters and allow re-centering when returning to "all:"
   useEffect(() => {
     if (prevFilterKeyRef.current === filterKey) return;
     prevFilterKeyRef.current = filterKey;
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
+    if (filterKey !== "all:") {
+      lastScrolledLessonIdRef.current = null;
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
     }
   }, [filterKey]);
 
