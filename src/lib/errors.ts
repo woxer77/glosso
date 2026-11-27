@@ -47,6 +47,15 @@ export class ExternalServiceError extends AppError {
   }
 }
 
+export class RateLimitError extends AppError {
+  constructor(
+    message = "Too many requests",
+    public readonly retryAfterSeconds: number = 60
+  ) {
+    super(message, 429, "RATE_LIMIT_EXCEEDED", { retryAfterSeconds });
+  }
+}
+
 export function formatErrorResponse(error: unknown) {
   if (error instanceof AppError) {
     return {
