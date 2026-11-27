@@ -90,31 +90,31 @@ export function StudioHeader({
     : "";
 
   return (
-    <header className="h-14 sm:h-16 border-b border-border bg-surface px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-40 relative select-none">
-      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+    <header className="h-14 sm:h-16 border-b border-border bg-surface px-2.5 sm:px-4 lg:px-5 flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-4 shrink-0 z-40 relative select-none">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-4 shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer" title={t("workspace.returnToDashboard")}>
           <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-brand-fg shadow-sm">
             <Headphones className="w-4 h-4" />
           </div>
-          <span className="font-heading font-extrabold text-base sm:text-lg tracking-tight text-text hidden sm:inline-block">
+          <span className="font-heading font-extrabold text-base lg:text-lg tracking-tight text-text hidden md:inline-block">
             GLOSSO
           </span>
         </Link>
 
-        <div className="h-5 w-[1px] bg-border mx-0.5 sm:mx-1 hidden md:block" />
+        <div className="h-5 w-[1px] bg-border mx-0.5 lg:mx-1 hidden lg:block" />
 
         <Link
           href="/dashboard"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface-subtle hover:bg-surface-hover text-text-muted hover:text-text text-xs font-semibold transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border border-border bg-surface-subtle hover:bg-surface-hover text-text-muted hover:text-text text-xs font-semibold transition-colors cursor-pointer"
           title={t("workspace.backToDashboard")}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">{t("workspace.dashboard")}</span>
+          <span className="hidden lg:inline">{t("workspace.dashboard")}</span>
         </Link>
       </div>
 
       <div
-        className="inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-xl mx-auto shrink-0"
+        className="inline-flex items-center p-0.5 sm:p-1 rounded-xl border border-border bg-surface shadow-xs min-w-0 max-w-full sm:max-w-xl mx-auto shrink"
         aria-busy={isLessonLoading}
       >
         <button
@@ -131,14 +131,14 @@ export function StudioHeader({
 
         <div className="w-px h-4 bg-border/80 my-auto shrink-0 mx-0.5" />
 
-        <div className="relative w-[170px] sm:w-[260px] md:w-[320px] shrink-0" id="lesson-switcher-container">
+        <div className="relative min-w-0 w-[108px] min-[420px]:w-[136px] min-[480px]:w-[170px] sm:w-[190px] md:w-[240px] lg:w-[300px] xl:w-[320px] shrink" id="lesson-switcher-container">
           <button
             ref={switcherBtnRef}
             type="button"
             id="lesson-switcher-btn"
             disabled={isLessonLoading}
             onClick={() => setIsSwitcherOpen((prev) => !prev)}
-            className="w-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-all cursor-pointer min-w-0 group disabled:pointer-events-none disabled:opacity-80"
+            className="w-full flex items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-all cursor-pointer min-w-0 group disabled:pointer-events-none disabled:opacity-80"
             aria-expanded={!isLessonLoading && isSwitcherOpen}
             aria-haspopup="dialog"
             title={
@@ -152,7 +152,7 @@ export function StudioHeader({
             {isLessonLoading ? (
               <span
                 id="studio-header-title-skeleton"
-                className="h-5 w-40 sm:w-56 rounded bg-surface-subtle animate-pulse inline-block"
+                className="h-5 w-full max-w-40 sm:max-w-56 rounded bg-surface-subtle animate-pulse inline-block"
                 aria-label={t("workspace.loadingLessonTitle")}
               />
             ) : (
