@@ -125,6 +125,26 @@ export function ExpressionsPanel({
         onUpdateMastery={handleUpdateMastery}
         items={items}
       >
+        <div className="hidden xl:block p-3.5 border-b border-border shrink-0 bg-surface">
+          <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="font-heading font-bold text-sm text-text">
+                {t('vocabulary.expressions')}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              id="add-expression-btn"
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+              title={t('vocabulary.addExpressionTitle')}
+            >
+              {t('vocabulary.add')}
+            </button>
+          </div>
+        </div>
+
         <div className="p-3 border-b border-border bg-surface shrink-0">
           <div className="w-full max-w-3xl mx-auto flex flex-col items-stretch justify-between gap-2.5">
             <div
@@ -228,8 +248,8 @@ export function ExpressionsPanel({
               </DroppableColumn>
             </div>
 
-            <div className="flex justify-between">
-              <div className="relative w-full sm:flex-1 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
+            <div className="flex items-center justify-between gap-2 xl:block">
+              <div className="relative flex-1 min-w-0 sm:max-w-xs xl:max-w-none xl:w-full shrink-0">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none" />
                 <input
                   type="text"
@@ -253,9 +273,9 @@ export function ExpressionsPanel({
               </div>
               <button
                 type="button"
-                id="add-expression-btn"
+                id="add-expression-mobile-btn"
                 onClick={() => setIsAddModalOpen(true)}
-                className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+                className="xl:hidden shrink-0 px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
                 title={t('vocabulary.addExpressionTitle')}
               >
                 {t('vocabulary.add')}
