@@ -5,17 +5,6 @@ import type {
   DashboardSummary,
 } from "../types/dashboard";
 
-export interface CourseProgressEntry {
-  lessonId: string;
-  timecode: number;
-  isCompleted: boolean;
-}
-
-export interface CourseLessonDuration {
-  id: string;
-  duration: number;
-}
-
 export function calculateLessonProgressPercent(timecode: number, duration: number): number {
   if (duration <= 0 || timecode <= 0) {
     return 0;
@@ -24,49 +13,8 @@ export function calculateLessonProgressPercent(timecode: number, duration: numbe
   return Math.min(100, Math.round((timecode / duration) * 100));
 }
 
-export function calculateCourseProgressPercent(
-  totalLessons: number,
-  lessons: readonly CourseLessonDuration[],
-  progressEntries: readonly CourseProgressEntry[]
-): number {
-  if (totalLessons <= 0 || progressEntries.length === 0) {
-    return 0;
-  }
-
-  const durationByLessonId = new Map<string, number>();
-  for (const lesson of lessons) {
-    durationByLessonId.set(lesson.id, lesson.duration);
-  }
-
-  let totalFraction = 0;
-  const seenLessons = new Set<string>();
-
-  for (const entry of progressEntries) {
-    if (seenLessons.has(entry.lessonId)) continue;
-    seenLessons.add(entry.lessonId);
-
-    if (entry.isCompleted) {
-      totalFraction += 1;
-      continue;
-    }
-
-    if (entry.timecode > 0) {
-      const duration = durationByLessonId.get(entry.lessonId) ?? 0;
-      totalFraction += duration > 0 ? Math.min(1, entry.timecode / duration) : 0.01;
-    }
-  }
-
-  if (totalFraction <= 0) {
-    return 0;
-  }
-
-  const rounded = Math.round((totalFraction / totalLessons) * 100);
-  // Guarantee at least 1% when non-zero watch progress exists in large playlists
-  return Math.min(100, Math.max(1, rounded));
-}
-
 /**
- * Retrieves all courses user is enrolled in with aggregated progress and last watched lesson info.
+ * Retrieves all courses user is enrolled in with last watched lesson info and its progress.
  */
 export async function getUserCourses(userId: string): Promise<UserCourseCardData[]> {
   if (!userId) {
@@ -80,6 +28,10 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
         include: {
           lessons: {
             orderBy: { lessonNumber: "asc" },
+            take: 1,
+          },
+          _count: {
+            select: { lessons: true },
           },
         },
       },
@@ -94,17 +46,20 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
 
   const courseIds = userCourses.map((uc) => uc.courseId);
 
-  // Fetch all lesson progress records for these courses to avoid N+1 queries
+  // Fetch lesson progress records for these courses to avoid N+1 queries
   const progressRecords = await prisma.userLessonProgress.findMany({
     where: {
       userId,
       courseId: { in: courseIds },
     },
+    include: {
+      lesson: true,
+    },
     orderBy: { updatedAt: "desc" },
   });
 
   const progressByCourseLesson = new Map<string, number>();
-  const latestProgressLessonIdByCourse = new Map<string, string>();
+  const latestProgressByCourse = new Map<string, (typeof progressRecords)[number]>();
 
   for (const progress of progressRecords) {
     const key = `${progress.courseId}:${progress.lessonId}`;
@@ -112,22 +67,19 @@ export async function getUserCourses(userId: string): Promise<UserCourseCardData
       progressByCourseLesson.set(key, progress.timecode);
     }
 
-    if (!latestProgressLessonIdByCourse.has(progress.courseId)) {
-      latestProgressLessonIdByCourse.set(progress.courseId, progress.lessonId);
+    if (!latestProgressByCourse.has(progress.courseId)) {
+      latestProgressByCourse.set(progress.courseId, progress);
     }
   }
 
   return userCourses.map((userCourse) => {
     const course = userCourse.course;
-    const totalLessons = course.totalLessons > 0 ? course.totalLessons : course.lessons.length;
+    const totalLessons = course.totalLessons > 0 ? course.totalLessons : course._count.lessons;
 
     // Resolve the active lesson: explicitly saved pointer -> most recently watched -> first lesson
     let activeLesson = userCourse.lastWatchedLesson;
     if (!activeLesson) {
-      const latestLessonId = latestProgressLessonIdByCourse.get(userCourse.courseId);
-      if (latestLessonId) {
-        activeLesson = course.lessons.find((l) => l.id === latestLessonId) || null;
-      }
+      activeLesson = latestProgressByCourse.get(userCourse.courseId)?.lesson ?? null;
     }
     if (!activeLesson && course.lessons.length > 0) {
       activeLesson = course.lessons[0] || null;
