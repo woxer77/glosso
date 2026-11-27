@@ -365,16 +365,16 @@ export function SettingsModal({
         </div>
 
         {/* Modal Body: 2-Column Layout */}
-        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-row overflow-hidden">
           {/* Left Column: Navigation Tabs */}
-          <div className="w-full md:w-56 border-b md:border-b-0 md:border-r border-border bg-surface-subtle/20 p-2.5 sm:p-3 shrink-0 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto">
+          <div className="w-32 min-[420px]:w-36 sm:w-44 md:w-52 border-r border-border bg-surface-subtle/20 p-2 sm:p-2.5 md:p-3 shrink-0 flex flex-col gap-1.5 overflow-y-auto">
             {/* Tab 1: General */}
             <button
               type="button"
               data-settings-tab="general"
               onClick={() => setActiveTab("general")}
               className={cn(
-                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
+                "w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer",
                 activeTab === "general"
                   ? "bg-brand text-brand-fg shadow-xs"
                   : "text-text-muted hover:text-text hover:bg-surface"
@@ -390,7 +390,7 @@ export function SettingsModal({
               data-settings-tab="languages"
               onClick={() => setActiveTab("languages")}
               className={cn(
-                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
+                "w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer",
                 activeTab === "languages"
                   ? "bg-brand text-brand-fg shadow-xs"
                   : "text-text-muted hover:text-text hover:bg-surface"
@@ -406,7 +406,7 @@ export function SettingsModal({
               data-settings-tab="hotkeys"
               onClick={() => setActiveTab("hotkeys")}
               className={cn(
-                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
+                "w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer",
                 activeTab === "hotkeys"
                   ? "bg-brand text-brand-fg shadow-xs"
                   : "text-text-muted hover:text-text hover:bg-surface"
@@ -422,7 +422,7 @@ export function SettingsModal({
               data-settings-tab="api"
               onClick={() => setActiveTab("api")}
               className={cn(
-                "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer shrink-0 md:shrink",
+                "w-full flex items-center gap-2 sm:gap-2.5 md:gap-3 px-2.5 sm:px-3 md:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer",
                 activeTab === "api"
                   ? "bg-brand text-brand-fg shadow-xs"
                   : "text-text-muted hover:text-text hover:bg-surface"
@@ -434,7 +434,7 @@ export function SettingsModal({
           </div>
 
           {/* Right Column: Settings Panes */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-7 space-y-6">
+          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-3.5 sm:p-5 md:p-6 space-y-5 sm:space-y-6">
             {/* ================================================================= */}
             {/* PANE 1: GENERAL                                                   */}
             {/* ================================================================= */}
@@ -460,8 +460,8 @@ export function SettingsModal({
                   </div>
                   <p className="text-xs text-text-dim">{t("settings.seekIntervalDesc")}</p>
 
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-bg border border-border/80 gap-3" id="video-seek-interval-group">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-between p-2 rounded-xl bg-bg border border-border/80 gap-2.5 min-[420px]:gap-3" id="video-seek-interval-group">
+                    <div className="flex items-center gap-1.5 justify-center min-[420px]:justify-start">
                       <button
                         type="button"
                         onClick={() => handleStepSeek(-1)}
@@ -487,7 +487,7 @@ export function SettingsModal({
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 justify-center min-[420px]:justify-end flex-wrap">
                       {SEEK_STEPS.map((val) => (
                         <button
                           key={val}
