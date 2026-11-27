@@ -145,6 +145,9 @@ export const frDictionary: TranslationDictionary = {
   "workspace.playerShortcuts": "Raccourcis du lecteur",
   "workspace.playerShortcutsAria": "Raccourcis clavier du lecteur",
   "workspace.selectWordAria": "Sélectionner le mot {word}",
+  "workspace.audioOnlyMode": "Mode audio uniquement",
+  "workspace.audioOnlyToggle": "Audio seul",
+  "workspace.showVideoToggle": "Afficher vidéo",
 
   "popover.title": "Traduction rapide et enregistrement",
   "popover.wordBadge": "mot",

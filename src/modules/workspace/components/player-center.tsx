@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Headphones, Pause, Play, RotateCcw, RotateCw, Video } from "lucide-react";
 import YouTube, { type YouTubeEvent, type YouTubeProps } from "react-youtube";
 import { toast } from "sonner";
 import type { Lesson, Sentence } from "@prisma/client";
+import { cn } from "@/lib/utils";
+import { useClientPreferences } from "@/modules/settings";
 import { ResizeDivider } from "./resize-divider";
 import { SentencesHistory } from "./sentences-history";
 import { TypingBar } from "./typing-bar";
@@ -71,6 +74,8 @@ export function PlayerCenter({
   const videoHeightRef = useRef(DEFAULT_VIDEO_HEIGHT);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [hasResumed, setHasResumed] = useState(false);
+  const [isAudioOnly, setIsAudioOnly] = useState(false);
+  const { seekInterval } = useClientPreferences();
   const hasMarkedCompletedRef = useRef(false);
   const latestTimeRef = useRef(0);
 
@@ -144,6 +149,9 @@ export function PlayerCenter({
   const setDuration = usePlayerStore((s) => s.setDuration);
   const seekTo = usePlayerStore((s) => s.seekTo);
   const play = usePlayerStore((s) => s.play);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const rewind = usePlayerStore((s) => s.rewind);
+  const forward = usePlayerStore((s) => s.forward);
 
   const createSentenceMutation = useCreateSentenceMutation(lesson.id, courseId);
   const deleteSentenceMutation = useDeleteSentenceMutation(lesson.id, courseId);
@@ -276,8 +284,11 @@ export function PlayerCenter({
       <div
         ref={containerRef}
         id="video-player-container"
-        style={{ height: `${videoHeight}px` }}
-        className="relative w-full bg-black shrink-0 overflow-hidden shadow-md group/video"
+        style={{ height: isAudioOnly ? "0px" : `${videoHeight}px` }}
+        className={cn(
+          "relative w-full bg-black shrink-0 overflow-hidden shadow-md group/video transition-[height,opacity] duration-200",
+          isAudioOnly && "h-0 opacity-0 pointer-events-none shadow-none"
+        )}
       >
         {/* Background thumbnail fallback */}
         {(!isReady || !lesson.youtubeVideoId) && lesson.thumbnailUrl && (
@@ -313,12 +324,106 @@ export function PlayerCenter({
         )}
       </div>
 
-      <ResizeDivider
-        id="horizontal-resize-divider"
-        direction="horizontal"
-        onResize={handleResize}
-        title={t("workspace.dragToResizeVideo")}
-      />
+      {isAudioOnly && (
+        <div
+          id="audio-only-banner"
+          className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-surface-subtle/60 shrink-0"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Headphones className="w-4 h-4 text-brand shrink-0" />
+            <span className="text-xs font-semibold text-text truncate">
+              {t("workspace.audioOnlyMode")}
+            </span>
+          </div>
+          <button
+            type="button"
+            id="btn-show-video"
+            onClick={() => setIsAudioOnly(false)}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text transition-colors cursor-pointer shrink-0"
+          >
+            <Video className="w-3.5 h-3.5" />
+            <span>{t("workspace.showVideoToggle")}</span>
+          </button>
+        </div>
+      )}
+
+      <div
+        id="mobile-player-controls"
+        className="sm:hidden flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-surface shrink-0"
+      >
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="mobile-btn-replay-5"
+            onClick={() => rewind(seekInterval)}
+            className="h-9 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            title={t("workspace.rewindTitle", { seconds: seekInterval })}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="font-mono font-bold">-{seekInterval}s</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-btn-play-toggle"
+            onClick={togglePlay}
+            className="h-9 w-10 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text flex items-center justify-center transition-colors cursor-pointer"
+            title={t("workspace.playPauseTitle")}
+            aria-label={isPlaying ? t("workspace.pauseVideo") : t("workspace.playVideo")}
+          >
+            {isPlaying ? (
+              <Pause className="w-3.5 h-3.5 fill-current" />
+            ) : (
+              <Play className="w-3.5 h-3.5 fill-current" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            id="mobile-btn-forward-5"
+            onClick={() => forward(seekInterval)}
+            className="h-9 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            title={t("workspace.forwardTitle", { seconds: seekInterval })}
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+            <span className="font-mono font-bold">+{seekInterval}s</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-audio-only"
+          onClick={() => setIsAudioOnly((prev) => !prev)}
+          aria-pressed={isAudioOnly}
+          className={cn(
+            "h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0",
+            isAudioOnly
+              ? "border-brand/50 bg-brand/15 text-brand"
+              : "border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text"
+          )}
+        >
+          {isAudioOnly ? (
+            <>
+              <Video className="w-3.5 h-3.5 shrink-0" />
+              <span>{t("workspace.showVideoToggle")}</span>
+            </>
+          ) : (
+            <>
+              <Headphones className="w-3.5 h-3.5 shrink-0" />
+              <span>{t("workspace.audioOnlyToggle")}</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {!isAudioOnly && (
+        <ResizeDivider
+          id="horizontal-resize-divider"
+          direction="horizontal"
+          onResize={handleResize}
+          title={t("workspace.dragToResizeVideo")}
+        />
+      )}
 
       <SentencesHistory
         sentences={sentences}

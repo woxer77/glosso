@@ -145,6 +145,9 @@ export const deDictionary: TranslationDictionary = {
   "workspace.playerShortcuts": "Player-Tastenkürzel",
   "workspace.playerShortcutsAria": "Tastenkürzel des Videoplayers",
   "workspace.selectWordAria": "Wort {word} auswählen",
+  "workspace.audioOnlyMode": "Nur-Audio-Modus",
+  "workspace.audioOnlyToggle": "Nur Audio",
+  "workspace.showVideoToggle": "Video zeigen",
 
   "popover.title": "Schnellübersetzung und Speichern",
   "popover.wordBadge": "Wort",

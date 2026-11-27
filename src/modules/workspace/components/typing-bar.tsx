@@ -58,7 +58,7 @@ export function TypingBar({
         onSubmit={handleSubmit}
         className="flex items-stretch gap-2 h-10"
       >
-        <div className="flex items-stretch gap-1 shrink-0">
+        <div className="hidden sm:flex items-stretch gap-1 shrink-0">
           <button
             type="button"
             id="btn-replay-5"

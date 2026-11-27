@@ -145,6 +145,9 @@ export const esDictionary: TranslationDictionary = {
   "workspace.playerShortcuts": "Atajos del reproductor",
   "workspace.playerShortcutsAria": "Atajos de teclado del reproductor",
   "workspace.selectWordAria": "Seleccionar palabra {word}",
+  "workspace.audioOnlyMode": "Modo solo audio",
+  "workspace.audioOnlyToggle": "Solo audio",
+  "workspace.showVideoToggle": "Mostrar video",
 
   "popover.title": "Traducción rápida y guardado de palabra",
   "popover.wordBadge": "palabra",

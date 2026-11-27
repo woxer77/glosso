@@ -140,6 +140,9 @@ export const ruDictionary: TranslationDictionary = {
   "workspace.playerShortcuts": "Горячие клавиши плеера",
   "workspace.playerShortcutsAria": "Горячие клавиши плеера",
   "workspace.selectWordAria": "Выбрать слово {word}",
+  "workspace.audioOnlyMode": "Режим только аудио",
+  "workspace.audioOnlyToggle": "Только аудио",
+  "workspace.showVideoToggle": "Показать видео",
 
   "popover.title": "Быстрый перевод и сохранение слова",
   "popover.wordBadge": "слово",

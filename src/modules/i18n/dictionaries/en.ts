@@ -143,6 +143,9 @@ export const enDictionary = {
   'workspace.playerShortcuts': 'Player Shortcuts',
   'workspace.playerShortcutsAria': 'Player keyboard shortcuts',
   'workspace.selectWordAria': 'Select word {word}',
+  'workspace.audioOnlyMode': 'Audio-only mode',
+  'workspace.audioOnlyToggle': 'Audio only',
+  'workspace.showVideoToggle': 'Show video',
 
   'popover.title': 'Word Quick Translate and Save',
   'popover.wordBadge': 'word',

@@ -140,6 +140,9 @@ export const ukDictionary: TranslationDictionary = {
   "workspace.playerShortcuts": "Гарячі клавіші плеєра",
   "workspace.playerShortcutsAria": "Гарячі клавіші плеєра",
   "workspace.selectWordAria": "Обрати слово {word}",
+  "workspace.audioOnlyMode": "Режим лише аудіо",
+  "workspace.audioOnlyToggle": "Лише аудіо",
+  "workspace.showVideoToggle": "Показати відео",
 
   "popover.title": "Швидкий переклад і збереження слова",
   "popover.wordBadge": "слово",
