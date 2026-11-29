@@ -161,6 +161,8 @@ export const ruDictionary: TranslationDictionary = {
   "vocabulary.wordsAria": "Словарь слов",
   "vocabulary.expressionsAria": "Словарь выражений",
   "vocabulary.add": "Добавить",
+  "vocabulary.swapOrderLabel": "Сначала показывать перевод",
+  "vocabulary.swapOrderTitle": "Поменять местами перевод и оригинал на карточках",
   "vocabulary.addWordTitle": "Добавить слово (Ctrl+Alt+E)",
   "vocabulary.addExpressionTitle": "Добавить выражение (Ctrl+Alt+Q)",
   "vocabulary.weak": "Слабые",

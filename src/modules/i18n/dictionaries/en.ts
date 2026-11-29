@@ -164,6 +164,8 @@ export const enDictionary = {
   'vocabulary.wordsAria': 'Vocabulary Dictionary',
   'vocabulary.expressionsAria': 'Expressions Dictionary',
   'vocabulary.add': 'Add',
+  'vocabulary.swapOrderLabel': 'Show translation first',
+  'vocabulary.swapOrderTitle': 'Swap translation and original on cards',
   'vocabulary.addWordTitle': 'Add New Word (Ctrl+Alt+E)',
   'vocabulary.addExpressionTitle': 'Add New Expression (Ctrl+Alt+Q)',
   'vocabulary.weak': 'Weak',

@@ -166,6 +166,8 @@ export const deDictionary: TranslationDictionary = {
   "vocabulary.wordsAria": "Wörterbuch",
   "vocabulary.expressionsAria": "Ausdrucks-Wörterbuch",
   "vocabulary.add": "Hinzufügen",
+  "vocabulary.swapOrderLabel": "Übersetzung zuerst anzeigen",
+  "vocabulary.swapOrderTitle": "Übersetzung und Original auf Karten tauschen",
   "vocabulary.addWordTitle": "Neues Wort hinzufügen (Ctrl+Alt+E)",
   "vocabulary.addExpressionTitle": "Neuen Ausdruck hinzufügen (Ctrl+Alt+Q)",
   "vocabulary.weak": "Schwach",

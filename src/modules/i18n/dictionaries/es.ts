@@ -166,6 +166,8 @@ export const esDictionary: TranslationDictionary = {
   "vocabulary.wordsAria": "Diccionario de palabras",
   "vocabulary.expressionsAria": "Diccionario de expresiones",
   "vocabulary.add": "Añadir",
+  "vocabulary.swapOrderLabel": "Mostrar traducción primero",
+  "vocabulary.swapOrderTitle": "Intercambiar traducción y original en las tarjetas",
   "vocabulary.addWordTitle": "Añadir nueva palabra (Ctrl+Alt+E)",
   "vocabulary.addExpressionTitle": "Añadir nueva expresión (Ctrl+Alt+Q)",
   "vocabulary.weak": "Débil",

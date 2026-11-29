@@ -161,6 +161,8 @@ export const ukDictionary: TranslationDictionary = {
   "vocabulary.wordsAria": "Словник слів",
   "vocabulary.expressionsAria": "Словник виразів",
   "vocabulary.add": "Додати",
+  "vocabulary.swapOrderLabel": "Спочатку показувати переклад",
+  "vocabulary.swapOrderTitle": "Поміняти місцями переклад і оригінал на картках",
   "vocabulary.addWordTitle": "Додати слово (Ctrl+Alt+E)",
   "vocabulary.addExpressionTitle": "Додати вираз (Ctrl+Alt+Q)",
   "vocabulary.weak": "Слабкі",

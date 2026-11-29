@@ -166,6 +166,8 @@ export const frDictionary: TranslationDictionary = {
   "vocabulary.wordsAria": "Dictionnaire de mots",
   "vocabulary.expressionsAria": "Dictionnaire d'expressions",
   "vocabulary.add": "Ajouter",
+  "vocabulary.swapOrderLabel": "Afficher la traduction en premier",
+  "vocabulary.swapOrderTitle": "Inverser la traduction et l'original sur les cartes",
   "vocabulary.addWordTitle": "Ajouter un nouveau mot (Ctrl+Alt+E)",
   "vocabulary.addExpressionTitle": "Ajouter une nouvelle expression (Ctrl+Alt+Q)",
   "vocabulary.weak": "Faible",

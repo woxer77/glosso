@@ -15,6 +15,7 @@ const COPY_FEEDBACK_DURATION_MS = 1800;
 interface VocabularyCardProps {
   item: VocabularyItem;
   isExpanded?: boolean;
+  isSwapped?: boolean;
   onToggleExpand?: () => void;
   onDelete: (id: string) => void;
   isDeleting?: boolean;
@@ -25,6 +26,7 @@ interface VocabularyCardProps {
 export function VocabularyCard({
   item,
   isExpanded = false,
+  isSwapped = false,
   onToggleExpand,
   onDelete,
   isDeleting = false,
@@ -104,6 +106,16 @@ export function VocabularyCard({
     ? t("vocabulary.copyWord")
     : t("vocabulary.copyExpression");
   const deleteLabel = isWord ? t("vocabulary.deleteWord") : t("vocabulary.removeExpression");
+  const ipaBlock =
+    showIpa && isWord && item.ipa ? (
+      <div className="mt-0.5">
+        <span className="font-mono text-xs text-text-dim break-words">
+          {item.ipa.startsWith("/") || item.ipa.startsWith("[")
+            ? item.ipa
+            : `[${item.ipa}]`}
+        </span>
+      </div>
+    ) : null;
 
   return (
     <div
@@ -116,6 +128,7 @@ export function VocabularyCard({
       data-word={isWord ? item.text : undefined}
       data-phrase={isWord ? undefined : item.text}
       data-translation={item.translation}
+      data-swapped={isSwapped ? "true" : undefined}
     >
       <div
         ref={dragHandleProps?.ref}
@@ -143,8 +156,13 @@ export function VocabularyCard({
 
           <div className="flex-1 min-w-0 pr-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-heading font-bold text-sm sm:text-base text-text break-words leading-snug">
-                {item.text}
+              <span
+                className={cn(
+                  "font-heading font-bold text-sm sm:text-base break-words leading-snug",
+                  isSwapped && !item.translation ? "text-text-dim italic" : "text-text"
+                )}
+              >
+                {isSwapped ? item.translation || t("vocabulary.noTranslation") : item.text}
               </span>
               {item.cefr && (
                 <span
@@ -157,15 +175,7 @@ export function VocabularyCard({
                 </span>
               )}
             </div>
-            {showIpa && isWord && item.ipa && (
-              <div className="mt-0.5">
-                <span className="font-mono text-xs text-text-dim break-words">
-                  {item.ipa.startsWith("/") || item.ipa.startsWith("[")
-                    ? item.ipa
-                    : `[${item.ipa}]`}
-                </span>
-              </div>
-            )}
+            {!isSwapped && ipaBlock}
           </div>
         </div>
 
@@ -235,7 +245,14 @@ export function VocabularyCard({
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
-          {translations.length > 0 ? (
+          {isSwapped ? (
+            <div>
+              <p className="font-heading font-bold text-sm sm:text-base text-text break-words leading-snug">
+                {item.text}
+              </p>
+              {ipaBlock}
+            </div>
+          ) : translations.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {translations.map((trans, i) => {
                 const score = translationScoreMap.get(trans.toLowerCase());

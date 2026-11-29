@@ -11,11 +11,16 @@ import {
   useUpdateMasteryMutation,
 } from "../api/vocabulary-api";
 import { WordCard } from "./word-card";
+import { VocabularySwapButton } from "./vocabulary-swap-button";
 import { AddVocabularyModal } from "./add-vocabulary-modal";
 import { DeleteVocabularyDialog } from "./delete-vocabulary-dialog";
 import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
 import { DroppableColumn } from "./dnd/droppable-column";
 import { DraggableCard } from "./dnd/draggable-card";
+import {
+  VOCABULARY_SWAP_STORAGE_KEYS,
+  useVocabularySwapMode,
+} from "../lib/swap-preference";
 import type { MasteryLevel, VocabularyItem, VocabularyModalInitialValues } from "../types/vocabulary";
 
 export interface WordsPanelProps {
@@ -35,6 +40,12 @@ export function WordsPanel({
   const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [itemToDelete, setItemToDelete] = useState<VocabularyItem | null>(null);
+  const [isSwapped, toggleSwap] = useVocabularySwapMode(VOCABULARY_SWAP_STORAGE_KEYS.word);
+
+  const handleToggleSwap = () => {
+    setExpandedIds({});
+    toggleSwap();
+  };
 
   const isAddModalOpen = controlledAddModalOpen ?? internalAddModalOpen;
   const setIsAddModalOpen = (open: boolean) => {
@@ -129,15 +140,22 @@ export function WordsPanel({
             <h2 className="font-heading font-bold text-sm text-text">{t("vocabulary.words")}</h2>
           </div>
 
-          <button
-            type="button"
-            id="add-word-btn"
-            onClick={() => setIsAddModalOpen(true)}
-            className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
-            title={t("vocabulary.addWordTitle")}
-          >
-            {t("vocabulary.add")}
-          </button>
+          <div className="flex items-center gap-1.5">
+            <VocabularySwapButton
+              id="words-swap-order-btn"
+              isSwapped={isSwapped}
+              onToggle={handleToggleSwap}
+            />
+            <button
+              type="button"
+              id="add-word-btn"
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer"
+              title={t("vocabulary.addWordTitle")}
+            >
+              {t("vocabulary.add")}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -267,6 +285,12 @@ export function WordsPanel({
                 </button>
               )}
             </div>
+            <VocabularySwapButton
+              id="words-swap-order-mobile-btn"
+              isSwapped={isSwapped}
+              onToggle={handleToggleSwap}
+              variant="mobile"
+            />
             <button
               type="button"
               id="add-word-mobile-btn"
@@ -337,7 +361,7 @@ export function WordsPanel({
           {!isLoading && !error && filteredItems.length > 0 && (
             <div className="space-y-3.5" id="words-list">
               {filteredItems.map((item, index) => {
-                const isDefaultFirst = index === 0 && expandedIds[item.id] === undefined;
+                const isDefaultFirst = !isSwapped && index === 0 && expandedIds[item.id] === undefined;
                 const isCardOpen = expandedIds[item.id] ?? isDefaultFirst;
 
                 return (
@@ -346,6 +370,7 @@ export function WordsPanel({
                       <WordCard
                         item={item}
                         isExpanded={isCardOpen}
+                        isSwapped={isSwapped}
                         onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
                         onDelete={() => setItemToDelete(item)}
                         isDeleting={

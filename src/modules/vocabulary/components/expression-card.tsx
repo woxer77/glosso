@@ -7,6 +7,7 @@ import { VocabularyCard } from "./vocabulary-card";
 export interface ExpressionCardProps {
   item: VocabularyItem;
   isExpanded?: boolean;
+  isSwapped?: boolean;
   onToggleExpand?: () => void;
   onDelete: (id: string) => void;
   isDeleting?: boolean;
@@ -16,6 +17,7 @@ export interface ExpressionCardProps {
 export function ExpressionCard({
   item,
   isExpanded = false,
+  isSwapped = false,
   onToggleExpand,
   onDelete,
   isDeleting = false,
@@ -25,6 +27,7 @@ export function ExpressionCard({
     <VocabularyCard
       item={item}
       isExpanded={isExpanded}
+      isSwapped={isSwapped}
       onToggleExpand={onToggleExpand}
       onDelete={onDelete}
       isDeleting={isDeleting}

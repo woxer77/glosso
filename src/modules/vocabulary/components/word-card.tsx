@@ -7,6 +7,7 @@ import { VocabularyCard } from "./vocabulary-card";
 export interface WordCardProps {
   item: VocabularyItem;
   isExpanded?: boolean;
+  isSwapped?: boolean;
   onToggleExpand?: () => void;
   onDelete: (id: string) => void;
   isDeleting?: boolean;
@@ -16,6 +17,7 @@ export interface WordCardProps {
 export function WordCard({
   item,
   isExpanded = false,
+  isSwapped = false,
   onToggleExpand,
   onDelete,
   isDeleting = false,
@@ -25,6 +27,7 @@ export function WordCard({
     <VocabularyCard
       item={item}
       isExpanded={isExpanded}
+      isSwapped={isSwapped}
       onToggleExpand={onToggleExpand}
       onDelete={onDelete}
       isDeleting={isDeleting}
