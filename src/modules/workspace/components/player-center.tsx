@@ -442,6 +442,8 @@ export function PlayerCenter({
       <TypingBar
         onSubmitSentence={handleSubmitSentence}
         isSubmitting={createSentenceMutation.isPending}
+        isAudioOnly={isAudioOnly}
+        onToggleAudioOnly={() => setIsAudioOnly((prev) => !prev)}
       />
     </section>
   );

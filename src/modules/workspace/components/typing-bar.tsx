@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Info, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { Headphones, Info, Pause, Play, RotateCcw, RotateCw, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation, type TranslationKey } from "@/modules/i18n";
 import { useClientPreferences } from "@/modules/settings";
@@ -17,11 +17,15 @@ interface TypingBarProps {
   onSubmitSentence: (text: string) => Promise<void>;
   isSubmitting?: boolean;
   disabled?: boolean;
+  isAudioOnly?: boolean;
+  onToggleAudioOnly?: () => void;
 }
 
 export function TypingBar({
   onSubmitSentence,
   disabled = false,
+  isAudioOnly = false,
+  onToggleAudioOnly,
 }: TypingBarProps) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
@@ -97,6 +101,34 @@ export function TypingBar({
           >
             <RotateCw className="w-3.5 h-3.5" />
             <span className="text-xs font-mono font-bold">+{seekInterval}s</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-desktop-audio-only"
+            disabled={disabled || !onToggleAudioOnly}
+            onClick={onToggleAudioOnly}
+            aria-pressed={isAudioOnly}
+            title={isAudioOnly ? t("workspace.showVideoToggle") : t("workspace.audioOnlyToggle")}
+            aria-label={isAudioOnly ? t("workspace.showVideoToggle") : t("workspace.audioOnlyToggle")}
+            className={cn(
+              "h-full px-2.5 xl:px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none shrink-0",
+              isAudioOnly
+                ? "border-brand/50 bg-brand/15 text-brand"
+                : "border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text"
+            )}
+          >
+            {isAudioOnly ? (
+              <>
+                <Video className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden xl:inline">{t("workspace.showVideoToggle")}</span>
+              </>
+            ) : (
+              <>
+                <Headphones className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden xl:inline">{t("workspace.audioOnlyToggle")}</span>
+              </>
+            )}
           </button>
         </div>
 
