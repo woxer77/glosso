@@ -1,3 +1,5 @@
+import { RateLimitError } from "@/lib/errors";
+
 interface RateLimitBucket {
   timestamps: number[];
 }
@@ -52,4 +54,47 @@ export function checkRateLimit(
     remaining: Math.max(0, maxRequests - recent.length),
     retryAfterSeconds: 0,
   };
+}
+
+export function extractClientIp(request: Pick<Request, "headers">): string | null {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const firstIp = forwardedFor.split(",")[0]?.trim();
+    if (firstIp) {
+      return firstIp;
+    }
+  }
+
+  return request.headers.get("x-real-ip")?.trim() || null;
+}
+
+export function enforceEmailAndIpRateLimit(options: {
+  namespace: string;
+  email: string;
+  request: Pick<Request, "headers">;
+  maxPerEmail: number;
+  maxPerIp: number;
+  windowMs: number;
+  errorMessage: string;
+}): void {
+  const emailLimit = checkRateLimit(
+    `${options.namespace}:email:${options.email}`,
+    options.maxPerEmail,
+    options.windowMs
+  );
+  if (!emailLimit.allowed) {
+    throw new RateLimitError(options.errorMessage, emailLimit.retryAfterSeconds);
+  }
+
+  const clientIp = extractClientIp(options.request);
+  if (clientIp) {
+    const ipLimit = checkRateLimit(
+      `${options.namespace}:ip:${clientIp}`,
+      options.maxPerIp,
+      options.windowMs
+    );
+    if (!ipLimit.allowed) {
+      throw new RateLimitError(options.errorMessage, ipLimit.retryAfterSeconds);
+    }
+  }
 }
