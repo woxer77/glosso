@@ -1,0 +1,152 @@
+"use client";
+
+import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { ChevronDown, GripVertical, Layers, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/modules/i18n";
+import {
+  VOCABULARY_BATCH_MAX_ITEMS,
+  type VocabularyBatch,
+  type VocabularyItem,
+} from "../types/vocabulary";
+
+export interface VocabularyBatchCardProps {
+  batch: VocabularyBatch;
+  items: VocabularyItem[];
+  isExpanded: boolean;
+  onToggleExpand: () => void;
+  onDelete: (batchId: string) => void;
+  isDeleting?: boolean;
+  renderItem: (item: VocabularyItem, index: number) => React.ReactNode;
+}
+
+export function VocabularyBatchCard({
+  batch,
+  items,
+  isExpanded,
+  onToggleExpand,
+  onDelete,
+  isDeleting = false,
+  renderItem,
+}: VocabularyBatchCardProps) {
+  const { t } = useTranslation();
+  const isFull = items.length >= VOCABULARY_BATCH_MAX_ITEMS;
+
+  const {
+    active,
+    attributes: dragAttributes,
+    listeners: dragListeners,
+    setNodeRef: setDragNodeRef,
+    setActivatorNodeRef,
+    isDragging,
+  } = useDraggable({
+    id: `batch-drag:${batch.id}`,
+    data: { kind: "batch", batch },
+  });
+
+  const { isOver, setNodeRef: setDropNodeRef } = useDroppable({
+    id: `batch-drop:${batch.id}`,
+    data: { kind: "batch", batchId: batch.id, batch },
+    disabled: active?.data.current?.kind === "batch",
+  });
+
+  const isDraggingItem =
+    active !== null &&
+    active.data.current?.kind !== "batch" &&
+    !String(active.id).startsWith("batch-drag:");
+
+  const draggedItem = active?.data.current?.item as VocabularyItem | undefined;
+  const isAlreadyInThisBatch = draggedItem?.batchId === batch.id;
+  const showDropActive = isOver && isDraggingItem && !isAlreadyInThisBatch;
+
+  return (
+    <div
+      ref={(node) => {
+        setDragNodeRef(node);
+        setDropNodeRef(node);
+      }}
+      data-batch-id={batch.id}
+      data-batch-mastery={batch.mastery}
+      className={cn(
+        "vocabulary-batch-card rounded-xl border bg-surface/90 shadow-xs transition-all overflow-hidden",
+        isDragging && "opacity-35 pointer-events-none z-50",
+        showDropActive
+          ? isFull
+            ? "border-status-weak ring-2 ring-status-weak/60 bg-status-weak/5"
+            : "border-brand ring-2 ring-brand/60 bg-brand/5"
+          : "border-border/90 hover:border-brand/40"
+      )}
+    >
+      <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2 bg-surface-subtle/50 touch-pan-y">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <div
+            ref={setActivatorNodeRef}
+            {...dragAttributes}
+            {...dragListeners}
+            className="batch-drag-grip w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover cursor-grab active:cursor-grabbing touch-none shrink-0"
+            title={t("vocabulary.batchDragHint")}
+            aria-label={t("vocabulary.batchDragHint")}
+          >
+            <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            aria-expanded={isExpanded}
+            className="batch-toggle-btn flex-1 min-w-0 min-h-7 flex items-center gap-2 text-left rounded-md px-1.5 py-0.5 hover:bg-surface-hover/70 transition-colors cursor-pointer"
+          >
+            <Layers className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+            <span className="font-heading font-bold text-sm text-text truncate">
+              {batch.title}
+            </span>
+            <span
+              className={cn(
+                "batch-count-badge inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold tabular-nums shrink-0 border",
+                isFull
+                  ? "bg-status-medium/15 text-status-medium border-status-medium/30"
+                  : "bg-surface text-text-muted border-border/70"
+              )}
+            >
+              {items.length} / {VOCABULARY_BATCH_MAX_ITEMS}
+            </span>
+            <ChevronDown
+              className={cn(
+                "w-4 h-4 text-text-muted ml-auto shrink-0 transition-transform duration-200",
+                isExpanded && "rotate-180"
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(batch.id);
+          }}
+          disabled={isDeleting}
+          className="batch-delete-btn w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+          title={t("vocabulary.batchDeleteAria", { title: batch.title })}
+          aria-label={t("vocabulary.batchDeleteAria", { title: batch.title })}
+        >
+          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {isExpanded && (
+        <div className="p-2.5 sm:p-3 border-t border-border/60 bg-bg/40 space-y-2.5">
+          {items.length > 0 ? (
+            items.map((item, idx) => renderItem(item, idx))
+          ) : (
+            <div className="py-4 px-3 rounded-lg border border-dashed border-border text-center text-xs text-text-dim">
+              {t("vocabulary.batchEmptyDropHint", { max: VOCABULARY_BATCH_MAX_ITEMS })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

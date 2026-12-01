@@ -1,22 +1,33 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus, Search, SearchX, X } from 'lucide-react';
+import { FolderPlus, Plus, Search, SearchX, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/modules/i18n';
 import {
   useVocabularyQuery,
   useAddVocabularyMutation,
   useDeleteVocabularyMutation,
-  useUpdateMasteryMutation
+  useUpdateMasteryMutation,
+  useVocabularyBatchesQuery,
+  useCreateBatchMutation,
+  useUpdateBatchMutation,
+  useDeleteBatchMutation,
+  useAssignItemToBatchMutation
 } from '../api/vocabulary-api';
 import { ExpressionCard } from './expression-card';
 import { VocabularySwapButton } from './vocabulary-swap-button';
+import { VocabularyBatchCard } from './vocabulary-batch-card';
+import {
+  UnbatchedDropZone,
+  VocabularyBatchCreator
+} from './vocabulary-batch-controls';
 import { AddVocabularyModal } from './add-vocabulary-modal';
 import { DeleteVocabularyDialog } from './delete-vocabulary-dialog';
 import { VocabularyDndContext } from './dnd/vocabulary-dnd-context';
 import { DroppableColumn } from './dnd/droppable-column';
 import { DraggableCard } from './dnd/draggable-card';
+import { groupVocabularyWithBatches } from '../lib/batch-grouping';
 import {
   VOCABULARY_SWAP_STORAGE_KEYS,
   useVocabularySwapMode,
@@ -43,6 +54,8 @@ export function ExpressionsPanel({
   const [searchQuery, setSearchQuery] = useState('');
   const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [expandedBatchIds, setExpandedBatchIds] = useState<Record<string, boolean>>({});
+  const [isBatchCreatorOpen, setIsBatchCreatorOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<VocabularyItem | null>(null);
   const [isSwapped, toggleSwap] = useVocabularySwapMode(VOCABULARY_SWAP_STORAGE_KEYS.expression);
 
@@ -60,9 +73,14 @@ export function ExpressionsPanel({
   };
 
   const { data: items = [], isLoading, error } = useVocabularyQuery({ type: 'expression' });
+  const { data: batches = [] } = useVocabularyBatchesQuery('expression');
   const addMutation = useAddVocabularyMutation();
   const deleteMutation = useDeleteVocabularyMutation();
   const updateMasteryMutation = useUpdateMasteryMutation();
+  const createBatchMutation = useCreateBatchMutation();
+  const updateBatchMutation = useUpdateBatchMutation();
+  const deleteBatchMutation = useDeleteBatchMutation();
+  const assignItemToBatchMutation = useAssignItemToBatchMutation();
 
   const handleUpdateMastery = (id: string, mastery: MasteryLevel) => {
     updateMasteryMutation.mutate({ id, mastery });
@@ -75,34 +93,44 @@ export function ExpressionsPanel({
     });
   };
 
-  const counts = useMemo(() => {
-    return {
-      weak: items.filter(item => item.mastery === 'weak').length,
-      medium: items.filter(item => item.mastery === 'medium').length,
-      strong: items.filter(item => item.mastery === 'strong').length
-    };
-  }, [items]);
-
-  const filteredItems = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return items.filter(item => {
-      if (item.mastery !== activeFilter) {
-        return false;
-      }
-      if (!query) {
-        return true;
-      }
-      return (
-        item.text.toLowerCase().includes(query) || item.translation.toLowerCase().includes(query)
-      );
-    });
-  }, [items, activeFilter, searchQuery]);
+  const { counts, filteredBatches, filteredUnbatchedItems, hasVisibleContent } = useMemo(
+    () => groupVocabularyWithBatches(items, batches, activeFilter, searchQuery),
+    [items, batches, activeFilter, searchQuery]
+  );
 
   const toggleExpand = (id: string, defaultOpen = false) => {
     setExpandedIds(prev => ({
       ...prev,
       [id]: prev[id] !== undefined ? !prev[id] : !defaultOpen
     }));
+  };
+
+  const toggleBatchExpand = (batchId: string) => {
+    setExpandedBatchIds(prev => ({
+      ...prev,
+      [batchId]: !prev[batchId]
+    }));
+  };
+
+  const handleCreateBatch = async (title: string) => {
+    const created = await createBatchMutation.mutateAsync({
+      type: 'expression',
+      mastery: activeFilter,
+      title
+    });
+    setExpandedBatchIds(prev => ({ ...prev, [created.id]: true }));
+    setIsBatchCreatorOpen(false);
+  };
+
+  const handleUpdateBatchMastery = (batchId: string, mastery: MasteryLevel) => {
+    updateBatchMutation.mutate({ id: batchId, data: { mastery } });
+  };
+
+  const handleAssignItemToBatch = (itemId: string, batchId: string | null) => {
+    assignItemToBatchMutation.mutate({ itemId, batchId });
+    if (batchId) {
+      setExpandedBatchIds(prev => ({ ...prev, [batchId]: true }));
+    }
   };
 
   const handleAddExpression = async (data: {
@@ -135,7 +163,10 @@ export function ExpressionsPanel({
       <VocabularyDndContext
         id="expressions-dnd-context"
         onUpdateMastery={handleUpdateMastery}
+        onAssignItemToBatch={handleAssignItemToBatch}
+        onUpdateBatchMastery={handleUpdateBatchMastery}
         items={items}
+        batches={batches}
       >
         <div className="hidden xl:block p-3.5 border-b border-border shrink-0 bg-surface">
           <div className="w-full max-w-3xl mx-auto flex items-center justify-between gap-2">
@@ -151,6 +182,17 @@ export function ExpressionsPanel({
                 isSwapped={isSwapped}
                 onToggle={handleToggleSwap}
               />
+              <button
+                type="button"
+                id="create-expression-batch-btn"
+                onClick={() => setIsBatchCreatorOpen(prev => !prev)}
+                className="px-2.5 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
+                title={t('vocabulary.createBatch')}
+                aria-label={t('vocabulary.createBatch')}
+              >
+                <FolderPlus className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+                <span>{t('vocabulary.createBatch')}</span>
+              </button>
               <button
                 type="button"
                 id="add-expression-btn"
@@ -298,6 +340,16 @@ export function ExpressionsPanel({
               />
               <button
                 type="button"
+                id="create-expression-batch-mobile-btn"
+                onClick={() => setIsBatchCreatorOpen(prev => !prev)}
+                className="xl:hidden shrink-0 min-h-10 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                title={t('vocabulary.createBatch')}
+                aria-label={t('vocabulary.createBatch')}
+              >
+                <FolderPlus className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
                 id="add-expression-mobile-btn"
                 onClick={() => setIsAddModalOpen(true)}
                 className="xl:hidden shrink-0 min-h-10 px-4 py-2 rounded-xl bg-brand hover:bg-brand/90 text-brand-fg text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all enabled:active:scale-[0.98] cursor-pointer"
@@ -363,35 +415,89 @@ export function ExpressionsPanel({
               </div>
             )}
 
-            {!isLoading && !error && filteredItems.length > 0 && (
-              <div className="space-y-3.5" id="expressions-list">
-                {filteredItems.map((item, index) => {
-                  const isDefaultFirst =
-                    !isSwapped && index === 0 && expandedIds[item.id] === undefined;
-                  const isCardOpen = expandedIds[item.id] ?? isDefaultFirst;
+            {!isLoading && !error && isBatchCreatorOpen && (
+              <VocabularyBatchCreator
+                inputId="expression-batch-title-input"
+                onCreate={handleCreateBatch}
+                onCancel={() => setIsBatchCreatorOpen(false)}
+                isCreating={createBatchMutation.isPending}
+              />
+            )}
 
-                  return (
-                    <DraggableCard key={item.id} item={item}>
-                      {dragHandleProps => (
-                        <ExpressionCard
-                          item={item}
-                          isExpanded={isCardOpen}
-                          isSwapped={isSwapped}
-                          onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
-                          onDelete={() => setItemToDelete(item)}
-                          isDeleting={
-                            deleteMutation.isPending && deleteMutation.variables === item.id
-                          }
-                          dragHandleProps={dragHandleProps}
-                        />
-                      )}
-                    </DraggableCard>
-                  );
-                })}
+            {!isLoading && !error && filteredBatches.length > 0 && (
+              <div className="space-y-3.5" id="expressions-batches-list">
+                {filteredBatches.map(({ batch, items: batchItems }) => (
+                  <VocabularyBatchCard
+                    key={batch.id}
+                    batch={batch}
+                    items={batchItems}
+                    isExpanded={Boolean(expandedBatchIds[batch.id])}
+                    onToggleExpand={() => toggleBatchExpand(batch.id)}
+                    onDelete={batchId => deleteBatchMutation.mutate(batchId)}
+                    isDeleting={
+                      deleteBatchMutation.isPending && deleteBatchMutation.variables === batch.id
+                    }
+                    renderItem={item => {
+                      const isCardOpen = Boolean(expandedIds[item.id]);
+                      return (
+                        <DraggableCard key={item.id} item={item}>
+                          {dragHandleProps => (
+                            <ExpressionCard
+                              item={item}
+                              isExpanded={isCardOpen}
+                              isSwapped={isSwapped}
+                              onToggleExpand={() => toggleExpand(item.id, false)}
+                              onDelete={() => setItemToDelete(item)}
+                              isDeleting={
+                                deleteMutation.isPending && deleteMutation.variables === item.id
+                              }
+                              dragHandleProps={dragHandleProps}
+                            />
+                          )}
+                        </DraggableCard>
+                      );
+                    }}
+                  />
+                ))}
               </div>
             )}
 
-            {!isLoading && !error && filteredItems.length === 0 && (
+            {!isLoading && !error && (hasVisibleContent || items.some(i => i.batchId)) && (
+              <UnbatchedDropZone id="expressions-unbatched-drop">
+                {filteredUnbatchedItems.length > 0 && (
+                  <div className="space-y-3.5" id="expressions-list">
+                    {filteredUnbatchedItems.map((item, index) => {
+                      const isDefaultFirst =
+                        !isSwapped &&
+                        filteredBatches.length === 0 &&
+                        index === 0 &&
+                        expandedIds[item.id] === undefined;
+                      const isCardOpen = expandedIds[item.id] ?? isDefaultFirst;
+
+                      return (
+                        <DraggableCard key={item.id} item={item}>
+                          {dragHandleProps => (
+                            <ExpressionCard
+                              item={item}
+                              isExpanded={isCardOpen}
+                              isSwapped={isSwapped}
+                              onToggleExpand={() => toggleExpand(item.id, isDefaultFirst)}
+                              onDelete={() => setItemToDelete(item)}
+                              isDeleting={
+                                deleteMutation.isPending && deleteMutation.variables === item.id
+                              }
+                              dragHandleProps={dragHandleProps}
+                            />
+                          )}
+                        </DraggableCard>
+                      );
+                    })}
+                  </div>
+                )}
+              </UnbatchedDropZone>
+            )}
+
+            {!isLoading && !error && !hasVisibleContent && !isBatchCreatorOpen && (
               <div id="expressions-empty" className="text-center py-10 px-4">
                 <div className="w-10 h-10 rounded-full bg-surface-subtle mx-auto flex items-center justify-center text-text-dim mb-2">
                   <SearchX className="w-5 h-5" />

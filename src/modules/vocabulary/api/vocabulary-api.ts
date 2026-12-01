@@ -1,14 +1,20 @@
 "use client";
 
+import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { apiClient, getApiErrorMessage } from "@/lib/api-client";
+import { apiClient, getApiErrorMessage, type ApiErrorPayload } from "@/lib/api-client";
 import { tCurrent } from "@/modules/i18n";
-import type {
-  VocabularyItem,
-  VocabularyFilter,
-  AddVocabularyInput,
-  MasteryLevel,
+import {
+  VOCABULARY_BATCH_MAX_ITEMS,
+  type VocabularyItem,
+  type VocabularyFilter,
+  type AddVocabularyInput,
+  type MasteryLevel,
+  type VocabularyType,
+  type VocabularyBatch,
+  type CreateVocabularyBatchInput,
+  type UpdateVocabularyBatchInput,
 } from "../types/vocabulary";
 
 export async function fetchVocabularyApi(
@@ -133,6 +139,216 @@ export function useUpdateMasteryMutation() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
+    },
+  });
+}
+
+export async function fetchBatchesApi(
+  type?: VocabularyType
+): Promise<VocabularyBatch[]> {
+  const query = type ? `?type=${encodeURIComponent(type)}` : "";
+  const response = await apiClient.get<{ batches: VocabularyBatch[] }>(
+    `/api/vocabulary/batches${query}`
+  );
+  return response.data.batches;
+}
+
+export async function createBatchApi(
+  input: CreateVocabularyBatchInput
+): Promise<VocabularyBatch> {
+  const response = await apiClient.post<{ batch?: VocabularyBatch } & VocabularyBatch>(
+    "/api/vocabulary/batches",
+    input
+  );
+  return response.data.batch || response.data;
+}
+
+export async function updateBatchApi(
+  id: string,
+  data: UpdateVocabularyBatchInput
+): Promise<VocabularyBatch> {
+  const response = await apiClient.patch<{ batch?: VocabularyBatch } & VocabularyBatch>(
+    `/api/vocabulary/batches/${id}`,
+    data
+  );
+  return response.data.batch || response.data;
+}
+
+export async function deleteBatchApi(id: string): Promise<void> {
+  await apiClient.delete(`/api/vocabulary/batches/${id}`);
+}
+
+export async function assignItemToBatchApi(
+  itemId: string,
+  batchId: string | null
+): Promise<VocabularyItem> {
+  const response = await apiClient.patch<{ item?: VocabularyItem } & VocabularyItem>(
+    `/api/vocabulary/${itemId}/batch`,
+    { batchId }
+  );
+  return response.data.item || response.data;
+}
+
+export function useVocabularyBatchesQuery(type?: VocabularyType) {
+  return useQuery({
+    queryKey: ["vocabulary-batches", type],
+    queryFn: () => fetchBatchesApi(type),
+  });
+}
+
+export function useCreateBatchMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: CreateVocabularyBatchInput) => createBatchApi(input),
+    onSuccess: (batch) => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
+      toast.success(tCurrent("vocabulary.batchCreatedToast", { title: batch.title }));
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchCreateFailed")));
+    },
+  });
+}
+
+export function useUpdateBatchMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateVocabularyBatchInput }) =>
+      updateBatchApi(id, data),
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ["vocabulary-batches"] });
+      await queryClient.cancelQueries({ queryKey: ["vocabulary"] });
+
+      const previousBatches = queryClient.getQueriesData<VocabularyBatch[]>({
+        queryKey: ["vocabulary-batches"],
+      });
+      const previousVocab = queryClient.getQueriesData<VocabularyItem[]>({
+        queryKey: ["vocabulary"],
+      });
+
+      queryClient.setQueriesData<VocabularyBatch[]>(
+        { queryKey: ["vocabulary-batches"] },
+        (old) =>
+          old?.map((batch) =>
+            batch.id === id
+              ? {
+                  ...batch,
+                  ...(data.title !== undefined ? { title: data.title } : {}),
+                  ...(data.mastery !== undefined ? { mastery: data.mastery } : {}),
+                }
+              : batch
+          )
+      );
+
+      if (data.mastery !== undefined) {
+        const nextMastery = data.mastery;
+        queryClient.setQueriesData<VocabularyItem[]>(
+          { queryKey: ["vocabulary"] },
+          (old) =>
+            old?.map((item) =>
+              item.batchId === id ? { ...item, mastery: nextMastery } : item
+            )
+        );
+      }
+
+      return { previousBatches, previousVocab };
+    },
+    onError: (error, _variables, context) => {
+      if (context?.previousBatches) {
+        for (const [key, data] of context.previousBatches) {
+          queryClient.setQueryData(key, data);
+        }
+      }
+      if (context?.previousVocab) {
+        for (const [key, data] of context.previousVocab) {
+          queryClient.setQueryData(key, data);
+        }
+      }
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchUpdateFailed")));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
+      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
+    },
+  });
+}
+
+export function useDeleteBatchMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteBatchApi(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
+      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
+      toast.success(tCurrent("vocabulary.batchDeletedToast"));
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchDeleteFailed")));
+    },
+  });
+}
+
+export function useAssignItemToBatchMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ itemId, batchId }: { itemId: string; batchId: string | null }) =>
+      assignItemToBatchApi(itemId, batchId),
+    onMutate: async ({ itemId, batchId }) => {
+      await queryClient.cancelQueries({ queryKey: ["vocabulary"] });
+      await queryClient.cancelQueries({ queryKey: ["vocabulary-batches"] });
+
+      const previousVocab = queryClient.getQueriesData<VocabularyItem[]>({
+        queryKey: ["vocabulary"],
+      });
+      const batchQueries = queryClient.getQueriesData<VocabularyBatch[]>({
+        queryKey: ["vocabulary-batches"],
+      });
+
+      const targetBatch = batchId
+        ? batchQueries.flatMap(([, list]) => list ?? []).find((b) => b.id === batchId)
+        : undefined;
+
+      queryClient.setQueriesData<VocabularyItem[]>(
+        { queryKey: ["vocabulary"] },
+        (old) =>
+          old?.map((item) =>
+            item.id === itemId
+              ? {
+                  ...item,
+                  batchId,
+                  ...(targetBatch ? { mastery: targetBatch.mastery } : {}),
+                }
+              : item
+          )
+      );
+
+      return { previousVocab };
+    },
+    onError: (error, _variables, context) => {
+      if (context?.previousVocab) {
+        for (const [key, data] of context.previousVocab) {
+          queryClient.setQueryData(key, data);
+        }
+      }
+
+      if (axios.isAxiosError<ApiErrorPayload>(error)) {
+        if (error.response?.data?.code === "BATCH_LIMIT_EXCEEDED") {
+          toast.error(
+            tCurrent("vocabulary.batchLimitReached", { max: VOCABULARY_BATCH_MAX_ITEMS })
+          );
+          return;
+        }
+      }
+
+      toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchAssignFailed")));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
     },
   });
 }
