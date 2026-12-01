@@ -75,6 +75,12 @@ export class ExternalServiceError extends AppError {
   }
 }
 
+export class TtsUnavailableError extends ExternalServiceError {
+  constructor(message = "All TTS providers are unavailable", details?: unknown) {
+    super("TTS", message, details);
+  }
+}
+
 export class RateLimitError extends AppError {
   constructor(
     message = "Too many requests",
