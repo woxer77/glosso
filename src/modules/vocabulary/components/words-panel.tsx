@@ -23,6 +23,7 @@ import {
   VocabularyBatchCreator,
 } from "./vocabulary-batch-controls";
 import { AddVocabularyModal } from "./add-vocabulary-modal";
+import { BatchQuizModal } from "./batch-quiz-modal";
 import { DeleteVocabularyDialog } from "./delete-vocabulary-dialog";
 import { VocabularyDndContext } from "./dnd/vocabulary-dnd-context";
 import { DroppableColumn } from "./dnd/droppable-column";
@@ -52,6 +53,7 @@ export function WordsPanel({
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [expandedBatchIds, setExpandedBatchIds] = useState<Record<string, boolean>>({});
   const [isBatchCreatorOpen, setIsBatchCreatorOpen] = useState(false);
+  const [quizBatchId, setQuizBatchId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<VocabularyItem | null>(null);
   const [isSwapped, toggleSwap] = useVocabularySwapMode(VOCABULARY_SWAP_STORAGE_KEYS.word);
 
@@ -81,6 +83,15 @@ export function WordsPanel({
   const { counts, filteredBatches, filteredUnbatchedItems, hasVisibleContent } = useMemo(
     () => groupVocabularyWithBatches(items, batches, activeFilter, searchQuery),
     [items, batches, activeFilter, searchQuery]
+  );
+
+  const quizBatch = useMemo(
+    () => batches.find((b) => b.id === quizBatchId) ?? null,
+    [batches, quizBatchId]
+  );
+  const quizItems = useMemo(
+    () => (quizBatchId ? items.filter((item) => item.batchId === quizBatchId) : []),
+    [items, quizBatchId]
   );
 
   const toggleExpand = (id: string, defaultOpen = false) => {
@@ -428,6 +439,7 @@ export function WordsPanel({
                   isExpanded={Boolean(expandedBatchIds[batch.id])}
                   onToggleExpand={() => toggleBatchExpand(batch.id)}
                   onDelete={(batchId) => deleteBatchMutation.mutate(batchId)}
+                  onStartQuiz={() => setQuizBatchId(batch.id)}
                   isDeleting={
                     deleteBatchMutation.isPending && deleteBatchMutation.variables === batch.id
                   }
@@ -526,6 +538,13 @@ export function WordsPanel({
         }}
         onConfirm={handleConfirmDelete}
         isDeleting={deleteMutation.isPending}
+      />
+
+      <BatchQuizModal
+        isOpen={Boolean(quizBatch)}
+        batch={quizBatch}
+        items={quizItems}
+        onClose={() => setQuizBatchId(null)}
       />
     </aside>
   );

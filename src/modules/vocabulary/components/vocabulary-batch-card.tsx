@@ -1,10 +1,11 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { ChevronDown, GripVertical, Layers, Trash2 } from "lucide-react";
+import { ChevronDown, GraduationCap, GripVertical, Layers, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
 import {
+  QUIZ_MIN_ITEMS,
   VOCABULARY_BATCH_MAX_ITEMS,
   type VocabularyBatch,
   type VocabularyItem,
@@ -16,6 +17,7 @@ export interface VocabularyBatchCardProps {
   isExpanded: boolean;
   onToggleExpand: () => void;
   onDelete: (batchId: string) => void;
+  onStartQuiz?: (batch: VocabularyBatch, items: VocabularyItem[]) => void;
   isDeleting?: boolean;
   renderItem: (item: VocabularyItem, index: number) => React.ReactNode;
 }
@@ -26,11 +28,13 @@ export function VocabularyBatchCard({
   isExpanded,
   onToggleExpand,
   onDelete,
+  onStartQuiz,
   isDeleting = false,
   renderItem,
 }: VocabularyBatchCardProps) {
   const { t } = useTranslation();
   const isFull = items.length >= VOCABULARY_BATCH_MAX_ITEMS;
+  const canStartQuiz = items.length >= QUIZ_MIN_ITEMS;
 
   const {
     active,
@@ -120,20 +124,38 @@ export function VocabularyBatchCard({
           </button>
         </div>
 
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(batch.id);
-          }}
-          disabled={isDeleting}
-          className="batch-delete-btn w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-          title={t("vocabulary.batchDeleteAria", { title: batch.title })}
-          aria-label={t("vocabulary.batchDeleteAria", { title: batch.title })}
-        >
-          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          {canStartQuiz && (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onStartQuiz?.(batch, items);
+              }}
+              className="batch-quiz-btn w-7 h-7 rounded-md flex items-center justify-center text-brand hover:bg-brand/15 transition-colors cursor-pointer shrink-0"
+              title={t("vocabulary.batchQuizStartTitle")}
+              aria-label={t("vocabulary.batchQuizStartAria", { title: batch.title })}
+            >
+              <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(batch.id);
+            }}
+            disabled={isDeleting}
+            className="batch-delete-btn w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+            title={t("vocabulary.batchDeleteAria", { title: batch.title })}
+            aria-label={t("vocabulary.batchDeleteAria", { title: batch.title })}
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {isExpanded && (
