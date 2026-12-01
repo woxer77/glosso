@@ -6,9 +6,13 @@ import { SignInForm } from "./sign-in-form";
 
 interface SignInStateProps {
   onForgotPassword: () => void;
+  onVerificationRequired?: (email: string) => void;
 }
 
-export function SignInState({ onForgotPassword }: SignInStateProps) {
+export function SignInState({
+  onForgotPassword,
+  onVerificationRequired,
+}: SignInStateProps) {
   const { t } = useTranslation();
 
   return (
@@ -22,7 +26,10 @@ export function SignInState({ onForgotPassword }: SignInStateProps) {
         </p>
       </div>
       <OAuthButtons />
-      <SignInForm onForgotPassword={onForgotPassword} />
+      <SignInForm
+        onForgotPassword={onForgotPassword}
+        onVerificationRequired={onVerificationRequired}
+      />
     </section>
   );
 }

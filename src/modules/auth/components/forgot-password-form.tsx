@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/modules/i18n";
+import { forgotPasswordApi } from "../api/auth-api";
 import { forgotPasswordSchema, type ForgotPasswordInput } from "../schemas/auth";
 
 interface ForgotPasswordFormProps {
@@ -16,16 +17,6 @@ interface ForgotPasswordFormProps {
 export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) {
   const { t } = useTranslation();
   const [isSent, setIsSent] = useState(false);
-  const isMountedRef = useRef(true);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
 
   const {
     register,
@@ -39,21 +30,19 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
     mode: "onTouched",
   });
 
-  const onSubmit = async (_data: ForgotPasswordInput) => {
-    // Mock asynchronous dispatch of recovery token before SMTP service integration
-    await new Promise<void>((resolve) => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(resolve, 600);
-    });
-
-    if (!isMountedRef.current) return;
-    setIsSent(true);
-    toast.success(t("auth.recoveryLinkSent"));
+  const onSubmit = async (data: ForgotPasswordInput) => {
+    try {
+      await forgotPasswordApi(data.email);
+      setIsSent(true);
+      toast.success(t("auth.recoveryLinkSent"));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("auth.forgotPasswordFailed"));
+    }
   };
 
   return (
     <div>
-      <form id="forgot-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+      <form id="forgot-form" method="POST" className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <div>
           <label htmlFor="forgot-email" className="block text-xs font-semibold text-text dark:text-[#fbfaf8] text-[#0f172a] mb-1.5">
             {t("auth.emailLabel")}
@@ -66,10 +55,14 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
               type="email"
               id="forgot-email"
               autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               disabled={isSubmitting}
               placeholder="alex.rivers@example.com"
               {...register("email")}
               aria-invalid={errors.email ? "true" : "false"}
+              aria-describedby={errors.email ? "forgot-email-error" : undefined}
               className={`w-full pl-9 pr-3 py-2 rounded-lg border bg-surface-subtle dark:bg-[#231f1a] bg-[#f1f5f9] text-text dark:text-[#fbfaf8] text-[#0f172a] placeholder:text-text-dim dark:placeholder:text-[#9e9485] placeholder:text-[#94a3b8] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:border-transparent transition disabled:opacity-60 ${
                 errors.email
                   ? "border-destructive dark:border-[#fb7185] border-[#ef4444]"
@@ -78,7 +71,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
             />
           </div>
           {errors.email?.message && (
-            <p className="mt-1 text-xs text-destructive dark:text-[#fb7185] text-[#ef4444]">
+            <p id="forgot-email-error" className="mt-1 text-xs text-destructive dark:text-[#fb7185] text-[#ef4444]">
               {errors.email.message}
             </p>
           )}
@@ -108,6 +101,7 @@ export function ForgotPasswordForm({ onBackToSignIn }: ForgotPasswordFormProps) 
       {isSent && (
         <div
           id="auth-alert"
+          role="status"
           className="auth-alert mt-4 p-3 rounded-lg border border-[#34d399]/40 bg-[#10b981]/15 text-text dark:text-[#fbfaf8] text-[#0f172a] text-xs flex items-center gap-2.5"
         >
           <CheckCircle className="w-4 h-4 text-[#34d399] flex-shrink-0" />

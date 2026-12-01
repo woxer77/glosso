@@ -4,7 +4,11 @@ import { useTranslation } from "@/modules/i18n";
 import { OAuthButtons } from "./oauth-buttons";
 import { SignUpForm } from "./sign-up-form";
 
-export function SignUpState() {
+interface SignUpStateProps {
+  onVerificationPending?: (email: string) => void;
+}
+
+export function SignUpState({ onVerificationPending }: SignUpStateProps = {}) {
   const { t } = useTranslation();
 
   return (
@@ -18,7 +22,7 @@ export function SignUpState() {
         </p>
       </div>
       <OAuthButtons />
-      <SignUpForm />
+      <SignUpForm onVerificationPending={onVerificationPending} />
     </section>
   );
 }

@@ -1,22 +1,69 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Headphones } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Headphones } from "lucide-react";
 import { useTranslation } from "@/modules/i18n";
+import { ForgotState } from "./forgot-state";
+import { ResetPasswordState } from "./reset-password-state";
 import { SignInState } from "./sign-in-state";
 import { SignUpState } from "./sign-up-state";
-import { ForgotState } from "./forgot-state";
+import { VerifyPendingState } from "./verify-pending-state";
 
-type AuthMode = "sign-in" | "sign-up" | "forgot";
+export type AuthMode =
+  | "sign-in"
+  | "sign-up"
+  | "forgot"
+  | "verify-pending"
+  | "reset-password";
 
 interface AuthCardProps {
   initialMode?: AuthMode;
+  initialEmail?: string;
+  resetToken?: string;
+  verifyError?: string | null;
 }
 
-export function AuthCard({ initialMode = "sign-in" }: AuthCardProps) {
+export function AuthCard({
+  initialMode = "sign-in",
+  initialEmail = "",
+  resetToken = "",
+  verifyError = null,
+}: AuthCardProps) {
+  const router = useRouter();
   const { t } = useTranslation();
-  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [mode, setMode] = useState<AuthMode>(
+    verifyError === "invalid_or_expired" ? "verify-pending" : initialMode
+  );
+  const [pendingEmail, setPendingEmail] = useState(initialEmail);
+
+  useEffect(() => {
+    if (verifyError === "invalid_or_expired") {
+      setMode("verify-pending");
+    } else {
+      setMode(initialMode);
+    }
+  }, [initialMode, verifyError]);
+
+  useEffect(() => {
+    if (initialEmail) {
+      setPendingEmail(initialEmail);
+    }
+  }, [initialEmail]);
+
+  const handleVerificationPending = (email: string) => {
+    setPendingEmail(email);
+    setMode("verify-pending");
+  };
+
+  const handleBackToSignIn = () => {
+    if (mode === "reset-password") {
+      router.push("/auth");
+      return;
+    }
+    setMode("sign-in");
+  };
 
   return (
     <main className="w-full max-w-[460px] mx-auto my-auto z-10 transition-all duration-200">
@@ -43,9 +90,39 @@ export function AuthCard({ initialMode = "sign-in" }: AuthCardProps) {
           </div>
         </header>
 
-        {mode === "sign-in" && <SignInState onForgotPassword={() => setMode("forgot")} />}
-        {mode === "sign-up" && <SignUpState />}
-        {mode === "forgot" && <ForgotState onBackToSignIn={() => setMode("sign-in")} />}
+        {verifyError === "invalid_or_expired" && mode === "verify-pending" && (
+          <div
+            id="verify-error-banner"
+            role="alert"
+            className="mb-5 p-3 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive dark:text-[#fb7185] text-xs flex items-center gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{t("auth.verifyTokenInvalidOrExpired")}</span>
+          </div>
+        )}
+
+        {mode === "sign-in" && (
+          <SignInState
+            onForgotPassword={() => setMode("forgot")}
+            onVerificationRequired={handleVerificationPending}
+          />
+        )}
+        {mode === "sign-up" && (
+          <SignUpState onVerificationPending={handleVerificationPending} />
+        )}
+        {mode === "forgot" && <ForgotState onBackToSignIn={handleBackToSignIn} />}
+        {mode === "verify-pending" && (
+          <VerifyPendingState
+            initialEmail={pendingEmail}
+            onBackToSignIn={handleBackToSignIn}
+          />
+        )}
+        {mode === "reset-password" && (
+          <ResetPasswordState
+            token={resetToken}
+            onBackToSignIn={handleBackToSignIn}
+          />
+        )}
       </div>
     </main>
   );

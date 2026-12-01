@@ -12,7 +12,11 @@ import { PasswordStrength } from "./password-strength";
 import { signUpApi } from "../api/auth-api";
 import { signUpSchema, type SignUpInput } from "../schemas/auth";
 
-export function SignUpForm() {
+interface SignUpFormProps {
+  onVerificationPending?: (email: string) => void;
+}
+
+export function SignUpForm({ onVerificationPending }: SignUpFormProps = {}) {
   const router = useRouter();
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
@@ -36,8 +40,12 @@ export function SignUpForm() {
   const onSubmit = async (data: SignUpInput) => {
     try {
       await signUpApi(data);
-      toast.success(t("auth.accountCreatedSuccess"));
-      router.push("/dashboard");
+      toast.success(t("auth.accountCreatedVerifyEmail"));
+      if (onVerificationPending) {
+        onVerificationPending(data.email);
+      } else {
+        router.push(`/auth?state=verify-pending&email=${encodeURIComponent(data.email)}`);
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("common.networkError"));
     }

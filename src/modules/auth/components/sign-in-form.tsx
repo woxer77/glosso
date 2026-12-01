@@ -8,14 +8,18 @@ import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/modules/i18n';
-import { signInApi } from '../api/auth-api';
+import { AuthRequestError, signInApi } from '../api/auth-api';
 import { signInSchema, type SignInInput } from '../schemas/auth';
 
 interface SignInFormProps {
   onForgotPassword: () => void;
+  onVerificationRequired?: (email: string) => void;
 }
 
-export function SignInForm({ onForgotPassword }: SignInFormProps) {
+export function SignInForm({
+  onForgotPassword,
+  onVerificationRequired,
+}: SignInFormProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
@@ -39,6 +43,11 @@ export function SignInForm({ onForgotPassword }: SignInFormProps) {
       toast.success(t('auth.signedInSuccess'));
       router.push('/dashboard');
     } catch (error) {
+      if (error instanceof AuthRequestError && error.code === 'EMAIL_NOT_VERIFIED') {
+        toast.info(t('auth.emailNotVerifiedInfo'));
+        onVerificationRequired?.(data.email);
+        return;
+      }
       toast.error(error instanceof Error ? error.message : t('common.networkError'));
     }
   };
