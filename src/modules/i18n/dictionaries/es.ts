@@ -275,7 +275,7 @@ export const esDictionary: TranslationDictionary = {
   "vocabulary.batchQuizTitle": "Cuestionario del lote",
   "vocabulary.batchQuizCloseAria": "Cerrar cuestionario",
   "vocabulary.batchQuizProgress": "Pregunta {current} de {total}",
-  "vocabulary.batchQuizDirectionSourceToTarget": "Escribe la traducción",
+  "vocabulary.batchQuizDirectionSourceToTarget": "Traduce a tu idioma nativo",
   "vocabulary.batchQuizDirectionTargetToSource": "Escribe la palabra o expresión original",
   "vocabulary.batchQuizAnswerLabel": "Tu respuesta",
   "vocabulary.batchQuizAnswerPlaceholder": "Escribe tu respuesta...",

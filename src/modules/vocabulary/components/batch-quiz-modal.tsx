@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, RotateCcw, Sparkles, X, XCircle } from "lucide-react";
+import { RotateCcw, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
 import {
   QUIZ_MIN_ITEMS,
@@ -43,7 +42,25 @@ export interface BatchQuizModalProps {
 }
 
 export function normalizeQuizAnswer(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
+  return value
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/\u00A0/g, " ")
+    .replace(/[’‘ʼ`]/g, "'")
+    .replace(/[“”«»]/g, '"')
+    .replace(/[—–]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[¡¿"']+|[.!?,;:"']+$/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function stripPunctuationForComparison(value: string): string {
+  return value
+    .replace(/[.!?,;:"'()[\]{}\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function getTranslationVariants(item: VocabularyItem): string[] {
@@ -96,9 +113,22 @@ export function isQuizAnswerCorrect(
 ): boolean {
   const normalizedUser = normalizeQuizAnswer(userAnswer);
   if (!normalizedUser) return false;
-  return acceptedAnswers.some(
-    (candidate) => normalizeQuizAnswer(candidate) === normalizedUser
-  );
+  if (
+    acceptedAnswers.some(
+      (candidate) => normalizeQuizAnswer(candidate) === normalizedUser
+    )
+  ) {
+    return true;
+  }
+
+  const strippedUser = stripPunctuationForComparison(normalizedUser);
+  if (!strippedUser) return false;
+  return acceptedAnswers.some((candidate) => {
+    const strippedCandidate = stripPunctuationForComparison(
+      normalizeQuizAnswer(candidate)
+    );
+    return Boolean(strippedCandidate) && strippedCandidate === strippedUser;
+  });
 }
 
 export function checkQuizAnswer(
@@ -174,12 +204,10 @@ interface QuizQuestionStepProps {
   currentIndex: number;
   totalCount: number;
   answerInput: string;
-  submittedRecord: QuizAnswerRecord | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onAnswerChange: (value: string) => void;
   onSubmitAnswer: () => void;
   onSkip: () => void;
-  onNext: () => void;
 }
 
 function QuizQuestionStep({
@@ -187,12 +215,10 @@ function QuizQuestionStep({
   currentIndex,
   totalCount,
   answerInput,
-  submittedRecord,
   inputRef,
   onAnswerChange,
   onSubmitAnswer,
   onSkip,
-  onNext,
 }: QuizQuestionStepProps) {
   const { t } = useTranslation();
   const isLastQuestion = currentIndex + 1 >= totalCount;
@@ -200,10 +226,6 @@ function QuizQuestionStep({
 
   const handleFormSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (submittedRecord) {
-      onNext();
-      return;
-    }
     if (answerInput.trim()) {
       onSubmitAnswer();
     }
@@ -264,63 +286,28 @@ function QuizQuestionStep({
           type="text"
           autoFocus
           autoComplete="off"
-          readOnly={Boolean(submittedRecord)}
           value={answerInput}
           onChange={(e) => onAnswerChange(e.target.value)}
           placeholder={t("vocabulary.batchQuizAnswerPlaceholder")}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand read-only:opacity-80"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand"
         />
       </div>
 
-      <div aria-live="polite" className="min-h-6">
-        {submittedRecord && (
-          <div
-            className={cn(
-              "flex items-start gap-2 rounded-xl border px-3 py-2 text-xs font-medium",
-              submittedRecord.isCorrect
-                ? "border-status-strong/40 bg-status-strong/10 text-status-strong"
-                : "border-status-weak/40 bg-status-weak/10 text-status-weak"
-            )}
-          >
-            {submittedRecord.isCorrect ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            ) : (
-              <XCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            )}
-            <span className="break-words">
-              {submittedRecord.isCorrect
-                ? t("vocabulary.batchQuizCorrectFeedback")
-                : t("vocabulary.batchQuizWrongFeedback", {
-                    answer: question.displayAnswer,
-                  })}
-            </span>
-          </div>
-        )}
-      </div>
-
       <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
-        {!submittedRecord ? (
-          <>
-            <Button type="button" variant="outline" onClick={onSkip}>
-              {t("vocabulary.batchQuizSkipBtn")}
-            </Button>
-            <Button
-              type="submit"
-              id="batch-quiz-check-btn"
-              disabled={!answerInput.trim()}
-            >
-              {t("vocabulary.batchQuizCheckBtn")}
-            </Button>
-          </>
-        ) : (
-          <Button type="submit" id="batch-quiz-next-btn" autoFocus>
-            {t(
-              isLastQuestion
-                ? "vocabulary.batchQuizFinishBtn"
-                : "vocabulary.batchQuizNextBtn"
-            )}
-          </Button>
-        )}
+        <Button type="button" variant="outline" onClick={onSkip}>
+          {t("vocabulary.batchQuizSkipBtn")}
+        </Button>
+        <Button
+          type="submit"
+          id="batch-quiz-next-btn"
+          disabled={!answerInput.trim()}
+        >
+          {t(
+            isLastQuestion
+              ? "vocabulary.batchQuizFinishBtn"
+              : "vocabulary.batchQuizNextBtn"
+          )}
+        </Button>
       </div>
     </form>
   );
@@ -426,8 +413,6 @@ export function BatchQuizModal({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answerInput, setAnswerInput] = useState("");
   const [records, setRecords] = useState<QuizAnswerRecord[]>([]);
-  const [submittedRecord, setSubmittedRecord] =
-    useState<QuizAnswerRecord | null>(null);
 
   const canRunQuiz = isOpen && Boolean(batch) && items.length >= QUIZ_MIN_ITEMS;
   const sessionKey = canRunQuiz && batch ? batch.id : null;
@@ -437,7 +422,6 @@ export function BatchQuizModal({
     setCurrentIndex(0);
     setAnswerInput("");
     setRecords([]);
-    setSubmittedRecord(null);
   };
 
   useEffect(() => {
@@ -497,12 +481,12 @@ export function BatchQuizModal({
   }, [canRunQuiz, mounted]);
 
   useEffect(() => {
-    if (!canRunQuiz || !mounted || submittedRecord) return;
+    if (!canRunQuiz || !mounted) return;
     const frameId = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
     return () => cancelAnimationFrame(frameId);
-  }, [canRunQuiz, mounted, currentIndex, submittedRecord]);
+  }, [canRunQuiz, mounted, currentIndex]);
 
   if (!canRunQuiz || !batch) {
     return null;
@@ -526,23 +510,18 @@ export function BatchQuizModal({
 
   const activeQuestions =
     questions.length > 0 ? questions : buildQuizQuestions(items);
-  const isFinished = records.length >= activeQuestions.length && !submittedRecord;
+  const isFinished = records.length >= activeQuestions.length;
   const currentQuestion = activeQuestions[currentIndex];
 
   const recordAnswer = (rawAnswer: string) => {
-    if (!currentQuestion || submittedRecord) return;
+    if (!currentQuestion) return;
     const isCorrect = checkQuizAnswer(currentQuestion, rawAnswer);
     const entry: QuizAnswerRecord = {
       question: currentQuestion,
       userAnswer: rawAnswer.trim(),
       isCorrect,
     };
-    setSubmittedRecord(entry);
     setRecords((prev) => [...prev, entry]);
-  };
-
-  const handleNext = () => {
-    setSubmittedRecord(null);
     setAnswerInput("");
     setCurrentIndex((prev) => prev + 1);
   };
@@ -595,12 +574,10 @@ export function BatchQuizModal({
             currentIndex={currentIndex}
             totalCount={activeQuestions.length}
             answerInput={answerInput}
-            submittedRecord={submittedRecord}
             inputRef={inputRef}
             onAnswerChange={setAnswerInput}
             onSubmitAnswer={() => recordAnswer(answerInput)}
             onSkip={() => recordAnswer("")}
-            onNext={handleNext}
           />
         )}
       </div>

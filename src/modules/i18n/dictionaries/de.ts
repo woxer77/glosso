@@ -275,7 +275,7 @@ export const deDictionary: TranslationDictionary = {
   "vocabulary.batchQuizTitle": "Paket-Quiz",
   "vocabulary.batchQuizCloseAria": "Quiz schließen",
   "vocabulary.batchQuizProgress": "Frage {current} von {total}",
-  "vocabulary.batchQuizDirectionSourceToTarget": "Übersetzung eingeben",
+  "vocabulary.batchQuizDirectionSourceToTarget": "In deine Muttersprache übersetzen",
   "vocabulary.batchQuizDirectionTargetToSource": "Ursprüngliches Wort oder Ausdruck eingeben",
   "vocabulary.batchQuizAnswerLabel": "Deine Antwort",
   "vocabulary.batchQuizAnswerPlaceholder": "Antwort eingeben...",

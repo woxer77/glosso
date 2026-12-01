@@ -270,7 +270,7 @@ export const ukDictionary: TranslationDictionary = {
   "vocabulary.batchQuizTitle": "Вікторина за пачкою",
   "vocabulary.batchQuizCloseAria": "Закрити вікторину",
   "vocabulary.batchQuizProgress": "Питання {current} з {total}",
-  "vocabulary.batchQuizDirectionSourceToTarget": "Введіть переклад",
+  "vocabulary.batchQuizDirectionSourceToTarget": "Перекладіть рідною мовою",
   "vocabulary.batchQuizDirectionTargetToSource": "Введіть вихідне слово або вираз",
   "vocabulary.batchQuizAnswerLabel": "Ваша відповідь",
   "vocabulary.batchQuizAnswerPlaceholder": "Введіть відповідь...",

@@ -275,7 +275,7 @@ export const frDictionary: TranslationDictionary = {
   "vocabulary.batchQuizTitle": "Quiz du lot",
   "vocabulary.batchQuizCloseAria": "Fermer le quiz",
   "vocabulary.batchQuizProgress": "Question {current} sur {total}",
-  "vocabulary.batchQuizDirectionSourceToTarget": "Saisissez la traduction",
+  "vocabulary.batchQuizDirectionSourceToTarget": "Traduisez dans votre langue maternelle",
   "vocabulary.batchQuizDirectionTargetToSource": "Saisissez le mot ou l'expression d'origine",
   "vocabulary.batchQuizAnswerLabel": "Votre réponse",
   "vocabulary.batchQuizAnswerPlaceholder": "Saisissez votre réponse...",

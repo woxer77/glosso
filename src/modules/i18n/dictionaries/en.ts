@@ -273,7 +273,7 @@ export const enDictionary = {
   'vocabulary.batchQuizTitle': 'Batch Quiz',
   'vocabulary.batchQuizCloseAria': 'Close quiz',
   'vocabulary.batchQuizProgress': 'Question {current} of {total}',
-  'vocabulary.batchQuizDirectionSourceToTarget': 'Translate into your target language',
+  'vocabulary.batchQuizDirectionSourceToTarget': 'Translate into your native language',
   'vocabulary.batchQuizDirectionTargetToSource': 'Type the original word or expression',
   'vocabulary.batchQuizAnswerLabel': 'Your answer',
   'vocabulary.batchQuizAnswerPlaceholder': 'Type your answer...',

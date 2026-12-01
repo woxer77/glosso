@@ -270,7 +270,7 @@ export const ruDictionary: TranslationDictionary = {
   "vocabulary.batchQuizTitle": "Викторина по пачке",
   "vocabulary.batchQuizCloseAria": "Закрыть викторину",
   "vocabulary.batchQuizProgress": "Вопрос {current} из {total}",
-  "vocabulary.batchQuizDirectionSourceToTarget": "Введите перевод",
+  "vocabulary.batchQuizDirectionSourceToTarget": "Переведите на родной язык",
   "vocabulary.batchQuizDirectionTargetToSource": "Введите исходное слово или выражение",
   "vocabulary.batchQuizAnswerLabel": "Ваш ответ",
   "vocabulary.batchQuizAnswerPlaceholder": "Введите ответ...",
