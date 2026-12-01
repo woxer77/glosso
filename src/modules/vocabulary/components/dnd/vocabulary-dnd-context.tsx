@@ -166,7 +166,7 @@ export function VocabularyDndContext({
       collisionDetection={pointerWithin}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      autoScroll={{ threshold: { x: 0.1, y: 0.15 }, acceleration: 10 }}
+      autoScroll={false}
     >
       {children}
 

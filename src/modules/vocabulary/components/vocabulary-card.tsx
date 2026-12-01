@@ -227,7 +227,7 @@ export function VocabularyCard({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/80 bg-surface shadow-xs hover:shadow-sm hover:border-brand/40 transition-all overflow-hidden",
+        "rounded-xl border border-border/80 bg-surface shadow-xs hover:shadow-sm hover:border-brand/40 transition-all overflow-hidden touch-pan-y",
         isWord ? "word-card" : "expression-card"
       )}
       data-difficulty={item.mastery}
@@ -238,15 +238,12 @@ export function VocabularyCard({
       data-swapped={isSwapped ? "true" : undefined}
     >
       <div
-        ref={dragHandleProps?.ref}
-        {...(dragHandleProps?.attributes ?? { role: "button", tabIndex: 0 })}
-        {...(dragHandleProps?.listeners ?? {})}
-        style={{ touchAction: "none" }}
-        className="accordion-trigger p-3 flex items-start justify-between gap-2.5 cursor-grab active:cursor-grabbing select-none"
+        role="button"
+        tabIndex={0}
+        className="accordion-trigger p-3 flex items-start justify-between gap-2.5 cursor-pointer select-none touch-pan-y"
         onClick={onToggleExpand}
         onKeyDown={(e) => {
-          dragHandleProps?.listeners?.onKeyDown?.(e);
-          if (!e.defaultPrevented && (e.key === "Enter" || e.key === " ")) {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             onToggleExpand?.();
           }
@@ -255,8 +252,13 @@ export function VocabularyCard({
       >
         <div className="flex items-start gap-2 flex-1 min-w-0">
           <div
-            className="card-drag-grip w-5 h-6 -ml-0.5 mt-0.5 rounded flex items-center justify-center text-text-dim shrink-0"
+            ref={dragHandleProps?.ref}
+            {...(dragHandleProps?.attributes ?? {})}
+            {...(dragHandleProps?.listeners ?? {})}
+            onClick={(e) => e.stopPropagation()}
+            className="card-drag-grip w-7 h-7 -ml-1 -mt-0.5 rounded-md flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover cursor-grab active:cursor-grabbing touch-none shrink-0"
             title={t("vocabulary.dragMasteryHint")}
+            aria-label={t("vocabulary.dragMasteryHint")}
           >
             <GripVertical className="w-3.5 h-3.5" />
           </div>

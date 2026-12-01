@@ -39,7 +39,7 @@ export function DraggableCard({
     <div
       ref={setNodeRef}
       className={cn(
-        "relative transition-opacity duration-150",
+        "relative touch-pan-y transition-opacity duration-150",
         isDragging && "opacity-35 pointer-events-none z-50",
         className
       )}

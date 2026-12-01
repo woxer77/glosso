@@ -257,14 +257,14 @@ export function QuickTranslateModal({
           {/* Unified Panes Container */}
           <div className="rounded-xl border border-border/30 bg-surface/25">
             {/* Top bar: Header with Selectors & Swap */}
-            <div className="px-4 py-2.5 flex items-center justify-between border-b border-border/25">
-              <div className="flex items-center">
+            <div className="px-3 sm:px-4 py-2.5 flex items-center gap-1.5 sm:gap-2 min-w-0 border-b border-border/25">
+              <div className="flex-1 min-w-0 flex items-center">
                 <select
                   id="translate-source-lang"
                   aria-label={t("translate.sourceLangAria")}
                   value={sourceLang}
                   onChange={(e) => setSourceLang(e.target.value)}
-                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate"
+                  className="w-full min-w-0 bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer truncate"
                 >
                   {languageOptions.map((option) => (
                     <option key={option.code} value={option.code} className="bg-surface text-text">
@@ -280,7 +280,7 @@ export function QuickTranslateModal({
                 variant="ghost"
                 size="icon"
                 onClick={handleSwap}
-                className="w-7 h-7 rounded-lg text-text-dim hover:text-text hover:bg-surface/70"
+                className="w-7 h-7 shrink-0 rounded-lg text-text-dim hover:text-text hover:bg-surface/70"
                 title={t("translate.swapLanguages")}
                 aria-label={t("translate.swapLanguages")}
               >
@@ -293,13 +293,13 @@ export function QuickTranslateModal({
                 />
               </Button>
 
-              <div className="flex items-center">
+              <div className="flex-1 min-w-0 flex items-center">
                 <select
                   id="translate-target-lang"
                   aria-label={t("translate.targetLangAria")}
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate"
+                  className="w-full min-w-0 bg-transparent text-text text-sm font-medium focus:outline-none cursor-pointer truncate"
                 >
                   {languageOptions.map((option) => (
                     <option key={option.code} value={option.code} className="bg-surface text-text">

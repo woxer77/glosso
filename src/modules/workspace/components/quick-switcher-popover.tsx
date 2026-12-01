@@ -141,13 +141,13 @@ export function QuickSwitcherPopover({
               }
             >
               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 pr-2">
-                {isCurrent ? (
-                  <div className="w-4 h-4 flex items-center justify-center shrink-0 text-text-dim">
-                    <Play className="w-3 h-3 fill-current text-text-dim" />
-                  </div>
-                ) : isCompleted ? (
+                {isCompleted ? (
                   <div className="w-4 h-4 flex items-center justify-center shrink-0 text-status-strong">
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  </div>
+                ) : isCurrent ? (
+                  <div className="w-4 h-4 flex items-center justify-center shrink-0 text-text-dim">
+                    <Play className="w-3 h-3 fill-current text-text-dim" />
                   </div>
                 ) : (
                   <span className="w-4 text-center font-mono text-[11px] text-text-dim/70 shrink-0">
