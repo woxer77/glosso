@@ -30,12 +30,20 @@ export function resolveLanguagePromptName(code: string | undefined, fallback: st
   return trimmed;
 }
 
+function buildContextSection(contextSentence?: string): string {
+  const cleanContext = contextSentence?.trim();
+  if (!cleanContext) return "";
+
+  return `\nContext sentence: "${cleanContext}"\nDetermine the exact meaning, "translation", "translations", and "cefr" strictly in this context.`;
+}
+
 export function buildWordPrompt(word: string, langOptions?: EnrichmentLanguageOptions): string {
   const cleanWord = word.trim();
   const sourceName = resolveLanguagePromptName(langOptions?.sourceLang, "English");
   const targetName = resolveLanguagePromptName(langOptions?.targetLang, "Russian");
+  const contextSection = buildContextSection(langOptions?.contextSentence);
 
-  return `Analyze the ${sourceName} word "${cleanWord}".
+  return `Analyze the ${sourceName} word "${cleanWord}".${contextSection}
 Respond with a strict JSON object matching this schema:
 {
   "word": "${cleanWord}",
@@ -74,8 +82,9 @@ export function buildExpressionPrompt(
   const cleanExpr = expression.trim();
   const sourceName = resolveLanguagePromptName(langOptions?.sourceLang, "English");
   const targetName = resolveLanguagePromptName(langOptions?.targetLang, "Russian");
+  const contextSection = buildContextSection(langOptions?.contextSentence);
 
-  return `Analyze the ${sourceName} idiom, phrase, or expression "${cleanExpr}".
+  return `Analyze the ${sourceName} idiom, phrase, or expression "${cleanExpr}".${contextSection}
 Respond with a strict JSON object matching this schema:
 {
   "word": "${cleanExpr}",

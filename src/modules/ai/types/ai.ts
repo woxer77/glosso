@@ -41,6 +41,7 @@ export interface ModelCandidate {
 export interface EnrichmentLanguageOptions {
   sourceLang?: string;
   targetLang?: string;
+  contextSentence?: string;
 }
 
 export interface AIServiceOptions extends EnrichmentLanguageOptions {

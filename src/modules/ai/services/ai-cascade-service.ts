@@ -202,9 +202,11 @@ function resolveLangOptions(
   optionsOrKey?: string | AIServiceOptions
 ): EnrichmentLanguageOptions | undefined {
   if (optionsOrKey && typeof optionsOrKey === "object") {
+    const trimmedContext = optionsOrKey.contextSentence?.trim();
     return {
       sourceLang: optionsOrKey.sourceLang,
       targetLang: optionsOrKey.targetLang,
+      ...(trimmedContext ? { contextSentence: trimmedContext } : {}),
     };
   }
   return undefined;

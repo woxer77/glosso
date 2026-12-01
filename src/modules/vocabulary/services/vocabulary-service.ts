@@ -222,7 +222,9 @@ export async function addVocabularyItem(
 
   // Enrich via AI cascade; failures fallback to defaults so card creation is never blocked
   try {
-    const aiOptions: AIServiceOptions = {};
+    const aiOptions: AIServiceOptions = {
+      ...(trimmedContext ? { contextSentence: trimmedContext } : {}),
+    };
     if (typeof input.customApiKey === "string" && input.customApiKey.trim()) {
       const trimmedKey = input.customApiKey.trim();
       if (trimmedKey.startsWith("gsk_")) {
