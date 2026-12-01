@@ -18,8 +18,24 @@ export class UnauthorizedError extends AppError {
 }
 
 export class ForbiddenError extends AppError {
-  constructor(message = "Access forbidden") {
-    super(message, 403, "FORBIDDEN");
+  constructor(message = "Access forbidden", code = "FORBIDDEN", details?: unknown) {
+    super(message, 403, code, details);
+  }
+}
+
+export class EmailNotVerifiedError extends ForbiddenError {
+  constructor(message = "Please verify your email address before signing in", details?: unknown) {
+    super(message, "EMAIL_NOT_VERIFIED", details);
+  }
+}
+
+export class InvalidOrExpiredTokenError extends AppError {
+  constructor(
+    message = "Verification or reset token is invalid or has expired",
+    statusCode: 400 | 410 = 400,
+    code: "INVALID_TOKEN" | "TOKEN_EXPIRED" = "INVALID_TOKEN"
+  ) {
+    super(message, statusCode, code);
   }
 }
 

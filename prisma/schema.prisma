@@ -24,20 +24,62 @@ enum ThemePreference {
   system
 }
 
+enum EmailTokenType {
+  verify_email
+  reset_password
+}
+
+enum OAuthProvider {
+  google
+  github
+}
+
 model User {
-  id           String          @id @default(cuid())
-  email        String          @unique
-  passwordHash String
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String?
+  emailVerified Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   courses        UserCourse[]
   sentences      Sentence[]
   vocabulary     VocabularyItem[]
+  batches        VocabularyBatch[]
   lessonProgress UserLessonProgress[]
   settings       UserSettings?
+  emailTokens    EmailToken[]
+  oauthAccounts  OAuthAccount[]
 
   @@index([email])
+}
+
+model EmailToken {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      EmailTokenType
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+model OAuthAccount {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          OAuthProvider
+  providerAccountId String
+  email             String
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model UserSettings {
@@ -130,6 +172,21 @@ model Sentence {
   @@index([userId])
 }
 
+model VocabularyBatch {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      VocabularyType
+  mastery   MasteryLevel   @default(weak)
+  title     String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  items     VocabularyItem[]
+
+  @@index([userId, type, mastery])
+}
+
 model VocabularyItem {
   id                 String           @id @default(cuid())
   userId             String
@@ -141,6 +198,10 @@ model VocabularyItem {
   ipa                String?
   cefr               String?          @default("B1")
   mastery            MasteryLevel     @default(weak)
+  audioUrl           String?
+  audioKey           String?
+  batchId            String?
+  batch              VocabularyBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
@@ -148,6 +209,7 @@ model VocabularyItem {
 
   @@unique([userId, text, type])
   @@index([userId, type, mastery])
+  @@index([batchId])
 }
 
 model ContextExample {

@@ -1,4 +1,12 @@
-export { signUp, signIn, getCurrentUser } from "./services/auth-service";
+export {
+  signUp,
+  signIn,
+  getCurrentUser,
+  verifyEmailToken,
+  resendVerificationEmail,
+  requestPasswordReset,
+  resetPasswordWithToken,
+} from "./services/auth-service";
 export { verifySessionToken, createSessionToken } from "./lib/jwt";
 export {
   getSessionUserEmail,

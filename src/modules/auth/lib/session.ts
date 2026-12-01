@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
-import { UnauthorizedError } from "@/lib/errors";
+import { prisma } from "@/lib/prisma";
+import { EmailNotVerifiedError, UnauthorizedError } from "@/lib/errors";
 import { SESSION_COOKIE_NAME } from "../constants/constants";
 import type { UserSession } from "../types/auth";
 import { verifySessionToken } from "./jwt";
@@ -51,5 +52,21 @@ export async function requireSessionFromRequest(request: NextRequest): Promise<U
   if (!token) {
     throw new UnauthorizedError("Authentication required");
   }
-  return verifySessionToken(token);
+
+  const session = await verifySessionToken(token);
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { emailVerified: true },
+  });
+
+  if (!user) {
+    throw new UnauthorizedError("User not found");
+  }
+
+  if (!user.emailVerified) {
+    throw new EmailNotVerifiedError();
+  }
+
+  return session;
 }

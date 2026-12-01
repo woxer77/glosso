@@ -5,23 +5,28 @@ import { SESSION_COOKIE_NAME } from "@/modules/auth/constants/constants";
 const PROTECTED_PREFIXES = ["/dashboard", "/workspace"] as const;
 const AUTH_PREFIX = "/auth";
 
+type MiddlewareAuthState = "authenticated" | "unverified" | "unauthenticated";
+
 function isMatchingRoute(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-async function verifyToken(token: string): Promise<boolean> {
+async function resolveAuthState(token: string): Promise<MiddlewareAuthState> {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    return false;
+    return "unauthenticated";
   }
 
   try {
     const key = new TextEncoder().encode(secret);
     const { payload } = await jwtVerify(token, key);
-    return typeof payload.userId === "string" && typeof payload.email === "string";
+    if (typeof payload.userId !== "string" || typeof payload.email !== "string") {
+      return "unauthenticated";
+    }
+    return payload.emailVerified === true ? "authenticated" : "unverified";
   } catch {
     // Invalidation handles expired signatures or malformed tokens
-    return false;
+    return "unauthenticated";
   }
 }
 
@@ -39,25 +44,31 @@ export async function middleware(request: NextRequest) {
   }
 
   const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const isAuthenticated = sessionToken ? await verifyToken(sessionToken) : false;
+  const authState: MiddlewareAuthState = sessionToken
+    ? await resolveAuthState(sessionToken)
+    : "unauthenticated";
 
   if (isRootRoute) {
-    if (isAuthenticated) {
+    if (authState === "authenticated") {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
-    const response = NextResponse.redirect(new URL("/auth", request.url));
-    if (sessionToken) {
+    const target =
+      authState === "unverified" ? "/auth?state=verify-pending" : "/auth";
+    const response = NextResponse.redirect(new URL(target, request.url));
+    if (sessionToken && authState === "unauthenticated") {
       // Stale or invalid cookies are evicted to prevent redirect looping
       response.cookies.delete(SESSION_COOKIE_NAME);
     }
     return response;
   }
 
-  if (isProtectedRoute && !isAuthenticated) {
-    const redirectUrl = new URL("/auth", request.url);
+  if (isProtectedRoute && authState !== "authenticated") {
+    const target =
+      authState === "unverified" ? "/auth?state=verify-pending" : "/auth";
+    const redirectUrl = new URL(target, request.url);
     const response = NextResponse.redirect(redirectUrl);
 
-    if (sessionToken) {
+    if (sessionToken && authState === "unauthenticated") {
       // Stale or invalid cookies are evicted to prevent redirect looping
       response.cookies.delete(SESSION_COOKIE_NAME);
     }
@@ -65,7 +76,7 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  if (isAuthRoute && isAuthenticated) {
+  if (isAuthRoute && authState === "authenticated") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
