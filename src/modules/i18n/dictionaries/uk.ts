@@ -80,6 +80,11 @@ export const ukDictionary: TranslationDictionary = {
   "auth.passwordResetSuccess": "Пароль успішно оновлено! Тепер ви можете увійти.",
   "auth.resetPasswordFailed": "Не вдалося оновити пароль. Можливо, посилання недійсне або застаріло.",
   "auth.invalidResetLink": "Посилання для скидання пароля відсутнє або недійсне.",
+  "auth.oauthProviderNotConfigured": "Цей OAuth-провайдер не налаштований на сервері.",
+  "auth.oauthInvalidState": "Помилка перевірки безпеки OAuth. Спробуйте увійти знову.",
+  "auth.oauthAccessDenied": "Авторизацію через OAuth скасовано.",
+  "auth.oauthEmailNotVerified": "Ваш OAuth-акаунт не має підтвердженої електронної пошти.",
+  "auth.oauthFailed": "Не вдалося увійти через OAuth. Спробуйте ще раз.",
 
   "dashboard.yourCourses": "Ваші навчальні курси",
   "dashboard.addCourseTitle": "Додати новий відеокурс",

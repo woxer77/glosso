@@ -80,6 +80,11 @@ export const ruDictionary: TranslationDictionary = {
   "auth.passwordResetSuccess": "Пароль успешно обновлён! Теперь вы можете войти.",
   "auth.resetPasswordFailed": "Не удалось обновить пароль. Возможно, ссылка недействительна или истекла.",
   "auth.invalidResetLink": "Ссылка для сброса пароля отсутствует или недействительна.",
+  "auth.oauthProviderNotConfigured": "Этот OAuth-провайдер не настроен на сервере.",
+  "auth.oauthInvalidState": "Ошибка проверки безопасности OAuth. Попробуйте войти снова.",
+  "auth.oauthAccessDenied": "Авторизация через OAuth была отменена.",
+  "auth.oauthEmailNotVerified": "У вашего OAuth-аккаунта нет подтверждённого email.",
+  "auth.oauthFailed": "Не удалось войти через OAuth. Попробуйте ещё раз.",
 
   "dashboard.yourCourses": "Ваши учебные курсы",
   "dashboard.addCourseTitle": "Добавить новый видеокурс",

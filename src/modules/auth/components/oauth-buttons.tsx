@@ -1,10 +1,11 @@
 "use client";
 
-import { toast } from "sonner";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/modules/i18n";
-import { GoogleIcon } from "@/ui/icons/google-icon";
 import { GitHubIcon } from "@/ui/icons/github-icon";
+import { GoogleIcon } from "@/ui/icons/google-icon";
+import type { OAuthProviderName } from "../types/auth";
 
 interface OAuthButtonsProps {
   disabled?: boolean;
@@ -12,19 +13,25 @@ interface OAuthButtonsProps {
 
 export function OAuthButtons({ disabled = false }: OAuthButtonsProps) {
   const { t } = useTranslation();
-  // External OAuth providers will be connected in future iterations
-  const handleOAuth = (provider: "Google" | "GitHub") => {
-    toast.info(t("auth.oauthComingSoon", { provider }));
+  const [loadingProvider, setLoadingProvider] = useState<OAuthProviderName | null>(null);
+
+  const handleOAuth = (provider: OAuthProviderName) => {
+    setLoadingProvider(provider);
+    window.location.assign(`/api/auth/oauth/${provider}`);
   };
+
+  const isDisabled = disabled || loadingProvider !== null;
 
   return (
     <>
       <div className="grid grid-cols-2 gap-3 mb-5">
         <Button
+          id="oauth-google-btn"
           type="button"
           variant="secondary"
-          disabled={disabled}
-          onClick={() => handleOAuth("Google")}
+          disabled={isDisabled}
+          isLoading={loadingProvider === "google"}
+          onClick={() => handleOAuth("google")}
           leftIcon={<GoogleIcon />}
           className="w-full"
         >
@@ -32,10 +39,12 @@ export function OAuthButtons({ disabled = false }: OAuthButtonsProps) {
         </Button>
 
         <Button
+          id="oauth-github-btn"
           type="button"
           variant="secondary"
-          disabled={disabled}
-          onClick={() => handleOAuth("GitHub")}
+          disabled={isDisabled}
+          isLoading={loadingProvider === "github"}
+          onClick={() => handleOAuth("github")}
           leftIcon={<GitHubIcon />}
           className="w-full"
         >

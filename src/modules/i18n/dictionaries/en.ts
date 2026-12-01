@@ -78,6 +78,11 @@ export const enDictionary = {
   'auth.passwordResetSuccess': 'Password updated successfully! You can now sign in.',
   'auth.resetPasswordFailed': 'Failed to reset password. The link may be invalid or expired.',
   'auth.invalidResetLink': 'Password reset link is missing or invalid.',
+  'auth.oauthProviderNotConfigured': 'This OAuth provider is not configured on the server.',
+  'auth.oauthInvalidState': 'OAuth security check failed. Please try signing in again.',
+  'auth.oauthAccessDenied': 'OAuth authorization was cancelled.',
+  'auth.oauthEmailNotVerified': 'Your OAuth provider account does not have a verified email address.',
+  'auth.oauthFailed': 'OAuth sign-in failed. Please try again.',
 
   'dashboard.yourCourses': 'Your Learning Courses',
   'dashboard.addCourseTitle': 'Add New Video Course',

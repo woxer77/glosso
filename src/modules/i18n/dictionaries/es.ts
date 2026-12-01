@@ -80,6 +80,11 @@ export const esDictionary: TranslationDictionary = {
   "auth.passwordResetSuccess": "¡Contraseña actualizada con éxito! Ya puedes iniciar sesión.",
   "auth.resetPasswordFailed": "No se pudo restablecer la contraseña. El enlace puede ser inválido o haber expirado.",
   "auth.invalidResetLink": "El enlace para restablecer la contraseña falta o no es válido.",
+  "auth.oauthProviderNotConfigured": "Este proveedor OAuth no está configurado en el servidor.",
+  "auth.oauthInvalidState": "Error de verificación de seguridad OAuth. Intenta iniciar sesión de nuevo.",
+  "auth.oauthAccessDenied": "La autorización OAuth fue cancelada.",
+  "auth.oauthEmailNotVerified": "Tu cuenta OAuth no tiene un correo electrónico verificado.",
+  "auth.oauthFailed": "Error al iniciar sesión con OAuth. Inténtalo de nuevo.",
 
   "dashboard.yourCourses": "Tus cursos de aprendizaje",
   "dashboard.addCourseTitle": "Añadir nuevo curso en video",

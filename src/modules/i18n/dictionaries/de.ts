@@ -80,6 +80,11 @@ export const deDictionary: TranslationDictionary = {
   "auth.passwordResetSuccess": "Passwort erfolgreich aktualisiert! Du kannst dich jetzt anmelden.",
   "auth.resetPasswordFailed": "Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise ungültig oder abgelaufen.",
   "auth.invalidResetLink": "Der Link zum Zurücksetzen des Passworts fehlt oder ist ungültig.",
+  "auth.oauthProviderNotConfigured": "Dieser OAuth-Anbieter ist auf dem Server nicht konfiguriert.",
+  "auth.oauthInvalidState": "OAuth-Sicherheitsprüfung fehlgeschlagen. Bitte melde dich erneut an.",
+  "auth.oauthAccessDenied": "Die OAuth-Autorisierung wurde abgebrochen.",
+  "auth.oauthEmailNotVerified": "Dein OAuth-Konto hat keine bestätigte E-Mail-Adresse.",
+  "auth.oauthFailed": "OAuth-Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
 
   "dashboard.yourCourses": "Deine Lernkurse",
   "dashboard.addCourseTitle": "Neuen Videokurs hinzufügen",

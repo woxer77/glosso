@@ -23,6 +23,22 @@ interface AuthCardProps {
   initialEmail?: string;
   resetToken?: string;
   verifyError?: string | null;
+  oauthError?: string | null;
+}
+
+function resolveOAuthErrorKey(code: string | null | undefined) {
+  switch (code) {
+    case "provider_not_configured":
+      return "auth.oauthProviderNotConfigured" as const;
+    case "invalid_state":
+      return "auth.oauthInvalidState" as const;
+    case "access_denied":
+      return "auth.oauthAccessDenied" as const;
+    case "email_not_verified":
+      return "auth.oauthEmailNotVerified" as const;
+    default:
+      return "auth.oauthFailed" as const;
+  }
 }
 
 export function AuthCard({
@@ -30,6 +46,7 @@ export function AuthCard({
   initialEmail = "",
   resetToken = "",
   verifyError = null,
+  oauthError = null,
 }: AuthCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -98,6 +115,17 @@ export function AuthCard({
           >
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{t("auth.verifyTokenInvalidOrExpired")}</span>
+          </div>
+        )}
+
+        {oauthError && (
+          <div
+            id="oauth-error-banner"
+            role="alert"
+            className="mb-5 p-3 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive dark:text-[#fb7185] text-xs flex items-center gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{t(resolveOAuthErrorKey(oauthError))}</span>
           </div>
         )}
 

@@ -80,6 +80,11 @@ export const frDictionary: TranslationDictionary = {
   "auth.passwordResetSuccess": "Mot de passe mis à jour avec succès ! Vous pouvez maintenant vous connecter.",
   "auth.resetPasswordFailed": "Impossible de réinitialiser le mot de passe. Le lien est peut-être invalide ou expiré.",
   "auth.invalidResetLink": "Le lien de réinitialisation du mot de passe est manquant ou invalide.",
+  "auth.oauthProviderNotConfigured": "Ce fournisseur OAuth n'est pas configuré sur le serveur.",
+  "auth.oauthInvalidState": "Échec de la vérification de sécurité OAuth. Veuillez réessayer.",
+  "auth.oauthAccessDenied": "L'autorisation OAuth a été annulée.",
+  "auth.oauthEmailNotVerified": "Votre compte OAuth ne possède pas d'adresse e-mail vérifiée.",
+  "auth.oauthFailed": "Échec de la connexion OAuth. Veuillez réessayer.",
 
   "dashboard.yourCourses": "Vos cours d'apprentissage",
   "dashboard.addCourseTitle": "Ajouter un nouveau cours vidéo",

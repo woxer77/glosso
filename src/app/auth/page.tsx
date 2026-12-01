@@ -18,6 +18,7 @@ function AuthPageContent() {
   const initialEmail = searchParams.get("email") ?? "";
   const resetToken = searchParams.get("token") ?? "";
   const verifyError = searchParams.get("verifyError");
+  const oauthError = searchParams.get("oauthError");
 
   return (
     <AuthCard
@@ -25,6 +26,7 @@ function AuthPageContent() {
       initialEmail={initialEmail}
       resetToken={resetToken}
       verifyError={verifyError}
+      oauthError={oauthError}
     />
   );
 }
