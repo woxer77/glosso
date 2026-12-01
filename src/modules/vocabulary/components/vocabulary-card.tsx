@@ -1,16 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { QueryClientContext, type QueryClient } from "@tanstack/react-query";
+import { Check, ChevronDown, Copy, GripVertical, Loader2, Trash2, Volume2 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/modules/i18n";
-import { useClientPreferences } from "@/modules/settings";
+import {
+  CLIENT_PREFERENCES_EVENT,
+  DEFAULT_TARGET_LANG,
+  useClientPreferences,
+} from "@/modules/settings";
+import { playVocabularyAudio, readStoredTargetLang } from "../lib/audio-player";
 import { getCefrBadgeClass } from "../lib/cefr";
 import type { TranslationRatingItem, VocabularyItem } from "../types/vocabulary";
 import type { DragHandleAttributes } from "./dnd/draggable-card";
 import { VocabularyCardExamples } from "./vocabulary-card-examples";
 
 const COPY_FEEDBACK_DURATION_MS = 1800;
+
+function readTargetLangFromQueryCache(queryClient: QueryClient | undefined): string | null {
+  const cached = queryClient?.getQueryData<{
+    targetLang?: string;
+    settings?: { targetLang?: string };
+  }>(["user-settings"]);
+  return (cached?.targetLang ?? cached?.settings?.targetLang)?.trim() || null;
+}
 
 interface VocabularyCardProps {
   item: VocabularyItem;
@@ -21,6 +36,7 @@ interface VocabularyCardProps {
   isDeleting?: boolean;
   variant: "word" | "expression";
   dragHandleProps?: DragHandleAttributes;
+  targetLang?: string;
 }
 
 export function VocabularyCard({
@@ -32,21 +48,71 @@ export function VocabularyCard({
   isDeleting = false,
   variant,
   dragHandleProps,
+  targetLang: propTargetLang,
 }: VocabularyCardProps) {
   const isWord = variant === "word";
   const { t } = useTranslation();
   const { showIpa } = useClientPreferences();
+  const queryClient = useContext(QueryClientContext);
   const [isCopied, setIsCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState<"" | "copied" | "failed">("");
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioStatus, setAudioStatus] = useState<"" | "failed">("");
+  const [resolvedTargetLang, setResolvedTargetLang] = useState<string>(DEFAULT_TARGET_LANG);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const preferStorageLangRef = useRef(false);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
       }
     };
   }, []);
+
+  useEffect(() => {
+    const syncTargetLang = () => {
+      const cacheLang = readTargetLangFromQueryCache(queryClient);
+      const storageLang = readStoredTargetLang();
+      const next = preferStorageLangRef.current
+        ? storageLang ?? cacheLang ?? DEFAULT_TARGET_LANG
+        : cacheLang ?? storageLang ?? DEFAULT_TARGET_LANG;
+      setResolvedTargetLang(next);
+    };
+
+    syncTargetLang();
+
+    const handlePreferenceChange = () => {
+      preferStorageLangRef.current = true;
+      syncTargetLang();
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === "glosso_target_lang") {
+        preferStorageLangRef.current = true;
+        syncTargetLang();
+      }
+    };
+
+    window.addEventListener(CLIENT_PREFERENCES_EVENT, handlePreferenceChange);
+    window.addEventListener("storage", handleStorage);
+
+    const unsubscribeCache = queryClient?.getQueryCache().subscribe((event) => {
+      if (event.query.queryKey[0] === "user-settings") {
+        preferStorageLangRef.current = false;
+        syncTargetLang();
+      }
+    });
+
+    return () => {
+      window.removeEventListener(CLIENT_PREFERENCES_EVENT, handlePreferenceChange);
+      window.removeEventListener("storage", handleStorage);
+      unsubscribeCache?.();
+    };
+  }, [queryClient]);
 
   const translationScoreMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -97,6 +163,47 @@ export function VocabularyCard({
     onDelete(item.id);
   };
 
+  const resolveEffectiveTargetLang = () => {
+    if (propTargetLang?.trim()) {
+      return propTargetLang.trim();
+    }
+    const cacheLang = readTargetLangFromQueryCache(queryClient);
+    const storageLang = readStoredTargetLang();
+    if (preferStorageLangRef.current) {
+      return storageLang ?? cacheLang ?? resolvedTargetLang ?? DEFAULT_TARGET_LANG;
+    }
+    return cacheLang ?? storageLang ?? resolvedTargetLang ?? DEFAULT_TARGET_LANG;
+  };
+
+  const handlePlayAudio = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isPlayingAudio) return;
+
+    setIsPlayingAudio(true);
+    setAudioStatus("");
+
+    try {
+      await playVocabularyAudio({
+        text: item.text,
+        audioUrl: item.audioUrl,
+        lang: resolveEffectiveTargetLang(),
+      });
+    } catch {
+      if (isMountedRef.current) {
+        setAudioStatus("failed");
+        toast.error(t("vocabulary.audioPlayFailed"));
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsPlayingAudio(false);
+      }
+    }
+  };
+
+  const audioLabel = isPlayingAudio
+    ? t("vocabulary.loadingAudio")
+    : `${t("vocabulary.playAudio")} "${item.text}"`;
+  const audioTitle = isPlayingAudio ? t("vocabulary.loadingAudio") : t("vocabulary.playAudio");
   const copyLabel = isWord
     ? `${t("vocabulary.copyWord")} "${item.text}"`
     : `${t("vocabulary.copyExpression")} "${item.text}"`;
@@ -180,6 +287,39 @@ export function VocabularyCard({
         </div>
 
         <div className="flex items-center gap-1 shrink-0 pt-0.5">
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={handlePlayAudio}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
+            disabled={isPlayingAudio}
+            data-playing={isPlayingAudio ? "true" : undefined}
+            data-failed={audioStatus === "failed" ? "true" : undefined}
+            aria-busy={isPlayingAudio || undefined}
+            className={cn(
+              "w-6 h-6 rounded flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait",
+              isPlayingAudio
+                ? "text-brand bg-brand/10"
+                : "text-text-dim hover:text-text hover:bg-surface-hover",
+              isWord ? "play-word-btn" : "play-expr-btn"
+            )}
+            title={audioTitle}
+            aria-label={audioLabel}
+          >
+            {isPlayingAudio ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+          <span className="sr-only" role="status">
+            {audioStatus === "failed" ? t("vocabulary.audioPlayFailed") : ""}
+          </span>
+
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
