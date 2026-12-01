@@ -1,7 +1,31 @@
 export const UPLOADTHING_MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+export const VOCABULARY_BATCH_MAX_ITEMS = 15;
+export const QUIZ_MIN_ITEMS = 6;
 
 export type VocabularyType = "word" | "expression";
 export type MasteryLevel = "weak" | "medium" | "strong";
+
+export interface VocabularyBatch {
+  id: string;
+  userId: string;
+  type: VocabularyType;
+  mastery: MasteryLevel;
+  title: string;
+  itemCount?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CreateVocabularyBatchInput {
+  type: VocabularyType;
+  mastery?: MasteryLevel;
+  title: string;
+}
+
+export interface UpdateVocabularyBatchInput {
+  title?: string;
+  mastery?: MasteryLevel;
+}
 
 export interface VocabularyModalInitialValues {
   text?: string;

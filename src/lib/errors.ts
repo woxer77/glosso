@@ -52,8 +52,21 @@ export class ConflictError extends AppError {
 }
 
 export class ValidationError extends AppError {
-  constructor(message = "Validation failed", details?: unknown) {
-    super(message, 422, "VALIDATION_ERROR", details);
+  constructor(
+    message = "Validation failed",
+    details?: unknown,
+    code = "VALIDATION_ERROR"
+  ) {
+    super(message, 422, code, details);
+  }
+}
+
+export class BatchLimitExceededError extends ValidationError {
+  constructor(
+    message = "A vocabulary batch can contain at most 15 items",
+    details?: unknown
+  ) {
+    super(message, details, "BATCH_LIMIT_EXCEEDED");
   }
 }
 

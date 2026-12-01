@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { deleteAudioFromUploadThing } from "@/lib/uploadthing";
 import {
+  BatchLimitExceededError,
   NotFoundError,
   ValidationError,
   ForbiddenError,
@@ -10,13 +11,15 @@ import {
 import { enrichWordOrExpression, type AIServiceOptions } from "@/modules/ai";
 import { getSettings } from "@/modules/settings/server";
 import { translateService } from "@/modules/translate/services/translate-service";
-import type {
-  VocabularyItem,
-  VocabularyFilter,
-  AddVocabularyInput,
-  UpdateVocabularyInput,
-  MasteryLevel,
-  TranslationRatingItem,
+import {
+  VOCABULARY_BATCH_MAX_ITEMS,
+  type VocabularyItem,
+  type VocabularyFilter,
+  type AddVocabularyInput,
+  type UpdateVocabularyInput,
+  type MasteryLevel,
+  type TranslationRatingItem,
+  type VocabularyType,
 } from "../types/vocabulary";
 
 const VALID_MASTERY_LEVELS: readonly MasteryLevel[] = ["weak", "medium", "strong"];
@@ -45,13 +48,44 @@ function parseTranslationDetails(raw: unknown): TranslationRatingItem[] | null {
   return parsed.length > 0 ? parsed : null;
 }
 
-function mapVocabularyItem(
+export function mapVocabularyItem(
   record: Prisma.VocabularyItemGetPayload<{ include: { examples: true } }>
 ): VocabularyItem {
   return {
     ...record,
     translationDetails: parseTranslationDetails(record.translationDetails),
   };
+}
+
+export async function assertBatchAcceptsItem(
+  db: Pick<Prisma.TransactionClient, "vocabularyBatch" | "vocabularyItem">,
+  userId: string,
+  batchId: string,
+  itemType: VocabularyType
+): Promise<MasteryLevel> {
+  const batch = await db.vocabularyBatch.findUnique({
+    where: { id: batchId },
+    select: { userId: true, type: true, mastery: true },
+  });
+
+  if (!batch) {
+    throw new NotFoundError("Vocabulary batch");
+  }
+  if (batch.userId !== userId) {
+    throw new ForbiddenError("Cannot assign vocabulary item to another user's batch");
+  }
+  if (batch.type !== itemType) {
+    throw new ValidationError("Vocabulary item type does not match batch type");
+  }
+
+  const currentCount = await db.vocabularyItem.count({
+    where: { batchId },
+  });
+  if (currentCount >= VOCABULARY_BATCH_MAX_ITEMS) {
+    throw new BatchLimitExceededError();
+  }
+
+  return batch.mastery;
 }
 
 export async function getVocabulary(
@@ -196,6 +230,16 @@ export async function addVocabularyItem(
     throw new ConflictError(`Vocabulary item "${trimmedText}" already exists`);
   }
 
+  const trimmedBatchId = input.batchId?.trim() || null;
+  if (trimmedBatchId) {
+    resolvedMastery = await assertBatchAcceptsItem(
+      prisma,
+      userId,
+      trimmedBatchId,
+      input.type
+    );
+  }
+
   let enrichedTranslation = input.translation?.trim();
   let translationDetails: TranslationRatingItem[] | undefined = undefined;
   let enrichedIpa: string | null = input.ipa?.trim() ?? null;
@@ -303,36 +347,49 @@ export async function addVocabularyItem(
   const finalTranslation = enrichedTranslation || trimmedText;
   const trimmedAudioUrl = input.audioUrl?.trim() || null;
   const trimmedAudioKey = input.audioKey?.trim() || null;
-  const trimmedBatchId = input.batchId?.trim() || null;
 
   try {
-    const created = await prisma.vocabularyItem.create({
-      data: {
-        userId,
-        type: input.type,
-        text: trimmedText,
-        translation: finalTranslation,
-        ...(translationDetails
-          ? { translationDetails: translationDetails as unknown as Prisma.InputJsonValue }
-          : {}),
-        // IPA is semantically meaningful only for single words per contracts
-        ipa: input.type === "word" ? enrichedIpa : null,
-        cefr: enrichedCefr,
-        mastery: resolvedMastery,
-        ...(trimmedAudioUrl ? { audioUrl: trimmedAudioUrl } : {}),
-        ...(trimmedAudioKey ? { audioKey: trimmedAudioKey } : {}),
-        ...(trimmedBatchId ? { batchId: trimmedBatchId } : {}),
-        examples: {
-          create: examplesToCreate.map((ex) => ({
-            en: ex.en,
-            ru: ex.ru,
-          })),
-        },
+    const createPayload = {
+      userId,
+      type: input.type,
+      text: trimmedText,
+      translation: finalTranslation,
+      ...(translationDetails
+        ? { translationDetails: translationDetails as unknown as Prisma.InputJsonValue }
+        : {}),
+      // IPA is semantically meaningful only for single words per contracts
+      ipa: input.type === "word" ? enrichedIpa : null,
+      cefr: enrichedCefr,
+      mastery: resolvedMastery,
+      ...(trimmedAudioUrl ? { audioUrl: trimmedAudioUrl } : {}),
+      ...(trimmedAudioKey ? { audioKey: trimmedAudioKey } : {}),
+      ...(trimmedBatchId ? { batchId: trimmedBatchId } : {}),
+      examples: {
+        create: examplesToCreate.map((ex) => ({
+          en: ex.en,
+          ru: ex.ru,
+        })),
       },
-      include: {
-        examples: true,
-      },
-    });
+    };
+
+    const created = trimmedBatchId
+      ? await prisma.$transaction(async (tx) => {
+          // Re-check batch capacity atomically so concurrent requests cannot exceed 15 items
+          const batchMastery = await assertBatchAcceptsItem(
+            tx,
+            userId,
+            trimmedBatchId,
+            input.type
+          );
+          return tx.vocabularyItem.create({
+            data: { ...createPayload, mastery: batchMastery },
+            include: { examples: true },
+          });
+        })
+      : await prisma.vocabularyItem.create({
+          data: createPayload,
+          include: { examples: true },
+        });
     return mapVocabularyItem(created);
   } catch (error) {
     // Catch database-level unique collision under concurrent duplicate submissions

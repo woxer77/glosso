@@ -7,12 +7,27 @@ export {
   deleteVocabularyItem,
 } from "./services/vocabulary-service";
 
-export { UPLOADTHING_MAX_AUDIO_BYTES } from "./types/vocabulary";
+export {
+  getVocabularyBatches,
+  createVocabularyBatch,
+  updateVocabularyBatch,
+  deleteVocabularyBatch,
+  assignItemToBatch,
+} from "./services/batch-service";
+
+export {
+  UPLOADTHING_MAX_AUDIO_BYTES,
+  VOCABULARY_BATCH_MAX_ITEMS,
+  QUIZ_MIN_ITEMS,
+} from "./types/vocabulary";
 
 export type {
   VocabularyType,
   MasteryLevel,
   ContextExample,
+  VocabularyBatch,
+  CreateVocabularyBatchInput,
+  UpdateVocabularyBatchInput,
   VocabularyItem,
   VocabularyItemWithExamples,
   VocabularyFilter,
