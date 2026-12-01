@@ -4,7 +4,7 @@ import { formatErrorResponse } from "@/lib/errors";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     const { user, token } = await signIn(body);
 
     const response = NextResponse.json({ user }, { status: 200 });

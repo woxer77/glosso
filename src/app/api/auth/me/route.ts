@@ -1,12 +1,25 @@
-import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { formatErrorResponse, UnauthorizedError } from "@/lib/errors";
 import { getCurrentUser, SESSION_COOKIE_NAME } from "@/modules/auth/server";
-import { UnauthorizedError, formatErrorResponse } from "@/lib/errors";
 
-export async function GET() {
+async function readSessionCookie(request?: NextRequest): Promise<string | undefined> {
+  const requestCookie = request?.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (requestCookie) {
+    return requestCookie;
+  }
+
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    return cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const token = await readSessionCookie(request);
 
     if (!token) {
       throw new UnauthorizedError("Session not found");
