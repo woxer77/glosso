@@ -212,7 +212,7 @@ export function useCreateBatchMutation() {
     mutationFn: (input: CreateVocabularyBatchInput) => createBatchApi(input),
     onSuccess: (batch) => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
-      toast.success(tCurrent("vocabulary.batchCreatedToast", { title: batch.title }));
+      toast.success(tCurrent("vocabulary.batchCreatedToast"));
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchCreateFailed")));

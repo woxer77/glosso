@@ -20,7 +20,6 @@ import { VocabularySwapButton } from "./vocabulary-swap-button";
 import { VocabularyBatchCard } from "./vocabulary-batch-card";
 import {
   UnbatchedDropZone,
-  VocabularyBatchCreator,
 } from "./vocabulary-batch-controls";
 import { AddVocabularyModal } from "./add-vocabulary-modal";
 import { BatchQuizModal } from "./batch-quiz-modal";
@@ -52,7 +51,6 @@ export function WordsPanel({
   const [internalAddModalOpen, setInternalAddModalOpen] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [expandedBatchIds, setExpandedBatchIds] = useState<Record<string, boolean>>({});
-  const [isBatchCreatorOpen, setIsBatchCreatorOpen] = useState(false);
   const [quizBatchId, setQuizBatchId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<VocabularyItem | null>(null);
   const [isSwapped, toggleSwap] = useVocabularySwapMode(VOCABULARY_SWAP_STORAGE_KEYS.word);
@@ -108,14 +106,13 @@ export function WordsPanel({
     }));
   };
 
-  const handleCreateBatch = async (title: string) => {
+  const handleCreateBatch = async () => {
+    if (createBatchMutation.isPending) return;
     const created = await createBatchMutation.mutateAsync({
       type: "word",
       mastery: activeFilter,
-      title,
     });
     setExpandedBatchIds((prev) => ({ ...prev, [created.id]: true }));
-    setIsBatchCreatorOpen(false);
   };
 
   const handleUpdateBatchMastery = (batchId: string, mastery: MasteryLevel) => {
@@ -190,8 +187,9 @@ export function WordsPanel({
             <button
               type="button"
               id="create-word-batch-btn"
-              onClick={() => setIsBatchCreatorOpen((prev) => !prev)}
-              className="px-2.5 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
+              onClick={handleCreateBatch}
+              disabled={createBatchMutation.isPending}
+              className="px-2.5 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 disabled:opacity-50 disabled:pointer-events-none"
               title={t("vocabulary.createBatch")}
               aria-label={t("vocabulary.createBatch")}
             >
@@ -346,8 +344,9 @@ export function WordsPanel({
             <button
               type="button"
               id="create-word-batch-mobile-btn"
-              onClick={() => setIsBatchCreatorOpen((prev) => !prev)}
-              className="xl:hidden shrink-0 min-h-10 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              onClick={handleCreateBatch}
+              disabled={createBatchMutation.isPending}
+              className="xl:hidden shrink-0 min-h-10 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               title={t("vocabulary.createBatch")}
               aria-label={t("vocabulary.createBatch")}
             >
@@ -418,15 +417,6 @@ export function WordsPanel({
             <div className="p-3 rounded-xl border border-status-weak/40 bg-status-weak/10 text-status-weak text-xs text-center">
               {t("vocabulary.failedLoadWords")}
             </div>
-          )}
-
-          {!isLoading && !error && isBatchCreatorOpen && (
-            <VocabularyBatchCreator
-              inputId="word-batch-title-input"
-              onCreate={handleCreateBatch}
-              onCancel={() => setIsBatchCreatorOpen(false)}
-              isCreating={createBatchMutation.isPending}
-            />
           )}
 
           {!isLoading && !error && filteredBatches.length > 0 && (
@@ -503,7 +493,7 @@ export function WordsPanel({
             </UnbatchedDropZone>
           )}
 
-          {!isLoading && !error && !hasVisibleContent && !isBatchCreatorOpen && (
+          {!isLoading && !error && !hasVisibleContent && (
             <div id="words-empty" className="text-center py-10 px-4">
               <div className="w-10 h-10 rounded-full bg-surface-subtle mx-auto flex items-center justify-center text-text-dim mb-2">
                 <SearchX className="w-5 h-5" />

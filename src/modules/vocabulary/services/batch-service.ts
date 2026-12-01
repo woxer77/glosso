@@ -18,6 +18,7 @@ import { assertBatchAcceptsItem, mapVocabularyItem } from "./vocabulary-service"
 const VALID_VOCABULARY_TYPES: readonly VocabularyType[] = ["word", "expression"];
 const VALID_MASTERY_LEVELS: readonly MasteryLevel[] = ["weak", "medium", "strong"];
 const BATCH_TITLE_MAX_LENGTH = 120;
+const DEFAULT_BATCH_TITLE = "Batch";
 
 function mapVocabularyBatch(
   record: Prisma.VocabularyBatchGetPayload<{
@@ -46,6 +47,22 @@ function assertValidBatchId(batchId: string): string {
   const trimmed = typeof batchId === "string" ? batchId.trim() : "";
   if (!trimmed) {
     throw new ValidationError("Batch ID is required");
+  }
+  return trimmed;
+}
+
+function resolveBatchTitle(title: string | undefined): string {
+  if (title === undefined) {
+    return DEFAULT_BATCH_TITLE;
+  }
+  const trimmed = typeof title === "string" ? title.trim() : "";
+  if (!trimmed) {
+    return DEFAULT_BATCH_TITLE;
+  }
+  if (trimmed.length > BATCH_TITLE_MAX_LENGTH) {
+    throw new ValidationError(
+      `Batch title must be ${BATCH_TITLE_MAX_LENGTH} characters or fewer`
+    );
   }
   return trimmed;
 }
@@ -101,7 +118,7 @@ export async function createVocabularyBatch(
     throw new ValidationError("Invalid vocabulary type");
   }
 
-  const title = assertValidTitle(input.title);
+  const title = resolveBatchTitle(input.title);
 
   let mastery: MasteryLevel = "weak";
   if (input.mastery !== undefined) {

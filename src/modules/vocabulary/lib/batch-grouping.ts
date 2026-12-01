@@ -57,16 +57,13 @@ export function groupVocabularyWithBatches(
       continue;
     }
 
-    const titleMatches = batch.title.toLowerCase().includes(query);
     const matchingItems = batchItems.filter(
       (item) =>
         item.text.toLowerCase().includes(query) ||
         item.translation.toLowerCase().includes(query)
     );
 
-    if (titleMatches) {
-      filteredBatches.push({ batch, items: batchItems });
-    } else if (matchingItems.length > 0) {
+    if (matchingItems.length > 0) {
       filteredBatches.push({ batch, items: matchingItems });
     }
   }

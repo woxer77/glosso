@@ -19,7 +19,7 @@ export interface VocabularyBatch {
 export interface CreateVocabularyBatchInput {
   type: VocabularyType;
   mastery?: MasteryLevel;
-  title: string;
+  title?: string;
 }
 
 export interface UpdateVocabularyBatchInput {

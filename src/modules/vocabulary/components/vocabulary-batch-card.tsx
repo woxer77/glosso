@@ -33,6 +33,7 @@ export function VocabularyBatchCard({
   renderItem,
 }: VocabularyBatchCardProps) {
   const { t } = useTranslation();
+  const batchLabel = t("vocabulary.batchDefaultLabel");
   const isFull = items.length >= VOCABULARY_BATCH_MAX_ITEMS;
   const canStartQuiz = items.length >= QUIZ_MIN_ITEMS;
 
@@ -102,7 +103,7 @@ export function VocabularyBatchCard({
           >
             <Layers className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
             <span className="font-heading font-bold text-sm text-text truncate">
-              {batch.title}
+              {batchLabel}
             </span>
             <span
               className={cn(
@@ -135,7 +136,7 @@ export function VocabularyBatchCard({
               }}
               className="batch-quiz-btn w-7 h-7 rounded-md flex items-center justify-center text-brand hover:bg-brand/15 transition-colors cursor-pointer shrink-0"
               title={t("vocabulary.batchQuizStartTitle")}
-              aria-label={t("vocabulary.batchQuizStartAria", { title: batch.title })}
+              aria-label={t("vocabulary.batchQuizStartAria", { title: batchLabel })}
             >
               <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -150,8 +151,8 @@ export function VocabularyBatchCard({
             }}
             disabled={isDeleting}
             className="batch-delete-btn w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-            title={t("vocabulary.batchDeleteAria", { title: batch.title })}
-            aria-label={t("vocabulary.batchDeleteAria", { title: batch.title })}
+            title={t("vocabulary.batchDeleteAria", { title: batchLabel })}
+            aria-label={t("vocabulary.batchDeleteAria", { title: batchLabel })}
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

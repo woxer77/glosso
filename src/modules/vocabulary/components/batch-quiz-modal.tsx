@@ -543,7 +543,7 @@ export function BatchQuizModal({
               id="batch-quiz-title"
               className="font-heading font-bold text-base sm:text-lg text-text tracking-tight truncate"
             >
-              {t("vocabulary.batchQuizTitle")} · {batch.title}
+              {t("vocabulary.batchQuizTitle")}
             </h1>
           </div>
 

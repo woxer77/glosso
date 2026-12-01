@@ -19,11 +19,11 @@ const createBatchSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Batch title is required")
     .max(
       BATCH_TITLE_MAX_LENGTH,
       `Batch title must be ${BATCH_TITLE_MAX_LENGTH} characters or fewer`
-    ),
+    )
+    .optional(),
 });
 
 export async function GET(request: NextRequest) {
