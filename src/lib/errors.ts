@@ -57,6 +57,18 @@ export class ValidationError extends AppError {
   }
 }
 
+export class AudioPayloadTooLargeError extends AppError {
+  constructor(message = "Audio file size exceeds the 10 MB limit", details?: unknown) {
+    super(message, 413, "PAYLOAD_TOO_LARGE", details);
+  }
+}
+
+export class UnsupportedAudioTypeError extends ValidationError {
+  constructor(message = "Unsupported audio file type", details?: unknown) {
+    super(message, details);
+  }
+}
+
 export class ExternalServiceError extends AppError {
   constructor(service: string, message: string, details?: unknown) {
     super(`External service ${service} failed: ${message}`, 502, "EXTERNAL_SERVICE_ERROR", details);

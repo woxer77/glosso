@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { deleteAudioFromUploadThing } from "@/lib/uploadthing";
 import {
   NotFoundError,
   ValidationError,
@@ -300,6 +301,9 @@ export async function addVocabularyItem(
   }
 
   const finalTranslation = enrichedTranslation || trimmedText;
+  const trimmedAudioUrl = input.audioUrl?.trim() || null;
+  const trimmedAudioKey = input.audioKey?.trim() || null;
+  const trimmedBatchId = input.batchId?.trim() || null;
 
   try {
     const created = await prisma.vocabularyItem.create({
@@ -315,6 +319,9 @@ export async function addVocabularyItem(
         ipa: input.type === "word" ? enrichedIpa : null,
         cefr: enrichedCefr,
         mastery: resolvedMastery,
+        ...(trimmedAudioUrl ? { audioUrl: trimmedAudioUrl } : {}),
+        ...(trimmedAudioKey ? { audioKey: trimmedAudioKey } : {}),
+        ...(trimmedBatchId ? { batchId: trimmedBatchId } : {}),
         examples: {
           create: examplesToCreate.map((ex) => ({
             en: ex.en,
@@ -472,4 +479,11 @@ export async function deleteVocabularyItem(
   await prisma.vocabularyItem.delete({
     where: { id },
   });
+
+  if (item.audioKey) {
+    // Cleanup remote audio after DB deletion so transient storage issues never block card removal
+    await deleteAudioFromUploadThing(item.audioKey).catch((err) => {
+      console.error("[VocabularyService] Failed to delete audio from UploadThing:", err);
+    });
+  }
 }

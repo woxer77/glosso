@@ -1,3 +1,5 @@
+export const UPLOADTHING_MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+
 export type VocabularyType = "word" | "expression";
 export type MasteryLevel = "weak" | "medium" | "strong";
 
@@ -29,6 +31,9 @@ export interface VocabularyItem {
   ipa?: string | null;
   cefr?: string | null;
   mastery: MasteryLevel;
+  audioUrl?: string | null;
+  audioKey?: string | null;
+  batchId?: string | null;
   examples: ContextExample[];
   createdAt: Date;
   updatedAt: Date;
@@ -51,6 +56,9 @@ export interface AddVocabularyInput {
   mastery?: MasteryLevel;
   contextSentence?: string;
   customApiKey?: string;
+  audioUrl?: string;
+  audioKey?: string;
+  batchId?: string | null;
 }
 
 export interface UpdateVocabularyInput {
