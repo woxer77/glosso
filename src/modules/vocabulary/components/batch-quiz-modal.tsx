@@ -58,7 +58,7 @@ export function normalizeQuizAnswer(value: string): string {
 
 function stripPunctuationForComparison(value: string): string {
   return value
-    .replace(/[.!?,;:"'()[\]{}\-]/g, " ")
+    .replace(/[.!?,;:"()[\]{}]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -349,9 +349,9 @@ export function QuizResultsView({ summary, onRetry, onClose }: QuizResultsViewPr
             })}
           </p>
           <ul className="max-h-56 overflow-y-auto space-y-2 pr-1">
-            {summary.mistakes.map((mistake) => (
+            {summary.mistakes.map((mistake, index) => (
               <li
-                key={`${mistake.question.item.id}-${mistake.question.direction}`}
+                key={`${mistake.question.item.id}-${mistake.question.direction}-${index}`}
                 className="rounded-xl border border-border bg-bg p-3 text-xs space-y-1"
               >
                 <p className="font-heading font-bold text-text break-words">
