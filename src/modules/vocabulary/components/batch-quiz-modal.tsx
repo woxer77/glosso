@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { RotateCcw, Sparkles, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/modules/i18n";
 import {
@@ -232,8 +232,8 @@ function QuizQuestionStep({
   };
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-4">
-      <div className="space-y-2">
+    <form onSubmit={handleFormSubmit} className="space-y-2.5 sm:space-y-4">
+      <div className="space-y-1.5 sm:space-y-2">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <span className="font-semibold">
             {t("vocabulary.batchQuizProgress", {
@@ -257,7 +257,7 @@ function QuizQuestionStep({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-bg p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-bg p-3 sm:p-4 space-y-1 sm:space-y-2">
         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand/10 text-brand">
           {t(
             question.direction === "source_to_target"
@@ -265,7 +265,7 @@ function QuizQuestionStep({
               : "vocabulary.batchQuizDirectionTargetToSource"
           )}
         </span>
-        <p className="font-heading font-bold text-lg text-text break-words">
+        <p className="font-heading font-bold text-base sm:text-lg text-text break-words">
           {question.promptText}
         </p>
         {question.direction === "source_to_target" && question.item.ipa && (
@@ -289,11 +289,11 @@ function QuizQuestionStep({
           value={answerInput}
           onChange={(e) => onAnswerChange(e.target.value)}
           placeholder={t("vocabulary.batchQuizAnswerPlaceholder")}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand"
+          className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:outline-none focus:border-brand"
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+      <div className="flex items-center justify-end gap-2.5 pt-2.5 sm:pt-3 border-t border-border">
         <Button type="button" variant="outline" onClick={onSkip}>
           {t("vocabulary.batchQuizSkipBtn")}
         </Button>
@@ -313,21 +313,18 @@ function QuizQuestionStep({
   );
 }
 
-interface QuizResultsViewProps {
+export interface QuizResultsViewProps {
   summary: QuizResultSummary;
   onRetry: () => void;
   onClose: () => void;
 }
 
-function QuizResultsView({ summary, onRetry, onClose }: QuizResultsViewProps) {
+export function QuizResultsView({ summary, onRetry, onClose }: QuizResultsViewProps) {
   const { t } = useTranslation();
 
   return (
-    <div id="batch-quiz-results" className="space-y-4">
-      <div className="rounded-2xl border border-border bg-bg p-4 text-center space-y-1.5">
-        <div className="w-10 h-10 rounded-full bg-brand/15 text-brand mx-auto flex items-center justify-center">
-          <Sparkles className="w-5 h-5" aria-hidden="true" />
-        </div>
+    <div id="batch-quiz-results" className="space-y-3 sm:space-y-4">
+      <div className="rounded-2xl border border-border bg-bg p-3 sm:p-4 text-center space-y-1.5">
         <h2 className="font-heading font-bold text-base text-text">
           {t("vocabulary.batchQuizResultsTitle")}
         </h2>
@@ -379,7 +376,7 @@ function QuizResultsView({ summary, onRetry, onClose }: QuizResultsViewProps) {
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+      <div className="flex items-center justify-end gap-2.5 pt-2.5 sm:pt-3 border-t border-border">
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.close")}
         </Button>
@@ -537,10 +534,10 @@ export function BatchQuizModal({
       aria-labelledby="batch-quiz-title"
       onClose={handleNativeClose}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-3xl border border-border bg-surface text-text p-0 shadow-2xl overscroll-contain backdrop:bg-black/65 backdrop:backdrop-blur-xs backdrop:overflow-hidden backdrop:overscroll-contain animate-in fade-in zoom-in-95 duration-150"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl border border-border bg-surface text-text p-0 shadow-2xl overscroll-contain backdrop:bg-black/65 backdrop:backdrop-blur-xs backdrop:overflow-hidden backdrop:overscroll-contain animate-in fade-in zoom-in-95 duration-150"
     >
-      <div className="p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-border">
+      <div className="p-3.5 sm:p-6">
+        <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 sm:pb-3.5 sm:mb-4 border-b border-border">
           <div className="min-w-0">
             <h1
               id="batch-quiz-title"
