@@ -122,7 +122,15 @@ export function useUpdateMasteryMutation() {
         (old) => {
           if (!old) return old;
           return old.map((item) =>
-            item.id === id ? { ...item, mastery } : item
+            item.id === id
+              ? {
+                  ...item,
+                  mastery,
+                  ...(item.batchId !== null && item.mastery !== mastery
+                    ? { batchId: null }
+                    : {}),
+                }
+              : item
           );
         }
       );
@@ -139,6 +147,7 @@ export function useUpdateMasteryMutation() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
     },
   });
 }

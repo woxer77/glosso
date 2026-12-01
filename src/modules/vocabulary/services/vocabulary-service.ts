@@ -432,9 +432,14 @@ export async function updateMastery(
     throw new ForbiddenError("Cannot modify vocabulary item belonging to another user");
   }
 
+  const shouldDetachFromBatch = item.batchId !== null && item.mastery !== mastery;
+
   const updated = await prisma.vocabularyItem.update({
     where: { id },
-    data: { mastery },
+    data: {
+      mastery,
+      ...(shouldDetachFromBatch ? { batchId: null } : {}),
+    },
     include: {
       examples: true,
     },
@@ -471,6 +476,7 @@ export async function updateVocabularyItem(
     ipa?: string | null;
     cefr?: string;
     mastery?: MasteryLevel;
+    batchId?: null;
   } = {};
 
   if (data.translation !== undefined) {
@@ -497,6 +503,9 @@ export async function updateVocabularyItem(
       throw new ValidationError("Invalid mastery level");
     }
     updateData.mastery = data.mastery;
+    if (item.batchId !== null && item.mastery !== data.mastery) {
+      updateData.batchId = null;
+    }
   }
 
   const updated = await prisma.vocabularyItem.update({

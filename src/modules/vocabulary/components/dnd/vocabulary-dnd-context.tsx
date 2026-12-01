@@ -151,11 +151,14 @@ export function VocabularyDndContext({
     const targetLevel = resolveTargetMastery(over);
     if (!targetLevel) return;
 
+    if (currentItem.mastery !== targetLevel) {
+      // Single atomic mutation: server & optimistic cache clear batchId when mastery changes
+      onUpdateMastery(currentItem.id, targetLevel);
+      return;
+    }
+
     if (currentItem.batchId) {
       onAssignItemToBatch?.(currentItem.id, null);
-    }
-    if (currentItem.mastery !== targetLevel) {
-      onUpdateMastery(currentItem.id, targetLevel);
     }
   };
 
