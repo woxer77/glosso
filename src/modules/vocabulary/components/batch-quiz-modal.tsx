@@ -418,6 +418,7 @@ export function BatchQuizModal({
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const initializedSessionKeyRef = useRef<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>(() =>
     buildQuizQuestions(items)
@@ -429,19 +430,32 @@ export function BatchQuizModal({
     useState<QuizAnswerRecord | null>(null);
 
   const canRunQuiz = isOpen && Boolean(batch) && items.length >= QUIZ_MIN_ITEMS;
+  const sessionKey = canRunQuiz && batch ? batch.id : null;
+
+  const resetQuizState = (sourceItems: VocabularyItem[]) => {
+    setQuestions(buildQuizQuestions(sourceItems));
+    setCurrentIndex(0);
+    setAnswerInput("");
+    setRecords([]);
+    setSubmittedRecord(null);
+  };
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!canRunQuiz) return;
-    setQuestions(buildQuizQuestions(items));
-    setCurrentIndex(0);
-    setAnswerInput("");
-    setRecords([]);
-    setSubmittedRecord(null);
-  }, [canRunQuiz, batch?.id, items]);
+    if (!sessionKey) {
+      initializedSessionKeyRef.current = null;
+      return;
+    }
+    // Guard against resetting active quiz progress when background ["vocabulary"] refetches recreate `items`
+    if (initializedSessionKeyRef.current === sessionKey) {
+      return;
+    }
+    initializedSessionKeyRef.current = sessionKey;
+    resetQuizState(items);
+  }, [sessionKey, items]);
 
   useEffect(() => {
     if (!canRunQuiz || !mounted) return;
@@ -534,11 +548,7 @@ export function BatchQuizModal({
   };
 
   const handleRetry = () => {
-    setQuestions(buildQuizQuestions(items));
-    setCurrentIndex(0);
-    setAnswerInput("");
-    setRecords([]);
-    setSubmittedRecord(null);
+    resetQuizState(items);
   };
 
   const modalContent = (
