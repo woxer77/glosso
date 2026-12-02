@@ -56,11 +56,50 @@ export function normalizeQuizAnswer(value: string): string {
     .toLowerCase();
 }
 
+const CYRILLIC_TO_LATIN_LOWERCASE_HOMOGLYPHS: Record<string, string> = {
+  "\u0430": "a", // Cyrillic small a
+  "\u0435": "e", // Cyrillic small ie
+  "\u0456": "i", // Cyrillic small byelorussian-ukrainian i
+  "\u0458": "j", // Cyrillic small je
+  "\u043E": "o", // Cyrillic small o
+  "\u0440": "p", // Cyrillic small er
+  "\u0441": "c", // Cyrillic small es
+  "\u0455": "s", // Cyrillic small dze
+  "\u0443": "y", // Cyrillic small u
+  "\u0445": "x", // Cyrillic small ha
+};
+
+const MIXED_SCRIPT_UPPERCASE_HOMOGLYPHS: Record<string, string> = {
+  "\u0412": "B", // Cyrillic capital ve
+  "\u041A": "K", // Cyrillic capital ka
+  "\u041C": "M", // Cyrillic capital em
+  "\u041D": "H", // Cyrillic capital en
+  "\u0422": "T", // Cyrillic capital te
+};
+
 function stripPunctuationForComparison(value: string): string {
   return value
     .replace(/[.!?,;:"()[\]{}]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function foldQuizHomoglyphs(rawValue: string): string {
+  // Fold uppercase-only lookalikes (e.g. В -> B) only inside tokens that already mix in Latin letters,
+  // so capitalized pure-Cyrillic words remain distinct from unrelated letters.
+  const withMixedUppercaseFolded = rawValue.replace(/\p{L}+/gu, (word) =>
+    /[a-zA-Z]/.test(word)
+      ? word.replace(
+          /[\u0412\u041A\u041C\u041D\u0422]/g,
+          (char) => MIXED_SCRIPT_UPPERCASE_HOMOGLYPHS[char] ?? char
+        )
+      : word
+  );
+
+  return normalizeQuizAnswer(withMixedUppercaseFolded).replace(
+    /[\u0430\u0435\u0456\u0458\u043E\u0440\u0441\u0455\u0443\u0445]/g,
+    (char) => CYRILLIC_TO_LATIN_LOWERCASE_HOMOGLYPHS[char] ?? char
+  );
 }
 
 export function getTranslationVariants(item: VocabularyItem): string[] {
@@ -121,11 +160,21 @@ export function isQuizAnswerCorrect(
     return true;
   }
 
-  const strippedUser = stripPunctuationForComparison(normalizedUser);
+  const foldedUser = foldQuizHomoglyphs(userAnswer);
+  if (
+    foldedUser &&
+    acceptedAnswers.some(
+      (candidate) => foldQuizHomoglyphs(candidate) === foldedUser
+    )
+  ) {
+    return true;
+  }
+
+  const strippedUser = stripPunctuationForComparison(foldedUser || normalizedUser);
   if (!strippedUser) return false;
   return acceptedAnswers.some((candidate) => {
     const strippedCandidate = stripPunctuationForComparison(
-      normalizeQuizAnswer(candidate)
+      foldQuizHomoglyphs(candidate)
     );
     return Boolean(strippedCandidate) && strippedCandidate === strippedUser;
   });
