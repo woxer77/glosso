@@ -205,17 +205,75 @@ export function useVocabularyBatchesQuery(type?: VocabularyType) {
   });
 }
 
-export function useCreateBatchMutation() {
+export interface UseCreateBatchMutationOptions {
+  onOptimisticCreate?: (tempId: string) => void;
+  onIdResolved?: (tempId: string, realId: string) => void;
+}
+
+export function useCreateBatchMutation(options?: UseCreateBatchMutationOptions) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (input: CreateVocabularyBatchInput) => createBatchApi(input),
-    onSuccess: (batch) => {
-      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: ["vocabulary-batches"] });
+
+      const previousBatches = queryClient.getQueriesData<VocabularyBatch[]>({
+        queryKey: ["vocabulary-batches"],
+      });
+
+      const tempId = `temp-batch-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const now = new Date();
+      const optimisticBatch: VocabularyBatch = {
+        id: tempId,
+        userId: "",
+        type: input.type,
+        mastery: input.mastery ?? "weak",
+        title: input.title?.trim() || "Batch",
+        itemCount: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      for (const [key] of previousBatches) {
+        const queryType = key[1] as VocabularyType | undefined;
+        if (queryType === undefined || queryType === input.type) {
+          queryClient.setQueryData<VocabularyBatch[]>(key, (old) => [
+            optimisticBatch,
+            ...(old ?? []),
+          ]);
+        }
+      }
+
+      options?.onOptimisticCreate?.(tempId);
+
+      return { previousBatches, tempId };
+    },
+    onSuccess: (batch, _variables, context) => {
+      if (context?.tempId) {
+        queryClient.setQueriesData<VocabularyBatch[]>(
+          { queryKey: ["vocabulary-batches"] },
+          (old) => old?.map((b) => (b.id === context.tempId ? batch : b))
+        );
+        options?.onIdResolved?.(context.tempId, batch.id);
+      }
       toast.success(tCurrent("vocabulary.batchCreatedToast"));
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
+      if (context?.tempId) {
+        queryClient.setQueriesData<VocabularyBatch[]>(
+          { queryKey: ["vocabulary-batches"] },
+          (old) => old?.filter((b) => b.id !== context.tempId)
+        );
+      } else if (context?.previousBatches) {
+        for (const [key, data] of context.previousBatches) {
+          queryClient.setQueryData(key, data);
+        }
+      }
       toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchCreateFailed")));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
     },
   });
 }
@@ -289,13 +347,51 @@ export function useDeleteBatchMutation() {
 
   return useMutation({
     mutationFn: (id: string) => deleteBatchApi(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["vocabulary-batches"] });
+      await queryClient.cancelQueries({ queryKey: ["vocabulary"] });
+
+      const previousBatches = queryClient.getQueriesData<VocabularyBatch[]>({
+        queryKey: ["vocabulary-batches"],
+      });
+      const previousVocab = queryClient.getQueriesData<VocabularyItem[]>({
+        queryKey: ["vocabulary"],
+      });
+
+      queryClient.setQueriesData<VocabularyBatch[]>(
+        { queryKey: ["vocabulary-batches"] },
+        (old) => old?.filter((batch) => batch.id !== id)
+      );
+
+      queryClient.setQueriesData<VocabularyItem[]>(
+        { queryKey: ["vocabulary"] },
+        (old) =>
+          old?.map((item) =>
+            item.batchId === id ? { ...item, batchId: null } : item
+          )
+      );
+
+      return { previousBatches, previousVocab };
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
-      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
       toast.success(tCurrent("vocabulary.batchDeletedToast"));
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
+      if (context?.previousBatches) {
+        for (const [key, data] of context.previousBatches) {
+          queryClient.setQueryData(key, data);
+        }
+      }
+      if (context?.previousVocab) {
+        for (const [key, data] of context.previousVocab) {
+          queryClient.setQueryData(key, data);
+        }
+      }
       toast.error(getApiErrorMessage(error, tCurrent("vocabulary.batchDeleteFailed")));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["vocabulary-batches"] });
+      queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
     },
   });
 }

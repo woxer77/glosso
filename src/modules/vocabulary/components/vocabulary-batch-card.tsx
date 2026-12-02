@@ -36,6 +36,7 @@ export function VocabularyBatchCard({
   const batchLabel = t("vocabulary.batchDefaultLabel");
   const isFull = items.length >= VOCABULARY_BATCH_MAX_ITEMS;
   const canStartQuiz = items.length >= QUIZ_MIN_ITEMS;
+  const isPendingSync = batch.id.startsWith("temp-batch-");
 
   const {
     active,
@@ -149,7 +150,7 @@ export function VocabularyBatchCard({
               e.stopPropagation();
               onDelete(batch.id);
             }}
-            disabled={isDeleting}
+            disabled={isDeleting || isPendingSync}
             className="batch-delete-btn w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-status-weak hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
             title={t("vocabulary.batchDeleteAria", { title: batchLabel })}
             aria-label={t("vocabulary.batchDeleteAria", { title: batchLabel })}

@@ -77,7 +77,19 @@ export function ExpressionsPanel({
   const addMutation = useAddVocabularyMutation();
   const deleteMutation = useDeleteVocabularyMutation();
   const updateMasteryMutation = useUpdateMasteryMutation();
-  const createBatchMutation = useCreateBatchMutation();
+  const createBatchMutation = useCreateBatchMutation({
+    onOptimisticCreate: tempId => {
+      setExpandedBatchIds(prev => ({ ...prev, [tempId]: true }));
+    },
+    onIdResolved: (tempId, realId) => {
+      setExpandedBatchIds(prev => {
+        if (!prev[tempId]) return prev;
+        const next = { ...prev, [realId]: true };
+        delete next[tempId];
+        return next;
+      });
+    },
+  });
   const updateBatchMutation = useUpdateBatchMutation();
   const deleteBatchMutation = useDeleteBatchMutation();
   const assignItemToBatchMutation = useAssignItemToBatchMutation();
@@ -121,13 +133,11 @@ export function ExpressionsPanel({
     }));
   };
 
-  const handleCreateBatch = async () => {
-    if (createBatchMutation.isPending) return;
-    const created = await createBatchMutation.mutateAsync({
+  const handleCreateBatch = () => {
+    createBatchMutation.mutate({
       type: 'expression',
       mastery: activeFilter
     });
-    setExpandedBatchIds(prev => ({ ...prev, [created.id]: true }));
   };
 
   const handleUpdateBatchMastery = (batchId: string, mastery: MasteryLevel) => {
@@ -194,13 +204,11 @@ export function ExpressionsPanel({
                 type="button"
                 id="create-expression-batch-btn"
                 onClick={handleCreateBatch}
-                disabled={createBatchMutation.isPending}
-                className="px-2.5 py-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 disabled:opacity-50 disabled:pointer-events-none"
+                className="min-w-7 min-h-7 p-1.5 rounded-lg border border-border hover:border-brand/50 bg-surface hover:bg-surface-hover text-text transition-colors cursor-pointer inline-flex items-center justify-center"
                 title={t('vocabulary.createBatch')}
                 aria-label={t('vocabulary.createBatch')}
               >
-                <FolderPlus className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
-                <span>{t('vocabulary.createBatch')}</span>
+                <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -351,12 +359,11 @@ export function ExpressionsPanel({
                 type="button"
                 id="create-expression-batch-mobile-btn"
                 onClick={handleCreateBatch}
-                disabled={createBatchMutation.isPending}
-                className="xl:hidden shrink-0 min-h-10 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                className="xl:hidden shrink-0 min-h-10 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 title={t('vocabulary.createBatch')}
                 aria-label={t('vocabulary.createBatch')}
               >
-                <FolderPlus className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+                <FolderPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
               <button
                 type="button"
