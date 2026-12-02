@@ -48,12 +48,13 @@ export function VocabularyBatchCard({
   } = useDraggable({
     id: `batch-drag:${batch.id}`,
     data: { kind: "batch", batch },
+    disabled: isPendingSync,
   });
 
   const { isOver, setNodeRef: setDropNodeRef } = useDroppable({
     id: `batch-drop:${batch.id}`,
     data: { kind: "batch", batchId: batch.id, batch },
-    disabled: active?.data.current?.kind === "batch",
+    disabled: isPendingSync || active?.data.current?.kind === "batch",
   });
 
   const isDraggingItem =
@@ -73,23 +74,32 @@ export function VocabularyBatchCard({
       }}
       data-batch-id={batch.id}
       data-batch-mastery={batch.mastery}
+      aria-disabled={isPendingSync || undefined}
       className={cn(
         "vocabulary-batch-card rounded-xl border bg-surface/90 shadow-xs transition-all overflow-hidden",
+        isPendingSync && "opacity-55 pointer-events-none select-none",
         isDragging && "opacity-35 pointer-events-none z-50",
         showDropActive
           ? isFull
             ? "border-status-weak ring-2 ring-status-weak/60 bg-status-weak/5"
             : "border-brand ring-2 ring-brand/60 bg-brand/5"
-          : "border-border/90 hover:border-brand/40"
+          : isPendingSync
+            ? "border-border/90"
+            : "border-border/90 hover:border-brand/40"
       )}
     >
       <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2 bg-surface-subtle/50 touch-pan-y">
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
           <div
             ref={setActivatorNodeRef}
-            {...dragAttributes}
-            {...dragListeners}
-            className="batch-drag-grip w-7 h-7 rounded-md flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover cursor-grab active:cursor-grabbing touch-none shrink-0"
+            {...(isPendingSync ? { tabIndex: -1 } : dragAttributes)}
+            {...(isPendingSync ? {} : dragListeners)}
+            className={cn(
+              "batch-drag-grip w-7 h-7 rounded-md flex items-center justify-center text-text-dim touch-none shrink-0",
+              isPendingSync
+                ? "cursor-not-allowed"
+                : "hover:text-text hover:bg-surface-hover cursor-grab active:cursor-grabbing"
+            )}
             title={t("vocabulary.batchDragHint")}
             aria-label={t("vocabulary.batchDragHint")}
           >
@@ -99,8 +109,9 @@ export function VocabularyBatchCard({
           <button
             type="button"
             onClick={onToggleExpand}
+            disabled={isPendingSync}
             aria-expanded={isExpanded}
-            className="batch-toggle-btn flex-1 min-w-0 min-h-7 flex items-center gap-2 text-left rounded-md px-1.5 py-0.5 hover:bg-surface-hover/70 transition-colors cursor-pointer"
+            className="batch-toggle-btn flex-1 min-w-0 min-h-7 flex items-center gap-2 text-left rounded-md px-1.5 py-0.5 hover:bg-surface-hover/70 transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <Layers className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
             <span className="font-heading font-bold text-sm text-text truncate">
@@ -130,12 +141,13 @@ export function VocabularyBatchCard({
           {canStartQuiz && (
             <button
               type="button"
+              disabled={isPendingSync}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
                 onStartQuiz?.(batch, items);
               }}
-              className="batch-quiz-btn w-7 h-7 rounded-md flex items-center justify-center text-brand hover:bg-brand/15 transition-colors cursor-pointer shrink-0"
+              className="batch-quiz-btn w-7 h-7 rounded-md flex items-center justify-center text-brand hover:bg-brand/15 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               title={t("vocabulary.batchQuizStartTitle")}
               aria-label={t("vocabulary.batchQuizStartAria", { title: batchLabel })}
             >
