@@ -80,6 +80,13 @@ const SETTINGS_HOTKEY_REFERENCE: readonly SettingsHotkeyEntry[] = [
     descriptionKey: 'hotkeys.quickTranslateDesc'
   },
   {
+    id: 'notes',
+    keys: ['Alt', 'N'],
+    alternateKeys: [['Ctrl', 'Alt', 'N']],
+    actionKey: 'hotkeys.notes',
+    descriptionKey: 'hotkeys.notesDesc'
+  },
+  {
     id: 'submit-sentence',
     keys: ['Enter'],
     actionKey: 'hotkeys.submitSentence',

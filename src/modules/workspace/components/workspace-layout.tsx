@@ -35,6 +35,7 @@ interface WorkspaceLayoutProps {
   onOpenPlaylistDrawer?: () => void;
   onOpenHistory?: () => void;
   onOpenTranslate?: () => void;
+  onOpenNotes?: () => void;
   onOpenSettings?: () => void;
   nativeLangLabel?: string;
   speechLang?: string;
@@ -58,6 +59,7 @@ export function WorkspaceLayout({
   onOpenPlaylistDrawer,
   onOpenHistory,
   onOpenTranslate,
+  onOpenNotes,
   onOpenSettings,
   nativeLangLabel,
   speechLang,
@@ -127,6 +129,7 @@ export function WorkspaceLayout({
         isLoading={isLessonLoading}
         userEmail={userEmail}
         onOpenTranslate={onOpenTranslate}
+        onOpenNotes={onOpenNotes}
         onOpenHistory={onOpenHistory}
         onOpenPlaylistDrawer={onOpenPlaylistDrawer}
         onOpenSettings={onOpenSettings}

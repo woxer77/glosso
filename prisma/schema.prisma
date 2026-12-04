@@ -47,6 +47,7 @@ model User {
   vocabulary     VocabularyItem[]
   batches        VocabularyBatch[]
   lessonProgress UserLessonProgress[]
+  notes          UserNote[]
   settings       UserSettings?
   emailTokens    EmailToken[]
   oauthAccounts  OAuthAccount[]
@@ -238,4 +239,17 @@ model UserLessonProgress {
   @@unique([userId, lessonId])
   @@index([userId, courseId])
   @@index([userId, updatedAt])
+}
+
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("")
+  content   String   @default("")
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isPinned, updatedAt])
 }

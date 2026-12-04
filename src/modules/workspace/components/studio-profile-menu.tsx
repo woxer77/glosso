@@ -12,6 +12,7 @@ import {
   LogOut,
   Moon,
   Settings,
+  StickyNote,
   Sun,
 } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
@@ -22,6 +23,7 @@ interface StudioProfileMenuProps {
   userEmail?: string;
   onOpenSettings?: () => void;
   onOpenTranslate?: () => void;
+  onOpenNotes?: () => void;
   onOpenHistory?: () => void;
 }
 
@@ -29,6 +31,7 @@ export function StudioProfileMenu({
   userEmail = "",
   onOpenSettings,
   onOpenTranslate,
+  onOpenNotes,
   onOpenHistory,
 }: StudioProfileMenuProps) {
   const router = useRouter();
@@ -141,6 +144,20 @@ export function StudioProfileMenu({
                 >
                   <Languages className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
                   <span className="font-medium">{t("profile.quickTranslate")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="profile-notes-btn"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setMenuView("main");
+                    onOpenNotes?.();
+                  }}
+                  className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-left cursor-pointer group"
+                >
+                  <StickyNote className="w-4 h-4 text-text-dim group-hover:text-text transition-colors" />
+                  <span className="font-medium">{t("profile.notes")}</span>
                 </button>
 
                 <button

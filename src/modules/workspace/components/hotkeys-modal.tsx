@@ -13,6 +13,7 @@ const HOTKEY_KEYS: Record<string, { action: TranslationKey; description: Transla
   "add-expression": { action: "hotkeys.addExpression", description: "hotkeys.addExpressionDesc" },
   "add-word": { action: "hotkeys.addWord", description: "hotkeys.addWordDesc" },
   "quick-translate": { action: "hotkeys.quickTranslate", description: "hotkeys.quickTranslateDesc" },
+  "notes": { action: "hotkeys.notes", description: "hotkeys.notesDesc" },
   "submit-sentence": { action: "hotkeys.submitSentence", description: "hotkeys.submitSentenceDesc" },
   "hotkeys-reference": { action: "hotkeys.reference", description: "hotkeys.referenceDesc" },
 };

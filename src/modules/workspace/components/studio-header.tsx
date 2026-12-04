@@ -11,6 +11,7 @@ import {
   Clock,
   Headphones,
   Languages,
+  StickyNote,
 } from "lucide-react";
 import { useTranslation } from "@/modules/i18n";
 import { QuickSwitcherPopover } from "./quick-switcher-popover";
@@ -25,6 +26,7 @@ interface StudioHeaderProps {
   isLoading?: boolean;
   userEmail?: string;
   onOpenTranslate?: () => void;
+  onOpenNotes?: () => void;
   onOpenHistory?: () => void;
   onOpenPlaylistDrawer?: () => void;
   onOpenSettings?: () => void;
@@ -38,6 +40,7 @@ export function StudioHeader({
   isLoading = false,
   userEmail,
   onOpenTranslate,
+  onOpenNotes,
   onOpenHistory,
   onOpenPlaylistDrawer,
   onOpenSettings,
@@ -248,6 +251,17 @@ export function StudioHeader({
 
         <button
           type="button"
+          id="header-notes-btn"
+          onClick={onOpenNotes}
+          className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text items-center justify-center transition-colors cursor-pointer"
+          title={`${t("profile.notes")} (Alt+N / Ctrl+Alt+N)`}
+          aria-label={t("profile.notes")}
+        >
+          <StickyNote className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
           id="header-history-btn"
           onClick={onOpenHistory}
           className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text items-center justify-center transition-colors cursor-pointer"
@@ -263,6 +277,7 @@ export function StudioHeader({
           userEmail={userEmail}
           onOpenSettings={onOpenSettings}
           onOpenTranslate={onOpenTranslate}
+          onOpenNotes={onOpenNotes}
           onOpenHistory={onOpenHistory}
         />
       </div>

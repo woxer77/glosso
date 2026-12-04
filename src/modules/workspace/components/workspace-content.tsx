@@ -12,6 +12,7 @@ import {
   type VocabularyModalInitialValues,
 } from "@/modules/vocabulary";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
+import { NotesModal, useNotesStore } from "@/modules/notes";
 import { SettingsModal, readClientPreferences } from "@/modules/settings";
 import { useWorkspaceLessonQuery } from "../api/workspace-api";
 import {
@@ -237,6 +238,7 @@ export function WorkspaceContent({
           />
         }
         onOpenTranslate={() => useTranslateStore.getState().open()}
+        onOpenNotes={() => useNotesStore.getState().open()}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenPlaylistDrawer={() => setIsPlaylistOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -269,6 +271,7 @@ export function WorkspaceContent({
         onClose={() => setIsHotkeysOpen(false)}
       />
       <QuickTranslateModal />
+      <NotesModal />
     </>
   );
 }

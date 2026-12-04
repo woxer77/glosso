@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { QuickTranslateModal, useTranslateStore } from "@/modules/translate";
+import { NotesModal, useNotesStore } from "@/modules/notes";
 import { SettingsModal } from "@/modules/settings";
 import { HistoryDrawer } from "@/modules/workspace";
 import { DashboardHeader } from "./dashboard-header";
@@ -84,6 +85,7 @@ function DashboardContent({ userEmail = "" }: { userEmail?: string }) {
       <DashboardHeader
         userEmail={userEmail}
         onOpenTranslate={() => useTranslateStore.getState().open()}
+        onOpenNotes={() => useNotesStore.getState().open()}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
@@ -126,6 +128,8 @@ function DashboardContent({ userEmail = "" }: { userEmail?: string }) {
       />
 
       <QuickTranslateModal />
+
+      <NotesModal />
     </>
   );
 }

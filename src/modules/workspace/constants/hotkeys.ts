@@ -58,6 +58,14 @@ export const WORKSPACE_HOTKEYS: readonly HotkeyShortcutDefinition[] = [
     scope: "modal",
   },
   {
+    id: "notes",
+    keys: ["Alt", "N"],
+    alternateKeys: [["Ctrl", "Alt", "N"]],
+    action: "Notes",
+    description: "Toggle personal notes modal",
+    scope: "modal",
+  },
+  {
     id: "submit-sentence",
     keys: ["Enter"],
     action: "Submit Translation",

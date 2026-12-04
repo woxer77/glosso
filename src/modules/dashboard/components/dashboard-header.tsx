@@ -14,6 +14,7 @@ import {
   LogOut,
   Moon,
   Settings,
+  StickyNote,
   Sun,
 } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
@@ -23,6 +24,7 @@ import { InterfaceLanguageMenu, useTranslation } from "@/modules/i18n";
 interface DashboardHeaderProps {
   userEmail?: string;
   onOpenTranslate?: () => void;
+  onOpenNotes?: () => void;
   onOpenHistory?: () => void;
   onOpenSettings?: () => void;
 }
@@ -30,6 +32,7 @@ interface DashboardHeaderProps {
 export function DashboardHeader({
   userEmail = "",
   onOpenTranslate,
+  onOpenNotes,
   onOpenHistory,
   onOpenSettings,
 }: DashboardHeaderProps) {
@@ -96,6 +99,17 @@ export function DashboardHeader({
             aria-label="Quick Translate"
           >
             <Languages className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            id="header-notes-btn"
+            onClick={onOpenNotes}
+            className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-muted hover:text-text flex items-center justify-center transition-colors cursor-pointer"
+            title={`${t("profile.notes")} (Alt+N / Ctrl+Alt+N)`}
+            aria-label={t("profile.notes")}
+          >
+            <StickyNote className="w-4 h-4" />
           </button>
 
           <button
